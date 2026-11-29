@@ -14,7 +14,8 @@ class SalaryController extends BaseApiController
 {
     public function __construct(
         protected SalaryService $salaryService
-    ) {}
+    ) {
+    }
 
     /**
      * Display a listing of all base salary records.

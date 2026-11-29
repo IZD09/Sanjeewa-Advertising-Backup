@@ -319,7 +319,7 @@ class PrintJobModuleTest extends TestCase
     {
         // 1. Create status
         $response = $this->postJson('/advertising/print-job-statuses', [
-            'print_job_states' => 'Archived_'.uniqid(),
+            'print_job_states' => 'Archived_' . uniqid(),
         ]);
 
         $response->assertStatus(201);
@@ -331,7 +331,7 @@ class PrintJobModuleTest extends TestCase
 
         // 3. Update status
         $updateResponse = $this->putJson("/advertising/print-job-statuses/{$statusId}", [
-            'print_job_states' => 'ReadyForDelivery_'.uniqid(),
+            'print_job_states' => 'ReadyForDelivery_' . uniqid(),
         ]);
         $updateResponse->assertStatus(200);
 

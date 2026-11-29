@@ -5,6 +5,7 @@
     $appThemeColor = $appSettings['theme_color'] ?? '#1677ff';
     $appLogoUrl = $appSettings['logo_url'] ?? null;
     $appLogoIcon = $appSettings['logo_icon'] ?? 'fa-solid fa-shield-halved';
+    $leaseAgreed = ! empty($appSettings['lease_agreed']);
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -97,7 +98,7 @@
             </ul>
         </div>
 
-        <div class="foot">&copy; <span id="adminCopyrightYear">{{ date('Y') }}</span> <strong>Orytingo</strong> &middot; All rights reserved.</div>
+        <div class="foot">&copy; <span id="adminCopyrightYear">{{ date('Y') }}</span> <strong>Orytingo</strong> &middot; All rights reserved &middot; <button type="button" class="lease-foot-link" data-open-lease-modal>Lease Agreement</button></div>
     </section>
 
     {{-- Right Form Section --}}
@@ -105,6 +106,8 @@
         <div class="card">
             <h2>Administrator Sign In</h2>
             <p class="sub">Enter your administrative credentials to continue.</p>
+
+            @include('ui::components.lease-countdown-banner', ['variant' => 'admin-login'])
 
             <form id="adminLoginForm" method="POST" action="{{ route('admin.login.submit', [], false) }}" data-redirect="{{ route('admin.dashboard') }}" data-turbo="false" novalidate autocomplete="off">
                 @csrf
@@ -163,6 +166,23 @@
                     <a href="mailto:support@sanjeewaadvertising.com?subject=Admin%20Password%20Reset%20Request">Forgot key?</a>
                 </div>
 
+                {{-- Software Lease Agreement Consent (Admin-only, shown until accepted) --}}
+                @if(! $leaseAgreed)
+                    <div class="lease-agree-field" data-lease-agree-field>
+                        <label class="lease-agree-label" for="adminLeaseAgree">
+                            <input type="checkbox" id="adminLeaseAgree" name="agree_lease" value="1" data-lease-agree-checkbox required aria-describedby="adminLeaseAgreeError">
+                            <span>I agree to the <button type="button" class="lease-foot-link" data-open-lease-modal>Orytingo Software Lease Agreement</button>.</span>
+                        </label>
+                        <div class="err" id="adminLeaseAgreeError" role="alert">Please agree to the Software Lease Agreement to continue.</div>
+                    </div>
+                @else
+                    <div class="lease-accepted-banner" data-lease-accepted-banner>
+                        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                        <span>Software Lease Agreement accepted</span>
+                        <button type="button" class="lease-foot-link" data-open-lease-modal>View</button>
+                    </div>
+                @endif
+
                 {{-- Submit Button --}}
                 <button class="btn" id="adminSubmitBtn" type="submit">
                     <span class="spin" aria-hidden="true"></span>
@@ -181,10 +201,17 @@
                         <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </a>
                 </div>
+
+                <div class="lease-mobile-foot">
+                    &copy; {{ date('Y') }} <strong>Orytingo</strong> &middot;
+                    <button type="button" class="lease-foot-link" data-open-lease-modal>Lease Agreement</button>
+                </div>
             </form>
         </div>
     </section>
 </main>
+
+@include('ui::components.lease-agreement-modal', ['allowAgree' => ! $leaseAgreed])
 
 {{-- Admin Login Dedicated JavaScript --}}
 {{ module_vite('build-ui', 'resources/assets/js/admin/login.js') }}

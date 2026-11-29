@@ -38,10 +38,6 @@
     "file": "assets/MobileNumberHelper-Cjypt2Ll.js",
     "name": "MobileNumberHelper"
   },
-  "_OrytingoLoginTransition-L0gdVttL.js": {
-    "file": "assets/OrytingoLoginTransition-L0gdVttL.js",
-    "name": "OrytingoLoginTransition"
-  },
   "_RequestHandler-lpvRwLwZ.js": {
     "file": "assets/RequestHandler-lpvRwLwZ.js",
     "name": "RequestHandler"
@@ -67,6 +63,14 @@
     "imports": [
       "_RequestHandler-lpvRwLwZ.js",
       "_BaseModalHandler-BzI2OdAS.js"
+    ]
+  },
+  "_login-CpHZTOJ4.js": {
+    "file": "assets/login-CpHZTOJ4.js",
+    "name": "login",
+    "imports": [
+      "_RequestHandler-lpvRwLwZ.js",
+      "_ValidatBuilder-DPg4PYww.js"
     ]
   },
   "resources/assets/css/admin-hr-management.css": {
@@ -232,7 +236,7 @@
     "isEntry": true
   },
   "resources/assets/js/admin/admin-login.js": {
-    "file": "assets/admin-login-CwjrB7Nc.js",
+    "file": "assets/admin-login-0KGEEP2D.js",
     "name": "admin-login",
     "src": "resources/assets/js/admin/admin-login.js",
     "isEntry": true,
@@ -263,14 +267,12 @@
     ]
   },
   "resources/assets/js/admin/login.js": {
-    "file": "assets/login-CUPp09QL.js",
+    "file": "assets/login-CA5cJJy0.js",
     "name": "login",
     "src": "resources/assets/js/admin/login.js",
     "isEntry": true,
     "imports": [
-      "_RequestHandler-lpvRwLwZ.js",
-      "_ValidatBuilder-DPg4PYww.js",
-      "_OrytingoLoginTransition-L0gdVttL.js"
+      "_login-CpHZTOJ4.js"
     ]
   },
   "resources/assets/js/admin/profile/processes/AdminProfileManager.js": {
@@ -404,14 +406,12 @@
     ]
   },
   "resources/assets/js/login.js": {
-    "file": "assets/login-ByiSzfB3.js",
+    "file": "assets/login-Bqd3iTaF.js",
     "name": "login",
     "src": "resources/assets/js/login.js",
     "isEntry": true,
     "imports": [
-      "_RequestHandler-lpvRwLwZ.js",
-      "_ValidatBuilder-DPg4PYww.js",
-      "_OrytingoLoginTransition-L0gdVttL.js"
+      "_login-CpHZTOJ4.js"
     ]
   },
   "resources/assets/js/payments.js": {

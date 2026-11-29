@@ -11,7 +11,8 @@ class BroadcastLiveSyncVersion
 {
     public function __construct(
         protected LiveSyncService $liveSyncService
-    ) {}
+    ) {
+    }
 
     /**
      * Automatically bump live-sync channel versions after any successful mutating request.

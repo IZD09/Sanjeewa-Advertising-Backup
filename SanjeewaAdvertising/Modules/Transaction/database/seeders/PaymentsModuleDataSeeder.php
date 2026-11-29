@@ -247,8 +247,10 @@ class PaymentsModuleDataSeeder extends Seeder
         ];
 
         foreach ($lowStockReorders as $orderItem) {
-            if (DB::table('stock_items')->where('id', $orderItem['stock_items_id'])->exists() &&
-                ! DB::table('purchase_order_items')->where('purchase_orders_id', 108)->where('stock_items_id', $orderItem['stock_items_id'])->exists()) {
+            if (
+                DB::table('stock_items')->where('id', $orderItem['stock_items_id'])->exists() &&
+                ! DB::table('purchase_order_items')->where('purchase_orders_id', 108)->where('stock_items_id', $orderItem['stock_items_id'])->exists()
+            ) {
                 DB::table('purchase_order_items')->insert($orderItem);
             }
         }

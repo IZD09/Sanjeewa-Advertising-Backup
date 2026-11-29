@@ -98,7 +98,7 @@ class DailySalaryService
             'nic' => $staff->nic,
             'amount' => $amount,
             'pay_at' => $payAt->format('Y-m-d H:i:s'),
-            'message' => 'Administrator recorded daily salary payment of Rs. '.number_format($amount, 2)." for '{$fullName}' (NIC: {$staff->nic}).",
+            'message' => 'Administrator recorded daily salary payment of Rs. ' . number_format($amount, 2) . " for '{$fullName}' (NIC: {$staff->nic}).",
         ], $adminId);
 
         return $dailySalary;

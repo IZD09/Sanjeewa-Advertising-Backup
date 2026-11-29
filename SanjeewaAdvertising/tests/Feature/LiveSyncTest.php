@@ -75,7 +75,7 @@ class LiveSyncTest extends TestCase
 
         $response = $this->postJson('/advertising/customers', [
             'name' => 'Live Sync Customer',
-            'mobile' => '077'.random_int(1000000, 9999999),
+            'mobile' => '077' . random_int(1000000, 9999999),
             'register_at' => now()->format('Y-m-d H:i:s'),
         ]);
 

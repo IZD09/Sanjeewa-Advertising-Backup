@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Admin\Models\Admin;
 use Modules\HR\Http\Controllers\HRController;
 use Modules\UI\Http\Controllers\DashboardController;
+use Modules\UI\Http\Controllers\LeaseLockController;
 use Modules\UI\Http\Controllers\SettingsController;
 use Modules\UI\Http\Controllers\UIController;
 use Modules\User\Http\Controllers\UserProfileController;
@@ -70,6 +71,13 @@ Route::get('/admin/login', function () {
 
     return view('ui::layouts.admin.pages.login.login');
 })->name('admin.login');
+
+Route::get('/system-locked', [LeaseLockController::class, 'show'])
+    ->name('ui.system-locked');
+
+Route::post('/system-locked/unlock', [LeaseLockController::class, 'unlock'])
+    ->middleware('throttle:5,1')
+    ->name('ui.system-locked.unlock');
 
 Route::get('/access-restricted', function () {
     $pendingUser = session('pending_user');
@@ -160,6 +168,9 @@ Route::middleware(['auth:web,admin'])->group(function () {
 
     Route::view('/about-us', 'ui::layouts.pages.about-us.about-us')
         ->name('ui.about-us');
+
+    Route::post('/about-us/lease-agree', [SettingsController::class, 'agreeLease'])
+        ->name('ui.lease-agreement.agree');
 
     Route::resource('uis', UIController::class)->names('ui');
 });

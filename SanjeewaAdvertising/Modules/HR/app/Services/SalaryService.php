@@ -84,7 +84,7 @@ class SalaryService
             'staff_name' => $fullName,
             'nic' => $staff->nic,
             'amount' => $amount,
-            'message' => "Administrator set monthly base salary for '{$fullName}' (NIC: {$staff->nic}) to Rs. ".number_format($amount, 2).'.',
+            'message' => "Administrator set monthly base salary for '{$fullName}' (NIC: {$staff->nic}) to Rs. " . number_format($amount, 2) . '.',
         ], $adminId);
 
         return $salary;

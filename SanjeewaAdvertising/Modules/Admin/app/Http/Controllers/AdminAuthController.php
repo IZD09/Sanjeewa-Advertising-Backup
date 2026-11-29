@@ -13,6 +13,7 @@ use Modules\Admin\Transformers\AdminResource;
 use Modules\Core\Http\Controllers\BaseApiController;
 use Modules\Core\Models\ActivityType;
 use Modules\Core\Services\ActivityService;
+use Modules\UI\Http\Controllers\SettingsController;
 
 class AdminAuthController extends BaseApiController
 {
@@ -25,6 +26,7 @@ class AdminAuthController extends BaseApiController
             'username' => ['required', 'string'],
             'password' => ['required', 'string'],
             'remember' => ['nullable', 'boolean'],
+            'agree_lease' => ['nullable', 'boolean'],
         ]);
 
         $identifier = trim((string) $validated['username']);
@@ -55,6 +57,13 @@ class AdminAuthController extends BaseApiController
         ]);
 
         $admin->update(['is_log' => 1]);
+
+        if ($request->boolean('agree_lease')) {
+            $currentSettings = SettingsController::getAppSettings();
+            if (empty($currentSettings['lease_agreed'])) {
+                SettingsController::recordLeaseAgreement((string) ($admin->username ?? 'admin'));
+            }
+        }
 
         if (Auth::guard('admin')->hasUser() || $request->hasSession()) {
             Auth::guard('admin')->login($admin, $remember);

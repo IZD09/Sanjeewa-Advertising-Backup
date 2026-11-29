@@ -15,6 +15,7 @@
             width: 100%;
             max-width: 1120px;
             box-sizing: border-box;
+            flex-shrink: 0;
         }
         .about-hero {
             background: linear-gradient(135deg, rgba(22, 119, 255, 0.12), rgba(14, 165, 233, 0.06));
@@ -136,11 +137,13 @@
             flex-wrap: wrap;
             gap: 12px;
             padding: 16px 22px;
+            margin-bottom: 24px;
             border-radius: 12px;
             background: var(--surface, #ffffff);
             border: 1px solid var(--border, #e2e8f0);
             font-size: 12.5px;
             color: var(--text-muted, #64748b);
+            flex-shrink: 0;
         }
         @media (max-width: 900px) {
             .about-grid,
@@ -231,6 +234,10 @@
                                     <span>Granular module permissions, activity auditing, and automatic multi-tab live synchronization.</span>
                                 </div>
                             </div>
+                        </div>
+
+                        <div class="about-card" id="lease-agreement">
+                            @include('ui::components.lease-agreement-content', ['context' => 'page'])
                         </div>
 
                         <div class="about-footer-bar">

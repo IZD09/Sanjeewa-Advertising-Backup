@@ -73,7 +73,7 @@ class StoreStockRequest extends FormRequest
 
             if ((int) $grn->grn_statuses_id !== GrnStatus::STATUS_PENDING_STOCK) {
                 $statusLabel = $grn->grnStatus?->grn_status ?? 'Unknown';
-                $grnCode = 'GRN-'.str_pad((string) $grn->id, 4, '0', STR_PAD_LEFT);
+                $grnCode = 'GRN-' . str_pad((string) $grn->id, 4, '0', STR_PAD_LEFT);
                 $validator->errors()->add(
                     'grn_id',
                     "Selected GRN ({$grnCode}) is in '{$statusLabel}' status. Only GRNs in 'Pending Stock' status can be added to stock."
@@ -113,7 +113,7 @@ class StoreStockRequest extends FormRequest
                     if ($maxQty !== null && $maxQty > 0 && $receivedQty > $maxQty + 0.0001) {
                         $validator->errors()->add(
                             "items.{$idx}.qty",
-                            "Received quantity ({$receivedQty}) for item #".($idx + 1)." cannot exceed GRN quantity ({$maxQty})."
+                            "Received quantity ({$receivedQty}) for item #" . ($idx + 1) . " cannot exceed GRN quantity ({$maxQty})."
                         );
                     }
                 }

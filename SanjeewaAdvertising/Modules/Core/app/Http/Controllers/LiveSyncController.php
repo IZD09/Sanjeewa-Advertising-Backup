@@ -11,7 +11,8 @@ class LiveSyncController extends BaseApiController
 {
     public function __construct(
         protected LiveSyncService $liveSyncService
-    ) {}
+    ) {
+    }
 
     /**
      * Return lightweight per-channel version numbers from cache for live client synchronization.
@@ -29,7 +30,7 @@ class LiveSyncController extends BaseApiController
         }
 
         $versions = $this->liveSyncService->getVersions($channels);
-        $etag = '"ls-'.md5((string) json_encode($versions)).'"';
+        $etag = '"ls-' . md5((string) json_encode($versions)) . '"';
 
         $clientEtag = trim((string) $request->header('If-None-Match', ''));
         if ($clientEtag !== '' && $clientEtag === $etag) {

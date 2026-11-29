@@ -41,14 +41,14 @@ class GrnItemsUnitTest extends TestCase
         // 3. Create StockItems with specific stock_units_id
         $itemFlex = StockItem::create([
             'name' => 'Test Flex Banner 440gsm',
-            'code' => 'TEST-FLX-'.uniqid(),
+            'code' => 'TEST-FLX-' . uniqid(),
             'subcategories_id' => $subcategory->id,
             'stock_units_id' => $unitRolls->id,
         ]);
 
         $itemInk = StockItem::create([
             'name' => 'Test Cyan Ink 1L',
-            'code' => 'TEST-INK-'.uniqid(),
+            'code' => 'TEST-INK-' . uniqid(),
             'subcategories_id' => $subcategory->id,
             'stock_units_id' => $unitLiters->id,
         ]);
@@ -58,9 +58,9 @@ class GrnItemsUnitTest extends TestCase
 
         // 4. Create Supplier and Purchase Order
         $supplier = Supplier::create([
-            'name' => 'Unit Test Supplier '.uniqid(),
-            'mobile' => '071'.rand(1000000, 9999999),
-            'email' => 'supplier_'.uniqid().'@test.com',
+            'name' => 'Unit Test Supplier ' . uniqid(),
+            'mobile' => '071' . rand(1000000, 9999999),
+            'email' => 'supplier_' . uniqid() . '@test.com',
         ]);
 
         $po = PurchaseOrder::create([
@@ -134,14 +134,14 @@ class GrnItemsUnitTest extends TestCase
 
         $itemFlex = StockItem::create([
             'name' => 'StarFlex Banner 510gsm',
-            'code' => 'GRN-FLX-'.uniqid(),
+            'code' => 'GRN-FLX-' . uniqid(),
             'subcategories_id' => $subcategory->id,
             'stock_units_id' => $unitRolls->id,
         ]);
 
         $itemInk = StockItem::create([
             'name' => 'Roland Magenta Ink 1L',
-            'code' => 'GRN-INK-'.uniqid(),
+            'code' => 'GRN-INK-' . uniqid(),
             'subcategories_id' => $subcategory->id,
             'stock_units_id' => $unitLiters->id,
         ]);
@@ -156,9 +156,9 @@ class GrnItemsUnitTest extends TestCase
         PurchaseOrderStatus::firstOrCreate(['id' => 3], ['purchase_orders_status' => 'Completed']);
 
         $supplier = Supplier::create([
-            'name' => 'Approved PO Supplier '.uniqid(),
-            'mobile' => '077'.rand(1000000, 9999999),
-            'email' => 'appsup_'.uniqid().'@test.com',
+            'name' => 'Approved PO Supplier ' . uniqid(),
+            'mobile' => '077' . rand(1000000, 9999999),
+            'email' => 'appsup_' . uniqid() . '@test.com',
         ]);
 
         $po = PurchaseOrder::create([

@@ -14,7 +14,8 @@ class DailySalaryController extends BaseApiController
 {
     public function __construct(
         protected DailySalaryService $dailySalaryService
-    ) {}
+    ) {
+    }
 
     /**
      * Display a listing of all daily salary payment records.

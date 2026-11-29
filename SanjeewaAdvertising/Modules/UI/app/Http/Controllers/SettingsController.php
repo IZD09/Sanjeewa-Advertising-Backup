@@ -41,6 +41,9 @@ class SettingsController extends BaseApiController
             'logo_icon' => 'fa-solid fa-print',
             'theme_mode' => 'light',
             'theme_color' => '#2563eb',
+            'lease_agreed' => false,
+            'lease_agreed_at' => null,
+            'lease_agreed_by' => null,
         ];
 
         $filePath = storage_path('app/settings.json');
@@ -87,12 +90,12 @@ class SettingsController extends BaseApiController
         };
 
         $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
-            .'<rect width="32" height="32" rx="8" fill="'.$bg.'"/>'
-            .'<g transform="translate(4,4)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
-            .$paths
-            .'</g></svg>';
+            . '<rect width="32" height="32" rx="8" fill="' . $bg . '"/>'
+            . '<g transform="translate(4,4)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+            . $paths
+            . '</g></svg>';
 
-        return 'data:image/svg+xml,'.rawurlencode($svg);
+        return 'data:image/svg+xml,' . rawurlencode($svg);
     }
 
     /**
@@ -119,7 +122,62 @@ class SettingsController extends BaseApiController
             'logo_icon' => 'fa-solid fa-print',
             'theme_mode' => 'light',
             'theme_color' => '#2563eb',
+            'lease_agreed' => false,
+            'lease_agreed_at' => null,
+            'lease_agreed_by' => null,
         ];
+    }
+
+    /**
+     * Persist administrator acceptance of the Orytingo Software Lease Agreement.
+     *
+     * @return array<string, mixed>
+     */
+    public static function recordLeaseAgreement(string $agreedBy = 'admin'): array
+    {
+        $settings = self::getAppSettings();
+        $settings['lease_agreed'] = true;
+        $settings['lease_agreed_at'] = now()->toIso8601String();
+        $settings['lease_agreed_by'] = trim($agreedBy) !== '' ? trim($agreedBy) : 'admin';
+
+        $filePath = storage_path('app/settings.json');
+        $directory = dirname($filePath);
+
+        if (! is_dir($directory)) {
+            mkdir($directory, 0755, true);
+        }
+
+        file_put_contents($filePath, json_encode($settings, JSON_PRETTY_PRINT));
+
+        return $settings;
+    }
+
+    /**
+     * Record Software Lease Agreement acceptance by an authenticated administrator.
+     */
+    public function agreeLease(Request $request): JsonResponse|RedirectResponse
+    {
+        if (! $this->isAdministrator()) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return $this->forbidden('Only an administrator can accept the Software Lease Agreement.');
+            }
+
+            abort(403, 'Only an administrator can accept the Software Lease Agreement.');
+        }
+
+        $actor = Auth::guard('admin')->user() ?? Auth::guard('web')->user();
+        $agreedBy = $actor?->username ?? 'admin';
+        $settings = self::recordLeaseAgreement((string) $agreedBy);
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return $this->success([
+                'lease_agreed' => $settings['lease_agreed'],
+                'lease_agreed_at' => $settings['lease_agreed_at'],
+                'lease_agreed_by' => $settings['lease_agreed_by'],
+            ], 'Software Lease Agreement accepted.');
+        }
+
+        return redirect()->route('ui.about-us')->with('success', 'Software Lease Agreement accepted.');
     }
 
     /**
@@ -223,7 +281,7 @@ class SettingsController extends BaseApiController
 
             if ($request->hasFile('logo_file')) {
                 $file = $request->file('logo_file');
-                $filename = 'shop_logo_'.time().'.'.$file->getClientOriginalExtension();
+                $filename = 'shop_logo_' . time() . '.' . $file->getClientOriginalExtension();
                 $destinationPath = public_path('uploads/branding');
 
                 if (! is_dir($destinationPath)) {
@@ -231,7 +289,7 @@ class SettingsController extends BaseApiController
                 }
 
                 $file->move($destinationPath, $filename);
-                $settings['logo_url'] = '/uploads/branding/'.$filename;
+                $settings['logo_url'] = '/uploads/branding/' . $filename;
             } elseif ($request->boolean('remove_logo')) {
                 $settings['logo_url'] = null;
             } elseif ($request->filled('logo_url')) {

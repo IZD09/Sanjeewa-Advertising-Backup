@@ -15,7 +15,8 @@ class StaffController extends BaseApiController
 {
     public function __construct(
         protected StaffService $staffService
-    ) {}
+    ) {
+    }
 
     /**
      * Display a listing of all staff members.

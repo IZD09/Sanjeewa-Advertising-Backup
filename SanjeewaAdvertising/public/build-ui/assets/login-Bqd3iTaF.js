@@ -1,0 +1,1 @@
+import{n as e}from"./login-CpHZTOJ4.js";if(typeof document<`u`){let t=()=>{let t=document.getElementById(`form`);t&&!t.dataset.loginBooted&&(t.dataset.loginBooted=`1`,window.loginManager=new e)};document.readyState===`loading`?document.addEventListener(`DOMContentLoaded`,t):t(),document.addEventListener(`turbo:load`,t)}

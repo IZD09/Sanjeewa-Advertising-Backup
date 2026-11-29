@@ -345,7 +345,7 @@ class AdminController extends BaseApiController
             $typeName = $act->activityType?->activity_type ?? 'Activity';
 
             return [
-                'id' => 'ACT-'.$act->id,
+                'id' => 'ACT-' . $act->id,
                 'raw_id' => (int) $act->id,
                 'timestamp' => $act->activity_time?->toIso8601String(),
                 'formatted_time' => $act->activity_time?->format('Y-m-d H:i:s'),
@@ -384,8 +384,8 @@ class AdminController extends BaseApiController
         $validated = $request->validate([
             'first_name' => ['sometimes', 'required', 'string', 'max:50'],
             'last_name' => ['sometimes', 'required', 'string', 'max:50'],
-            'email' => ['sometimes', 'required', 'email', 'max:100', 'unique:admins,email,'.$admin->id],
-            'mobile' => ['sometimes', 'required', 'string', 'max:15', 'unique:admins,mobile,'.$admin->id],
+            'email' => ['sometimes', 'required', 'email', 'max:100', 'unique:admins,email,' . $admin->id],
+            'mobile' => ['sometimes', 'required', 'string', 'max:15', 'unique:admins,mobile,' . $admin->id],
             'current_password' => ['nullable', 'string'],
             'password' => ['nullable', 'string', 'min:6', 'max:255', 'confirmed'],
         ]);

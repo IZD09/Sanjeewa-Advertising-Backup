@@ -187,7 +187,7 @@ class GrnService
 
                 if ($existsInDb || in_array($candidate, $usedInvoices, true)) {
                     $suffix = "-{$grn->id}-{$poId}";
-                    $candidate = substr($inv, 0, 45 - strlen($suffix)).$suffix;
+                    $candidate = substr($inv, 0, 45 - strlen($suffix)) . $suffix;
                 }
 
                 $usedInvoices[] = $candidate;
@@ -344,7 +344,7 @@ class GrnService
 
                         if ($poItemQuery->exists()) {
                             $updateData = [
-                                'qty_received' => DB::raw('qty_received + '.$qty),
+                                'qty_received' => DB::raw('qty_received + ' . $qty),
                             ];
                             if ($buyCost > 0) {
                                 $updateData['unit_cost'] = $buyCost;
@@ -376,7 +376,8 @@ class GrnService
         $statusId = GrnStatus::resolveIdByName($status);
         $previousStatusId = (int) $grn->grn_statuses_id;
 
-        if (in_array($statusId, [GrnStatus::STATUS_COMPLETED, GrnStatus::STATUS_PENDING_STOCK], true)
+        if (
+            in_array($statusId, [GrnStatus::STATUS_COMPLETED, GrnStatus::STATUS_PENDING_STOCK], true)
             && $previousStatusId !== GrnStatus::STATUS_APPROVED
         ) {
             throw ValidationException::withMessages([
@@ -532,7 +533,7 @@ class GrnService
         $primarySupplier = null;
 
         foreach ($purchaseOrders as $order) {
-            $code = 'PO-'.str_pad((string) $order->id, 4, '0', STR_PAD_LEFT);
+            $code = 'PO-' . str_pad((string) $order->id, 4, '0', STR_PAD_LEFT);
             $poCodes[] = $code;
             if ($order->supplier && ! $primarySupplier) {
                 $primarySupplier = $order->supplier;
@@ -568,16 +569,16 @@ class GrnService
             $batchNum = $grmItem?->item_batches_id ?? $stock->id;
 
             $items[] = [
-                'item_id' => $stock->stockItem?->code ?? ('ITM-'.$stock->stock_items_id),
+                'item_id' => $stock->stockItem?->code ?? ('ITM-' . $stock->stock_items_id),
                 'stock_items_id' => $stock->stock_items_id,
-                'item_name' => $stock->stockItem?->name ?? ('Item #'.$stock->stock_items_id),
+                'item_name' => $stock->stockItem?->name ?? ('Item #' . $stock->stock_items_id),
                 'brands_id' => $stock->brands_id,
                 'brand_name' => $stock->brand?->brand ?? 'Generic',
                 'unit' => $stock->stockItem?->stockUnit?->unit ?? $stock->stockItem?->stockUnit?->symble ?? 'Units',
                 'qty_received' => $qty,
                 'unit_cost' => $unitCost,
                 'item_total' => $itemTotal,
-                'batch_id' => 'BAT-'.str_pad((string) $batchNum, 3, '0', STR_PAD_LEFT),
+                'batch_id' => 'BAT-' . str_pad((string) $batchNum, 3, '0', STR_PAD_LEFT),
                 'item_batches_id' => $grmItem?->item_batches_id,
             ];
         }
@@ -592,9 +593,9 @@ class GrnService
                         $subTotal += $itemTotal;
 
                         $items[] = [
-                            'item_id' => $poi->stockItem?->code ?? ('ITM-'.$poi->stock_items_id),
+                            'item_id' => $poi->stockItem?->code ?? ('ITM-' . $poi->stock_items_id),
                             'stock_items_id' => $poi->stock_items_id,
-                            'item_name' => $poi->stockItem?->name ?? ('Item #'.$poi->stock_items_id),
+                            'item_name' => $poi->stockItem?->name ?? ('Item #' . $poi->stock_items_id),
                             'brands_id' => null,
                             'brand_name' => 'Pending Allocation',
                             'unit' => $poi->stockItem?->stockUnit?->unit ?? $poi->stockItem?->stockUnit?->symble ?? 'Units',
@@ -609,7 +610,7 @@ class GrnService
             }
         }
 
-        $grnCode = 'GRN-'.str_pad((string) $grn->id, 4, '0', STR_PAD_LEFT);
+        $grnCode = 'GRN-' . str_pad((string) $grn->id, 4, '0', STR_PAD_LEFT);
         $poCode = count($poCodes) > 0 ? implode(', ', $poCodes) : 'N/A';
         $statusName = $grn->grnStatus?->grn_status;
         $status = ! empty($statusName) ? $statusName : 'Pending';
@@ -623,7 +624,7 @@ class GrnService
             'purchase_order_no' => $poCode,
             'purchase_orders' => $poList,
             'purchase_order_count' => count($poList),
-            'supplier_id' => $supplier ? ('SUP-'.str_pad((string) $supplier->id, 3, '0', STR_PAD_LEFT)) : null,
+            'supplier_id' => $supplier ? ('SUP-' . str_pad((string) $supplier->id, 3, '0', STR_PAD_LEFT)) : null,
             'supplier_name' => $supplier?->name ?? 'Direct Consignment',
             'supplier_contact' => $supplier?->mobile ?? ($supplierInvoice !== '' ? $supplierInvoice : 'N/A'),
             'supplier_invoice_no' => $supplierInvoice,

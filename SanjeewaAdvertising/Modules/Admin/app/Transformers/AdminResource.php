@@ -42,7 +42,7 @@ class AdminResource extends JsonResource
                     $typeName = $act->relationLoaded('activityType') && $act->activityType ? $act->activityType->activity_type : ($payload['type'] ?? 'Activity');
 
                     return [
-                        'id' => 'ACT-'.$act->id,
+                        'id' => 'ACT-' . $act->id,
                         'raw_id' => (int) $act->id,
                         'timestamp' => $act->activity_time?->toIso8601String(),
                         'formatted_time' => $act->activity_time?->format('Y-m-d H:i:s'),

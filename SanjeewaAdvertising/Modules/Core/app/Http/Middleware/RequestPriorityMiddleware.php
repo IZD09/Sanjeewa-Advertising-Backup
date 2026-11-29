@@ -12,7 +12,8 @@ class RequestPriorityMiddleware
 {
     public function __construct(
         protected RequestPriorityService $priorityService
-    ) {}
+    ) {
+    }
 
     /**
      * Enforce server-side request prioritization, tiered rate limiting,

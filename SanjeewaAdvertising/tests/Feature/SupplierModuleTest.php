@@ -26,8 +26,8 @@ class SupplierModuleTest extends TestCase
     public function test_can_manage_suppliers(): void
     {
         // 1. Create Supplier
-        $mobile = '077'.rand(1000000, 9999999);
-        $email = 'sup_'.uniqid().'@example.com';
+        $mobile = '077' . rand(1000000, 9999999);
+        $email = 'sup_' . uniqid() . '@example.com';
         $response = $this->postJson('/advertising/suppliers', [
             'name' => 'Acme Supplies',
             'mobile' => $mobile,
@@ -66,8 +66,8 @@ class SupplierModuleTest extends TestCase
     {
         $supplier = Supplier::create([
             'name' => 'PO Supplier',
-            'mobile' => '077'.rand(1000000, 9999999),
-            'email' => 'posup_'.uniqid().'@example.com',
+            'mobile' => '077' . rand(1000000, 9999999),
+            'email' => 'posup_' . uniqid() . '@example.com',
             'register_at' => now(),
         ]);
 
@@ -101,8 +101,8 @@ class SupplierModuleTest extends TestCase
     {
         $supplier = Supplier::create([
             'name' => 'GRN Supplier',
-            'mobile' => '077'.rand(1000000, 9999999),
-            'email' => 'grnsup_'.uniqid().'@example.com',
+            'mobile' => '077' . rand(1000000, 9999999),
+            'email' => 'grnsup_' . uniqid() . '@example.com',
             'register_at' => now(),
         ]);
 
@@ -176,9 +176,9 @@ class SupplierModuleTest extends TestCase
         $inventoryUser = User::create([
             'first_name' => 'Stock',
             'last_name' => 'Manager',
-            'mobile' => '077'.rand(1000000, 9999999),
+            'mobile' => '077' . rand(1000000, 9999999),
             'register_at' => now(),
-            'username' => 'stockmgr_'.uniqid(),
+            'username' => 'stockmgr_' . uniqid(),
             'password' => 'password123',
             'is_login' => 0,
             'user_statuses_id' => 1,
@@ -197,22 +197,22 @@ class SupplierModuleTest extends TestCase
         $otherUser = User::create([
             'first_name' => 'Sales',
             'last_name' => 'Staff',
-            'mobile' => '077'.rand(1000000, 9999999),
+            'mobile' => '077' . rand(1000000, 9999999),
             'register_at' => now(),
-            'username' => 'sales_'.uniqid(),
+            'username' => 'sales_' . uniqid(),
             'password' => 'password123',
             'is_login' => 0,
             'user_statuses_id' => 1,
         ]);
 
-        $category = Category::create(['category' => 'Print Media '.uniqid()]);
+        $category = Category::create(['category' => 'Print Media ' . uniqid()]);
         $subcategory = Subcategory::create([
             'categories_id' => $category->id,
-            'subcategory' => 'Vinyl '.uniqid(),
+            'subcategory' => 'Vinyl ' . uniqid(),
         ]);
         $stockItem = StockItem::create([
             'subcategories_id' => $subcategory->id,
-            'code' => 'STK-'.uniqid(),
+            'code' => 'STK-' . uniqid(),
             'name' => 'Test Vinyl Roll',
             'low_stock_qty' => 5,
             'reorder_qty' => 10,
@@ -220,8 +220,8 @@ class SupplierModuleTest extends TestCase
 
         $supplier = Supplier::create([
             'name' => 'Stock Check Supplier',
-            'mobile' => '077'.rand(1000000, 9999999),
-            'email' => 'stksup_'.uniqid().'@example.com',
+            'mobile' => '077' . rand(1000000, 9999999),
+            'email' => 'stksup_' . uniqid() . '@example.com',
             'register_at' => now(),
         ]);
 
@@ -278,8 +278,8 @@ class SupplierModuleTest extends TestCase
     {
         $supplier = Supplier::create([
             'name' => 'Paginated Supplier',
-            'mobile' => '077'.rand(1000000, 9999999),
-            'email' => 'pagsup_'.uniqid().'@example.com',
+            'mobile' => '077' . rand(1000000, 9999999),
+            'email' => 'pagsup_' . uniqid() . '@example.com',
         ]);
 
         for ($i = 1; $i <= 25; $i++) {

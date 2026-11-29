@@ -26,6 +26,7 @@
   </div>
 
   <div class="topbar-right">
+    @include('ui::components.lease-countdown-banner', ['variant' => 'topbar'])
     <div class="date-label"><i class="fa-regular fa-calendar"></i> <span id="todayDate"></span></div>
     <button class="icon-button topbar-pin-btn" id="topbarPinToggle" title="Pin Topbar (Keep permanently visible)" aria-label="Pin Topbar">
       <i class="fa-solid fa-thumbtack"></i>
