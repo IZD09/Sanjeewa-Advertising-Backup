@@ -4,6 +4,7 @@ namespace Modules\Transport\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\HR\Models\Staff;
 
@@ -71,5 +72,22 @@ class Truck extends Model
     public function transports(): HasMany
     {
         return $this->hasMany(Transport::class, 'truck_id', 'id');
+    }
+
+    /**
+     * Get the driver assignment pivot records (`assigned_driver` table) for this truck.
+     */
+    public function assignedDriverRecords(): HasMany
+    {
+        return $this->hasMany(AssignedDriver::class, 'truck_id', 'id');
+    }
+
+    /**
+     * Get all drivers assigned to this truck via the `assigned_driver` table.
+     */
+    public function assignedDrivers(): BelongsToMany
+    {
+        return $this->belongsToMany(Staff::class, 'assigned_driver', 'truck_id', 'staff_id')
+            ->withPivot('assigne_date');
     }
 }

@@ -99,6 +99,10 @@ class SessionController extends BaseApiController
             $request->session()->forget('last_activity_time');
             $request->session()->invalidate();
             $request->session()->regenerateToken();
+
+            if ($request->input('mode') !== 'dashboard_screensaver') {
+                $request->session()->flash('session_timeout', 'Session deactivated due to 10 minutes of inactivity.');
+            }
         }
 
         return response()->json([

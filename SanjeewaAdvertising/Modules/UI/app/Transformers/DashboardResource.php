@@ -29,6 +29,8 @@ class DashboardResource extends JsonResource
             'jobs' => $data['jobs'] ?? [],
             'stock' => $data['stock'] ?? [],
             'finance' => $data['finance'] ?? [],
+            'transport' => $data['transport'] ?? [],
+            'staff' => $data['staff'] ?? [],
         ];
     }
 }

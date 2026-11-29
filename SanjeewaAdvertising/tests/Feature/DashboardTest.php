@@ -36,6 +36,12 @@ class DashboardTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('id="module-dashboard"', false);
         $response->assertSee('data-sse-url', false);
+        $response->assertSee('id="transportIncomeChart"', false);
+        $response->assertSee('id="fleetStatusChart"', false);
+        $response->assertSee('id="dashDieselHistoryChart"', false);
+        $response->assertSee('id="staffRoleChart"', false);
+        $response->assertSee('id="staffPayrollTrendChart"', false);
+        $response->assertSee('01 / 10');
         $response->assertDontSee('id="modalRecordInvoicePayment"', false);
         $response->assertDontSee('id="createOrderModal"', false);
     }
@@ -85,6 +91,15 @@ class DashboardTest extends TestCase
                     'profitMargin',
                     'supplierPayables',
                     'comparison' => ['labels', 'revenue', 'expenses'],
+                ],
+                'transport' => [
+                    'income' => ['totalIncome', 'totalDieselCost', 'netMargin', 'totalDistance', 'tripChart', 'vehicleChart'],
+                    'fleet' => ['totalVehicles', 'availableCount', 'onTripCount', 'maintenanceCount', 'vehicles', 'statusChart'],
+                    'diesel' => ['currentRate', 'lastChange', 'minRate', 'maxRate', 'chart', 'history'],
+                ],
+                'staff' => [
+                    'workforce' => ['totalStaff', 'activeStaff', 'driversCount', 'assignedVehiclesCount', 'roleChart', 'roster'],
+                    'payroll' => ['totalBasePayroll', 'monthDailyWages', 'totalDailyWages', 'avgBaseSalary', 'roleSalaryChart', 'wageTrendChart'],
                 ],
             ]);
     }

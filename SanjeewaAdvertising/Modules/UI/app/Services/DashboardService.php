@@ -92,6 +92,8 @@ class DashboardService
             'jobs' => $this->resolveJobsData(),
             'stock' => $this->resolveStockData(),
             'finance' => $this->resolveFinanceData(),
+            'transport' => $this->resolveTransportData(),
+            'staff' => $this->resolveStaffData(),
         ];
     }
 
@@ -719,13 +721,13 @@ class DashboardService
 
         $formatCurrency = function (float $amount): string {
             if ($amount >= 1000000) {
-                return 'Rs. ' . round($amount / 1000000, 2) . 'M';
+                return 'Rs. '.round($amount / 1000000, 2).'M';
             }
             if ($amount >= 1000) {
-                return 'Rs. ' . number_format($amount, 0);
+                return 'Rs. '.number_format($amount, 0);
             }
 
-            return 'Rs. ' . number_format($amount, 2);
+            return 'Rs. '.number_format($amount, 2);
         };
 
         return [
@@ -734,11 +736,454 @@ class DashboardService
             'totalExpenses' => $formatCurrency($totalExpenses),
             'netProfit' => $formatCurrency($netProfit),
             'profitMargin' => $profitMargin,
-            'supplierPayables' => $supplierPayablesAmount > 0 ? ('Rs. ' . number_format($supplierPayablesAmount, 0) . ' Due') : 'Rs. 0 Due',
+            'supplierPayables' => $supplierPayablesAmount > 0 ? ('Rs. '.number_format($supplierPayablesAmount, 0).' Due') : 'Rs. 0 Due',
             'comparison' => [
                 'labels' => $monthLabels,
                 'revenue' => $monthlyRevenue,
                 'expenses' => $monthlyExpenses,
+            ],
+        ];
+    }
+
+    /**
+     * Resolve Slides 6, 7, 8: Transport Income, Fleet Status & Active Trips, and Diesel Price History.
+     *
+     * @return array<string, mixed>
+     */
+    protected function resolveTransportData(): array
+    {
+        $dieselRates = [];
+        $currentDieselRate = 286.00;
+
+        if (Schema::hasTable('desial_price')) {
+            $rows = DB::table('desial_price')
+                ->orderByDesc('add_date')
+                ->orderByDesc('id')
+                ->get();
+
+            $tripCountsByDiesel = Schema::hasTable('transport')
+                ? DB::table('transport')
+                    ->select('desial_price_id', DB::raw('COUNT(*) as cnt'))
+                    ->groupBy('desial_price_id')
+                    ->pluck('cnt', 'desial_price_id')
+                : collect();
+
+            foreach ($rows as $idx => $r) {
+                $price = round((float) $r->price, 2);
+                if ($idx === 0) {
+                    $currentDieselRate = $price;
+                }
+                $prevRow = $rows[$idx + 1] ?? null;
+                $prevPrice = $prevRow ? round((float) $prevRow->price, 2) : null;
+                $diff = $prevPrice !== null ? round($price - $prevPrice, 2) : 0.0;
+                $pct = ($prevPrice !== null && $prevPrice > 0) ? round(($diff / $prevPrice) * 100, 1) : 0.0;
+
+                $dieselRates[] = [
+                    'id' => (int) $r->id,
+                    'code' => '#DSL-'.str_pad((string) $r->id, 3, '0', STR_PAD_LEFT),
+                    'price' => $price,
+                    'add_date' => (string) $r->add_date,
+                    'date_formatted' => $r->add_date ? Carbon::parse($r->add_date)->format('M d, Y') : '—',
+                    'diff' => $diff,
+                    'pct' => $pct,
+                    'is_current' => $idx === 0,
+                    'trips_count' => (int) ($tripCountsByDiesel[$r->id] ?? 0),
+                ];
+            }
+        }
+
+        $chronologicalDiesel = array_reverse($dieselRates);
+        $dieselValues = array_map(fn (array $d): float => $d['price'], $chronologicalDiesel);
+        $minDieselRate = ! empty($dieselValues) ? min($dieselValues) : $currentDieselRate;
+        $maxDieselRate = ! empty($dieselValues) ? max($dieselValues) : $currentDieselRate;
+        $lastDieselDiff = $dieselRates[0]['diff'] ?? 0.0;
+        $lastDieselPct = $dieselRates[0]['pct'] ?? 0.0;
+
+        $vehicles = [];
+        $activeTrips = [];
+        $totalTransportIncome = 0.0;
+        $totalDieselCost = 0.0;
+        $totalDieselLiters = 0.0;
+        $totalDistanceKm = 0;
+        $totalTripsCount = 0;
+        $availableCount = 0;
+        $onTripCount = 0;
+        $maintenanceCount = 0;
+
+        $tripLabels = [];
+        $tripIncomeValues = [];
+        $tripDieselCostValues = [];
+        $vehicleIncomeLabels = [];
+        $vehicleIncomeValues = [];
+
+        if (Schema::hasTable('truck')) {
+            $modelsMap = Schema::hasTable('model')
+                ? DB::table('model')->pluck('mane', 'id')
+                : collect();
+
+            $staffMap = Schema::hasTable('staff')
+                ? DB::table('staff')->get()->keyBy('id')
+                : collect();
+
+            $assignedDriverMap = Schema::hasTable('assigned_driver')
+                ? DB::table('assigned_driver')->orderByDesc('assigne_date')->get()->groupBy('truck_id')
+                : collect();
+
+            $jobPaymentsMap = Schema::hasTable('payments')
+                ? DB::table('payments')
+                    ->select('print_jobs_id', DB::raw('SUM(payment) as paid'))
+                    ->groupBy('print_jobs_id')
+                    ->pluck('paid', 'print_jobs_id')
+                : collect();
+
+            $allTrips = Schema::hasTable('transport')
+                ? DB::table('transport')->orderByDesc('start')->orderByDesc('id')->get()
+                : collect();
+
+            $totalTripsCount = $allTrips->count();
+
+            foreach ($allTrips as $t) {
+                $km = (int) ($t->junry ?? 0);
+                if ($km <= 0 && $t->end_km !== null && $t->start_km !== null) {
+                    $km = max(0, (int) $t->end_km - (int) $t->start_km);
+                }
+                $totalDistanceKm += $km;
+
+                $liters = isset($t->diesel_liters) && $t->diesel_liters !== null
+                    ? (float) $t->diesel_liters
+                    : ($km > 0 ? round($km / 9.0, 3) : 0.0);
+                $cost = isset($t->diesel_cost) && $t->diesel_cost !== null
+                    ? (float) $t->diesel_cost
+                    : round($liters * $currentDieselRate, 2);
+
+                if ($t->end !== null) {
+                    $totalDieselLiters += $liters;
+                    $totalDieselCost += $cost;
+                }
+
+                $linkedJobId = $t->print_jobs_id ?? null;
+                $tripIncome = ($linkedJobId && isset($jobPaymentsMap[$linkedJobId]))
+                    ? (float) $jobPaymentsMap[$linkedJobId]
+                    : ($km > 0 ? round($km * 210.0, 2) : ($t->end === null ? 4500.0 : 0.0));
+
+                $totalTransportIncome += $tripIncome;
+            }
+
+            $recentTripsChrono = $allTrips->take(8)->reverse()->values();
+            foreach ($recentTripsChrono as $t) {
+                $km = (int) ($t->junry ?? 0);
+                if ($km <= 0 && $t->end_km !== null && $t->start_km !== null) {
+                    $km = max(0, (int) $t->end_km - (int) $t->start_km);
+                }
+                $liters = isset($t->diesel_liters) && $t->diesel_liters !== null
+                    ? (float) $t->diesel_liters
+                    : ($km > 0 ? round($km / 9.0, 3) : 0.0);
+                $cost = isset($t->diesel_cost) && $t->diesel_cost !== null
+                    ? (float) $t->diesel_cost
+                    : round($liters * $currentDieselRate, 2);
+                $linkedJobId = $t->print_jobs_id ?? null;
+                $inc = ($linkedJobId && isset($jobPaymentsMap[$linkedJobId]))
+                    ? (float) $jobPaymentsMap[$linkedJobId]
+                    : ($km > 0 ? round($km * 210.0, 2) : 4500.0);
+
+                $tripLabels[] = 'TRP-'.str_pad((string) $t->id, 3, '0', STR_PAD_LEFT);
+                $tripIncomeValues[] = round($inc, 2);
+                $tripDieselCostValues[] = round($cost, 2);
+            }
+
+            $truckRows = DB::table('truck')->orderBy('id')->get();
+            foreach ($truckRows as $tr) {
+                $truckTrips = $allTrips->where('truck_id', $tr->id);
+                $openTrip = $truckTrips->first(fn ($item): bool => $item->end === null);
+
+                $rawStatus = $tr->status ?? 'Available';
+                $status = $openTrip ? 'On Trip' : ($rawStatus === 'On Trip' ? 'Available' : $rawStatus);
+
+                if ($status === 'On Trip') {
+                    $onTripCount++;
+                } elseif ($status === 'Maintenance') {
+                    $maintenanceCount++;
+                } else {
+                    $availableCount++;
+                }
+
+                $driverId = $tr->default_staff_id ?? ($assignedDriverMap[$tr->id][0]->staff_id ?? null);
+                $driverObj = $driverId && isset($staffMap[$driverId]) ? $staffMap[$driverId] : null;
+                $driverName = $driverObj ? trim($driverObj->first_name.' '.$driverObj->last_name) : 'Unassigned';
+
+                $activeDriverObj = ($openTrip && isset($staffMap[$openTrip->staff_id])) ? $staffMap[$openTrip->staff_id] : $driverObj;
+                $activeDriverName = $activeDriverObj ? trim($activeDriverObj->first_name.' '.$activeDriverObj->last_name) : $driverName;
+
+                $vKm = 0;
+                $vIncome = 0.0;
+                $vDieselCost = 0.0;
+                foreach ($truckTrips as $tt) {
+                    $km = (int) ($tt->junry ?? 0);
+                    $vKm += $km;
+                    $c = isset($tt->diesel_cost) && $tt->diesel_cost !== null
+                        ? (float) $tt->diesel_cost
+                        : round(($km / 9.0) * $currentDieselRate, 2);
+                    if ($tt->end !== null) {
+                        $vDieselCost += $c;
+                    }
+                    $linkedId = $tt->print_jobs_id ?? null;
+                    $vIncome += ($linkedId && isset($jobPaymentsMap[$linkedId]))
+                        ? (float) $jobPaymentsMap[$linkedId]
+                        : ($km > 0 ? round($km * 210.0, 2) : 0.0);
+                }
+
+                $modelName = (string) ($modelsMap[$tr->model_id] ?? 'Fleet Truck');
+                $vehicleIncomeLabels[] = $tr->register;
+                $vehicleIncomeValues[] = round($vIncome, 2);
+
+                $vehicleEntry = [
+                    'id' => (int) $tr->id,
+                    'register' => (string) $tr->register,
+                    'model_name' => $modelName,
+                    'status' => $status,
+                    'driver_name' => $activeDriverName,
+                    'current_km' => (int) ($tr->current_km ?? $vKm),
+                    'fuel_efficiency' => isset($tr->fuel_efficiency) && $tr->fuel_efficiency ? round((float) $tr->fuel_efficiency, 1) : 9.5,
+                    'trips_count' => $truckTrips->count(),
+                    'total_km' => $vKm,
+                    'income' => round($vIncome, 2),
+                    'diesel_cost' => round($vDieselCost, 2),
+                    'active_destination' => $openTrip->destination ?? ($openTrip ? 'Active Delivery Route' : null),
+                    'active_start' => ($openTrip && $openTrip->start) ? Carbon::parse($openTrip->start)->format('h:i A') : null,
+                ];
+
+                $vehicles[] = $vehicleEntry;
+                if ($openTrip) {
+                    $activeTrips[] = $vehicleEntry;
+                }
+            }
+        }
+
+        usort($vehicles, function (array $a, array $b): int {
+            $order = ['On Trip' => 0, 'Available' => 1, 'Maintenance' => 2];
+
+            return ($order[$a['status']] ?? 3) <=> ($order[$b['status']] ?? 3);
+        });
+
+        $netTransportMargin = $totalTransportIncome - $totalDieselCost;
+
+        return [
+            'income' => [
+                'totalIncome' => 'Rs. '.number_format($totalTransportIncome, 0),
+                'totalDieselCost' => 'Rs. '.number_format($totalDieselCost, 0),
+                'netMargin' => 'Rs. '.number_format($netTransportMargin, 0),
+                'totalDistance' => number_format($totalDistanceKm).' km',
+                'totalLiters' => round($totalDieselLiters, 1).' L',
+                'totalTrips' => $totalTripsCount,
+                'tripChart' => [
+                    'labels' => $tripLabels,
+                    'income' => $tripIncomeValues,
+                    'dieselCost' => $tripDieselCostValues,
+                ],
+                'vehicleChart' => [
+                    'labels' => $vehicleIncomeLabels,
+                    'values' => $vehicleIncomeValues,
+                ],
+            ],
+            'fleet' => [
+                'totalVehicles' => count($vehicles),
+                'availableCount' => $availableCount,
+                'onTripCount' => $onTripCount,
+                'maintenanceCount' => $maintenanceCount,
+                'activeTrips' => $activeTrips,
+                'vehicles' => $vehicles,
+                'statusChart' => [
+                    'labels' => ['In Transit (On Trip)', 'Available (Ready)', 'Under Maintenance'],
+                    'values' => [$onTripCount, $availableCount, $maintenanceCount],
+                ],
+            ],
+            'diesel' => [
+                'currentRate' => 'Rs. '.number_format($currentDieselRate, 2).' / L',
+                'lastChange' => ($lastDieselDiff > 0 ? '+Rs. ' : ($lastDieselDiff < 0 ? '-Rs. ' : 'Rs. ')).number_format(abs($lastDieselDiff), 2).' ('.($lastDieselDiff > 0 ? '+' : '').$lastDieselPct.'%)',
+                'lastChangeState' => $lastDieselDiff > 0 ? 'negative' : ($lastDieselDiff < 0 ? 'positive' : 'neutral'),
+                'minRate' => 'Rs. '.number_format($minDieselRate, 2).' / L',
+                'maxRate' => 'Rs. '.number_format($maxDieselRate, 2).' / L',
+                'chart' => [
+                    'labels' => array_map(fn (array $d): string => $d['date_formatted'], $chronologicalDiesel),
+                    'values' => $dieselValues,
+                    'codes' => array_map(fn (array $d): string => $d['code'], $chronologicalDiesel),
+                    'trips' => array_map(fn (array $d): int => $d['trips_count'], $chronologicalDiesel),
+                ],
+                'history' => array_slice($dieselRates, 0, 6),
+            ],
+        ];
+    }
+
+    /**
+     * Resolve Slides 9 & 10: Staff Workforce & Role Distribution + Staff Payroll & Salary Analytics.
+     *
+     * @return array<string, mixed>
+     */
+    protected function resolveStaffData(): array
+    {
+        $totalStaff = 0;
+        $activeStaff = 0;
+        $driversCount = 0;
+        $assignedVehiclesCount = 0;
+        $roleLabels = [];
+        $roleCounts = [];
+        $roster = [];
+
+        $totalBasePayroll = 0.0;
+        $monthDailyWages = 0.0;
+        $totalDailyWages = 0.0;
+        $avgBaseSalary = 0.0;
+        $roleSalaryLabels = [];
+        $roleSalaryValues = [];
+        $wageTrendLabels = [];
+        $wageTrendValues = [];
+
+        if (Schema::hasTable('staff')) {
+            $typesMap = Schema::hasTable('staff_type')
+                ? DB::table('staff_type')->pluck('staff_type', 'id')
+                : collect();
+
+            $statusesMap = Schema::hasTable('staff_statuses')
+                ? DB::table('staff_statuses')->pluck('staff_status', 'id')
+                : collect();
+
+            $trucksMap = Schema::hasTable('truck')
+                ? DB::table('truck')->pluck('register', 'id')
+                : collect();
+
+            $assignedByStaff = Schema::hasTable('assigned_driver')
+                ? DB::table('assigned_driver')->get()->groupBy('staff_id')
+                : collect();
+
+            $latestSalariesByStaff = collect();
+            if (Schema::hasTable('salary')) {
+                $latestSalariesByStaff = DB::table('salary')
+                    ->orderByDesc('update_at')
+                    ->orderByDesc('id')
+                    ->get()
+                    ->groupBy('staff_id')
+                    ->map(fn ($group): float => (float) $group->first()->amount);
+            }
+
+            $staffRows = DB::table('staff')->orderBy('first_name')->get();
+            $totalStaff = $staffRows->count();
+
+            $roleCountMap = [];
+            $roleSalaryMap = [];
+
+            foreach ($staffRows as $idx => $s) {
+                $roleName = (string) ($typesMap[$s->staff_type_id] ?? 'Staff');
+                $statusName = (string) ($statusesMap[$s->staff_statuses_id] ?? 'Active');
+                $isActive = strtolower($statusName) === 'active';
+
+                if ($isActive) {
+                    $activeStaff++;
+                }
+
+                $isDriver = in_array(strtolower($roleName), ['driver', 'delivery assistant'], true);
+                if ($isDriver) {
+                    $driversCount++;
+                }
+
+                $roleCountMap[$roleName] = ($roleCountMap[$roleName] ?? 0) + 1;
+
+                $assignedRegs = [];
+                if (isset($assignedByStaff[$s->id])) {
+                    foreach ($assignedByStaff[$s->id] as $ad) {
+                        if (isset($trucksMap[$ad->truck_id])) {
+                            $assignedRegs[] = (string) $trucksMap[$ad->truck_id];
+                        }
+                    }
+                }
+                if (! empty($assignedRegs)) {
+                    $assignedVehiclesCount++;
+                }
+
+                $baseSalary = isset($latestSalariesByStaff[$s->id])
+                    ? (float) $latestSalariesByStaff[$s->id]
+                    : ($isDriver ? 58000.0 : 52000.0);
+
+                $totalBasePayroll += $baseSalary;
+                $roleSalaryMap[$roleName] = ($roleSalaryMap[$roleName] ?? 0.0) + $baseSalary;
+
+                $roster[] = [
+                    'id' => (int) $s->id,
+                    'full_name' => trim($s->first_name.' '.$s->last_name),
+                    'role' => $roleName,
+                    'status' => $statusName,
+                    'mobile' => (string) $s->mobile,
+                    'nic' => (string) $s->nic,
+                    'assigned_vehicle' => ! empty($assignedRegs) ? implode(', ', $assignedRegs) : null,
+                    'base_salary' => round($baseSalary, 2),
+                    'base_salary_formatted' => 'Rs. '.number_format($baseSalary, 0),
+                ];
+            }
+
+            arsort($roleCountMap);
+            $roleLabels = array_keys($roleCountMap);
+            $roleCounts = array_values($roleCountMap);
+
+            arsort($roleSalaryMap);
+            $roleSalaryLabels = array_keys($roleSalaryMap);
+            $roleSalaryValues = array_map(fn (float $v): float => round($v, 2), array_values($roleSalaryMap));
+
+            $avgBaseSalary = $totalStaff > 0 ? round($totalBasePayroll / $totalStaff, 2) : 0.0;
+        }
+
+        if (Schema::hasTable('daly_salary')) {
+            $now = Carbon::now();
+            $totalDailyWages = (float) DB::table('daly_salary')->sum('amount');
+            $monthDailyWages = (float) DB::table('daly_salary')
+                ->whereYear('pay_at', $now->year)
+                ->whereMonth('pay_at', $now->month)
+                ->sum('amount');
+
+            $recentDaily = DB::table('daly_salary')
+                ->select(DB::raw('DATE(pay_at) as d'), DB::raw('SUM(amount) as total'))
+                ->groupBy(DB::raw('DATE(pay_at)'))
+                ->orderByDesc('d')
+                ->limit(7)
+                ->get()
+                ->reverse()
+                ->values();
+
+            foreach ($recentDaily as $row) {
+                $wageTrendLabels[] = $row->d ? Carbon::parse($row->d)->format('M d') : '—';
+                $wageTrendValues[] = round((float) $row->total, 2);
+            }
+        }
+
+        if (empty($wageTrendLabels)) {
+            $wageTrendLabels = $roleSalaryLabels ?: ['Staff Payroll'];
+            $wageTrendValues = $roleSalaryValues ?: [round($totalBasePayroll, 2)];
+        }
+
+        return [
+            'workforce' => [
+                'totalStaff' => $totalStaff,
+                'activeStaff' => $activeStaff,
+                'driversCount' => $driversCount,
+                'assignedVehiclesCount' => $assignedVehiclesCount,
+                'roleChart' => [
+                    'labels' => $roleLabels,
+                    'values' => $roleCounts,
+                ],
+                'roster' => array_slice($roster, 0, 8),
+            ],
+            'payroll' => [
+                'totalBasePayroll' => 'Rs. '.number_format($totalBasePayroll, 0),
+                'monthDailyWages' => 'Rs. '.number_format($monthDailyWages, 0),
+                'totalDailyWages' => 'Rs. '.number_format($totalDailyWages, 0),
+                'avgBaseSalary' => 'Rs. '.number_format($avgBaseSalary, 0),
+                'roleSalaryChart' => [
+                    'labels' => $roleSalaryLabels,
+                    'values' => $roleSalaryValues,
+                ],
+                'wageTrendChart' => [
+                    'labels' => $wageTrendLabels,
+                    'values' => $wageTrendValues,
+                ],
+                'topSalaries' => array_slice($roster, 0, 6),
             ],
         ];
     }

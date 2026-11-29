@@ -16,6 +16,7 @@ class TransportDatabaseSeeder extends Seeder
             VehicleModelSeeder::class,
             TruckSeeder::class,
             DesialPriceSeeder::class,
+            AssignedDriverSeeder::class,
             TransportSeeder::class,
         ]);
     }

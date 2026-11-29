@@ -149,7 +149,11 @@ class CheckSessionInactivity
             ], 401);
         }
 
-        return redirect($redirectUrl)->withErrors([
+        $webRedirect = str_contains($redirectUrl, '?')
+            ? $redirectUrl.'&timeout=1'
+            : $redirectUrl.'?timeout=1';
+
+        return redirect($webRedirect)->withErrors([
             'username' => $timeoutMessage,
         ])->with('session_timeout', $timeoutMessage);
     }

@@ -270,10 +270,15 @@ export class TransportModalsController {
     }
 
     if (driverSelect) {
+      const isVehicleOnTrip = Boolean(vehicle && (vehicle.status === "On Trip" || vehicle.active_trip_id));
       driverSelect.innerHTML = this.buildStaffOptionsHtml(
         vehicle?.default_staff_id || null,
         "-- No Default Driver Assigned --"
       );
+      driverSelect.disabled = isVehicleOnTrip;
+      driverSelect.title = isVehicleOnTrip
+        ? "Cannot change default driver while vehicle is On Trip"
+        : "";
     }
 
     if (vehicle) {

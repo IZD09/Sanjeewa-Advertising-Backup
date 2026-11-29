@@ -11,6 +11,11 @@ import { RevenueComparisonSlide } from './dashboard/slides/RevenueComparisonSlid
 import { JobStatusSlide } from './dashboard/slides/JobStatusSlide.js';
 import { StockCategoriesSlide } from './dashboard/slides/StockCategoriesSlide.js';
 import { FinancialPerformanceSlide } from './dashboard/slides/FinancialPerformanceSlide.js';
+import { TransportIncomeSlide } from './dashboard/slides/TransportIncomeSlide.js';
+import { FleetStatusSlide } from './dashboard/slides/FleetStatusSlide.js';
+import { DieselPriceHistorySlide } from './dashboard/slides/DieselPriceHistorySlide.js';
+import { StaffWorkforceSlide } from './dashboard/slides/StaffWorkforceSlide.js';
+import { StaffPayrollSlide } from './dashboard/slides/StaffPayrollSlide.js';
 
 export class AdminDashboard {
   /**
@@ -67,19 +72,34 @@ export class AdminDashboard {
     const jobsEl = slideElements[2] || this.rootElement.querySelector('[data-nav="Print Jobs"]');
     const stockEl = slideElements[3] || this.rootElement.querySelector('[data-nav="Stock Management"]');
     const financeEl = slideElements[4] || this.rootElement.querySelector('[data-nav="Financial Summary"]');
+    const trpIncomeEl = slideElements[5] || this.rootElement.querySelector('[data-nav="Transport Income"]');
+    const fleetStatusEl = slideElements[6] || this.rootElement.querySelector('[data-nav="Fleet & Live Trips"]');
+    const dieselHistoryEl = slideElements[7] || this.rootElement.querySelector('[data-nav="Diesel Price History"]');
+    const staffWorkforceEl = slideElements[8] || this.rootElement.querySelector('[data-nav="Staff & Workforce"]');
+    const staffPayrollEl = slideElements[9] || this.rootElement.querySelector('[data-nav="Staff Payroll"]');
 
     const overviewSlide = new DashboardOverviewSlide(overviewEl);
     const revenueSlide = new RevenueComparisonSlide(revenueEl);
     const jobStatusSlide = new JobStatusSlide(jobsEl);
     const stockSlide = new StockCategoriesSlide(stockEl);
     const financeSlide = new FinancialPerformanceSlide(financeEl);
+    const trpIncomeSlide = new TransportIncomeSlide(trpIncomeEl);
+    const fleetStatusSlide = new FleetStatusSlide(fleetStatusEl);
+    const dieselHistorySlide = new DieselPriceHistorySlide(dieselHistoryEl);
+    const staffWorkforceSlide = new StaffWorkforceSlide(staffWorkforceEl);
+    const staffPayrollSlide = new StaffPayrollSlide(staffPayrollEl);
 
     this.slides = [
       overviewSlide,
       revenueSlide,
       jobStatusSlide,
       stockSlide,
-      financeSlide
+      financeSlide,
+      trpIncomeSlide,
+      fleetStatusSlide,
+      dieselHistorySlide,
+      staffWorkforceSlide,
+      staffPayrollSlide,
     ];
 
     // 3. Connect Data Flow: DataService -> Slide Instances

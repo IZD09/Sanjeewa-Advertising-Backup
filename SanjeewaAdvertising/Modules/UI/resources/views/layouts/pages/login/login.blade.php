@@ -190,6 +190,7 @@
 </main>
 
 @include('ui::components.lease-agreement-modal', ['allowAgree' => false])
+@include('ui::components.login-screensaver', ['idleSeconds' => 60])
 
 {{-- Separated Login JavaScript --}}
 {{ module_vite('build-ui', 'resources/assets/js/login.js') }}

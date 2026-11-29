@@ -8,6 +8,7 @@ use Modules\Admin\Database\Seeders\AdminTypeSeeder;
 use Modules\Admin\Database\Seeders\DefaultAdminSeeder;
 use Modules\Admin\Models\Admin;
 use Modules\Transport\Database\Seeders\TransportDatabaseSeeder;
+use Modules\Transport\Models\AssignedDriver;
 use Modules\Transport\Models\DesialPrice;
 use Modules\Transport\Models\StaffType;
 use Modules\Transport\Models\Transport;
@@ -93,6 +94,7 @@ class TransportModuleTest extends TestCase
         $this->assertGreaterThanOrEqual(6, StaffType::query()->count());
         $this->assertGreaterThanOrEqual(5, VehicleModel::query()->count());
         $this->assertGreaterThanOrEqual(5, Truck::query()->count());
+        $this->assertGreaterThanOrEqual(5, AssignedDriver::query()->count());
         $this->assertGreaterThanOrEqual(3, DesialPrice::query()->count());
         $this->assertGreaterThanOrEqual(4, Transport::query()->count());
 
@@ -150,6 +152,11 @@ class TransportModuleTest extends TestCase
             ->assertJsonPath('data.default_staff_id', $driverId)
             ->assertJsonPath('data.default_driver_name', 'Nuwan Perera');
 
+        $this->assertDatabaseHas('assigned_driver', [
+            'truck_id' => $truckId,
+            'staff_id' => $driverId,
+        ]);
+
         // 5. Start Transport Dispatch
         $dispatchResponse = $this->actingAs($this->admin, 'admin')
             ->postJson('/advertising/transport/trips', [
@@ -169,6 +176,13 @@ class TransportModuleTest extends TestCase
             'id' => $truckId,
             'status' => 'On Trip',
         ]);
+
+        // 5b. Attempting to Set Driver while vehicle is On Trip must be rejected (422)
+        $this->actingAs($this->admin, 'admin')
+            ->patchJson("/advertising/transport/vehicles/{$truckId}/driver", [
+                'staff_id' => null,
+            ])
+            ->assertStatus(422);
 
         // 6. Complete Transport & Record Diesel Consumed (120 km, 11.5 L @ Rs. 290 = Rs. 3,335.00)
         $completeResponse = $this->actingAs($this->admin, 'admin')

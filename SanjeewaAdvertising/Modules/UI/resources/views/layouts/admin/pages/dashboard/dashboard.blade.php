@@ -47,6 +47,21 @@
                         <!-- Slide 5: Financial Summary & Profitability -->
                         @include('ui::layouts.admin.pages.dashboard.sliders.slide5')
 
+                        <!-- Slide 6: Transport & Delivery Income Analytics -->
+                        @include('ui::layouts.admin.pages.dashboard.sliders.slide6')
+
+                        <!-- Slide 7: Fleet Status & Active Transport Dispatches -->
+                        @include('ui::layouts.admin.pages.dashboard.sliders.slide7')
+
+                        <!-- Slide 8: Diesel Price History Line Chart -->
+                        @include('ui::layouts.admin.pages.dashboard.sliders.slide8')
+
+                        <!-- Slide 9: Staff Workforce & Role Distribution -->
+                        @include('ui::layouts.admin.pages.dashboard.sliders.slide9')
+
+                        <!-- Slide 10: Staff Payroll & Salary Analytics -->
+                        @include('ui::layouts.admin.pages.dashboard.sliders.slide10')
+
                         <!-- Slider Controller positioned at bottom-center of slider -->
                         <div class="slide-controls" id="slideControls">
                             <button class="control-button" id="previousSlide" aria-label="Previous slide" title="Previous slide"><i class="fa-solid fa-chevron-left"></i></button>
@@ -56,8 +71,13 @@
                                 <button class="slide-dot" data-index="2" aria-label="Slide 3"></button>
                                 <button class="slide-dot" data-index="3" aria-label="Slide 4"></button>
                                 <button class="slide-dot" data-index="4" aria-label="Slide 5"></button>
+                                <button class="slide-dot" data-index="5" aria-label="Slide 6"></button>
+                                <button class="slide-dot" data-index="6" aria-label="Slide 7"></button>
+                                <button class="slide-dot" data-index="7" aria-label="Slide 8"></button>
+                                <button class="slide-dot" data-index="8" aria-label="Slide 9"></button>
+                                <button class="slide-dot" data-index="9" aria-label="Slide 10"></button>
                             </div>
-                            <span class="slide-counter" id="slideCounter">01 / 05</span>
+                            <span class="slide-counter" id="slideCounter">01 / 10</span>
                             <button class="control-button" id="pauseSlides" aria-label="Pause slideshow" title="Pause slideshow"><i class="fa-solid fa-pause"></i></button>
                             <button class="control-button" id="nextSlide" aria-label="Next slide" title="Next slide"><i class="fa-solid fa-chevron-right"></i></button>
                         </div>

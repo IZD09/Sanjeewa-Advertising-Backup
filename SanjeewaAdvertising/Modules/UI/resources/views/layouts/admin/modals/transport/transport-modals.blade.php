@@ -384,3 +384,26 @@
         </form>
     </div>
 </div>
+
+<!-- ==========================================================================
+     MODAL 7: VIEW VEHICLE PROFILE & TRANSPORT HISTORY
+     ========================================================================== -->
+<div class="trp-modal-overlay" id="modalTrpViewVehicle">
+    <div class="trp-modal-card" style="max-width: 720px;">
+        <div class="trp-modal-header">
+            <h3 id="modalViewVehicleTitle">
+                <i class="fa-solid fa-truck-front" style="color: #1677ff;"></i>
+                <span id="viewVehicleHeaderPlate">Vehicle Profile</span>
+            </h3>
+            <button type="button" class="trp-modal-close" data-close-trp-modal="modalTrpViewVehicle" aria-label="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="trp-modal-body" id="modalViewVehicleBody">
+            <!-- Populated dynamically when inspecting a vehicle -->
+        </div>
+        <div class="trp-modal-footer" id="modalViewVehicleFooter">
+            <button type="button" class="ant-btn ant-btn-default" data-close-trp-modal="modalTrpViewVehicle">Close</button>
+        </div>
+    </div>
+</div>

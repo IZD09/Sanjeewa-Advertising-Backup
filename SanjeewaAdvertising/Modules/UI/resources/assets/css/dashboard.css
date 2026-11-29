@@ -887,3 +887,194 @@
         padding: 3px 6px;
     }
 }
+
+/* ==========================================================================
+   Transport & Staff Dashboard Slide Scroll Lists & Status Pills
+   ========================================================================== */
+.dash-scroll-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.dash-list-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 11px;
+    border-radius: 9px;
+    background: var(--surface-2, #f8fafc);
+    border: 1px solid var(--border, #e2e8f0);
+    transition: border-color 0.16s ease;
+}
+
+.dash-list-row.is-highlight {
+    background: rgba(245, 158, 11, 0.08);
+    border-color: rgba(245, 158, 11, 0.35);
+}
+
+.dash-list-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.dash-list-main strong {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dash-list-main small {
+    display: block;
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 1px;
+}
+
+.dash-code-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(37, 99, 235, 0.1);
+    color: var(--blue, #2563eb);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.dash-status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.dash-status-pill.green {
+    background: rgba(16, 185, 129, 0.14);
+    color: #059669;
+}
+
+.dash-status-pill.amber {
+    background: rgba(245, 158, 11, 0.16);
+    color: #d97706;
+}
+
+.dash-status-pill.red {
+    background: rgba(239, 68, 68, 0.14);
+    color: #dc2626;
+}
+
+.dash-status-pill.blue {
+    background: rgba(37, 99, 235, 0.14);
+    color: #2563eb;
+}
+
+.dash-empty-note {
+    padding: 24px 12px;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Full-Screen Dashboard Screensaver Mode (After Inactivity Auto-Logout)
+   ========================================================================== */
+body.dashboard-screensaver-mode .sidebar,
+body.dashboard-screensaver-mode .topbar,
+body.dashboard-screensaver-mode .topbar-peek-pill,
+body.dashboard-screensaver-mode .topbar-hover-zone,
+body.dashboard-screensaver-mode .slide-controls,
+body.dashboard-screensaver-mode .dashboard-footer {
+    display: none !important;
+}
+
+body.dashboard-screensaver-mode .main-area {
+    margin-left: 0 !important;
+    width: 100% !important;
+}
+
+body.dashboard-screensaver-mode .app-module {
+    padding-top: 12px !important;
+}
+
+body.dashboard-screensaver-mode .dashboard-content {
+    padding: 14px 26px 70px !important;
+}
+
+.dash-ss-floating-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 99990;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 12px 8px 16px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #f8fafc;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
+}
+
+.dash-ss-lock-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fbbf24;
+}
+
+.dash-ss-clock {
+    font-size: 12.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+}
+
+.dash-ss-signin-btn {
+    appearance: none;
+    border: none;
+    border-radius: 999px;
+    padding: 7px 15px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: background 0.18s ease;
+}
+
+.dash-ss-signin-btn:hover {
+    background: #1d4ed8;
+}

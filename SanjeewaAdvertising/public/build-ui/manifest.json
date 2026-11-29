@@ -38,8 +38,8 @@
     "file": "assets/MobileNumberHelper-Cjypt2Ll.js",
     "name": "MobileNumberHelper"
   },
-  "_RequestHandler-lpvRwLwZ.js": {
-    "file": "assets/RequestHandler-lpvRwLwZ.js",
+  "_RequestHandler-DtKbh3Ne.js": {
+    "file": "assets/RequestHandler-DtKbh3Ne.js",
     "name": "RequestHandler"
   },
   "_StatusHelper-BgrHG_5r.js": {
@@ -57,19 +57,19 @@
       "_BaseModalHandler-BzI2OdAS.js"
     ]
   },
-  "_ViewOrderModal-mWn6ctph.js": {
-    "file": "assets/ViewOrderModal-mWn6ctph.js",
+  "_ViewOrderModal-CBjcpQxt.js": {
+    "file": "assets/ViewOrderModal-CBjcpQxt.js",
     "name": "ViewOrderModal",
     "imports": [
-      "_RequestHandler-lpvRwLwZ.js",
+      "_RequestHandler-DtKbh3Ne.js",
       "_BaseModalHandler-BzI2OdAS.js"
     ]
   },
-  "_login-CpHZTOJ4.js": {
-    "file": "assets/login-CpHZTOJ4.js",
+  "_login-nRZ2H2V4.js": {
+    "file": "assets/login-nRZ2H2V4.js",
     "name": "login",
     "imports": [
-      "_RequestHandler-lpvRwLwZ.js",
+      "_RequestHandler-DtKbh3Ne.js",
       "_ValidatBuilder-DPg4PYww.js"
     ]
   },
@@ -101,7 +101,7 @@
     "isEntry": true
   },
   "resources/assets/css/admin-transport.css": {
-    "file": "assets/admin-transport-CTXdM332.css",
+    "file": "assets/admin-transport-04jFi8dL.css",
     "name": "admin-transport",
     "names": [
       "admin-transport.css"
@@ -137,7 +137,7 @@
     "isEntry": true
   },
   "resources/assets/css/dashboard.css": {
-    "file": "assets/dashboard-hPk6gIfe.css",
+    "file": "assets/dashboard-6vnQBiyj.css",
     "name": "dashboard",
     "names": [
       "dashboard.css"
@@ -236,7 +236,7 @@
     "isEntry": true
   },
   "resources/assets/js/admin/admin-login.js": {
-    "file": "assets/admin-login-0KGEEP2D.js",
+    "file": "assets/admin-login-JM_wzTkM.js",
     "name": "admin-login",
     "src": "resources/assets/js/admin/admin-login.js",
     "isEntry": true,
@@ -246,74 +246,74 @@
     ]
   },
   "resources/assets/js/admin/dashboard.js": {
-    "file": "assets/dashboard-DaxzSEIg.js",
+    "file": "assets/dashboard-BrTadCoO.js",
     "name": "dashboard",
     "src": "resources/assets/js/admin/dashboard.js",
     "isEntry": true,
     "imports": [
-      "_RequestHandler-lpvRwLwZ.js",
+      "_RequestHandler-DtKbh3Ne.js",
       "_LiveSyncManager-jxbHYhVd.js"
     ]
   },
   "resources/assets/js/admin/hr-management/processes/AdminHRManager.js": {
-    "file": "assets/AdminHRManager-DK4zJXNa.js",
+    "file": "assets/AdminHRManager-DhVeFlue.js",
     "name": "AdminHRManager",
     "src": "resources/assets/js/admin/hr-management/processes/AdminHRManager.js",
     "isEntry": true,
     "imports": [
-      "_RequestHandler-lpvRwLwZ.js",
+      "_RequestHandler-DtKbh3Ne.js",
       "_BasePaginationHandler-CxkMXfSO.js",
       "_BaseTableRowBuilder-CrSEebSa.js"
     ]
   },
   "resources/assets/js/admin/login.js": {
-    "file": "assets/login-CA5cJJy0.js",
+    "file": "assets/login-Co4SjxAj.js",
     "name": "login",
     "src": "resources/assets/js/admin/login.js",
     "isEntry": true,
     "imports": [
-      "_login-CpHZTOJ4.js"
+      "_login-nRZ2H2V4.js"
     ]
   },
   "resources/assets/js/admin/profile/processes/AdminProfileManager.js": {
-    "file": "assets/AdminProfileManager-DRxeHOlb.js",
+    "file": "assets/AdminProfileManager-CO6avDQN.js",
     "name": "AdminProfileManager",
     "src": "resources/assets/js/admin/profile/processes/AdminProfileManager.js",
     "isEntry": true,
     "imports": [
-      "_RequestHandler-lpvRwLwZ.js",
+      "_RequestHandler-DtKbh3Ne.js",
       "_BaseTableRowBuilder-CrSEebSa.js"
     ]
   },
   "resources/assets/js/admin/transport/TransportManager.js": {
-    "file": "assets/TransportManager-BpxQ56xO.js",
+    "file": "assets/TransportManager-a5djcnph.js",
     "name": "TransportManager",
     "src": "resources/assets/js/admin/transport/TransportManager.js",
     "isEntry": true,
     "imports": [
-      "_RequestHandler-lpvRwLwZ.js",
+      "_RequestHandler-DtKbh3Ne.js",
       "_ConfirmModalHelper-DtrZaNdB.js",
       "_LiveSyncManager-jxbHYhVd.js"
     ]
   },
   "resources/assets/js/admin/user-control/processes/UserControlManager.js": {
-    "file": "assets/UserControlManager-CWXBqQA4.js",
+    "file": "assets/UserControlManager-DEpNl34y.js",
     "name": "UserControlManager",
     "src": "resources/assets/js/admin/user-control/processes/UserControlManager.js",
     "isEntry": true,
     "imports": [
-      "_RequestHandler-lpvRwLwZ.js",
+      "_RequestHandler-DtKbh3Ne.js",
       "_MobileNumberHelper-Cjypt2Ll.js",
       "_LiveSyncManager-jxbHYhVd.js"
     ]
   },
   "resources/assets/js/app.js": {
-    "file": "assets/app-C05J1ByI.js",
+    "file": "assets/app--oCJTufv.js",
     "name": "app",
     "src": "resources/assets/js/app.js",
     "isEntry": true,
     "imports": [
-      "_RequestHandler-lpvRwLwZ.js"
+      "_RequestHandler-DtKbh3Ne.js"
     ]
   },
   "resources/assets/js/components/sidebar.js": {
@@ -332,12 +332,12 @@
     ]
   },
   "resources/assets/js/core.js": {
-    "file": "assets/core-BEzWiyPd.js",
+    "file": "assets/core-BsYpxwnl.js",
     "name": "core",
     "src": "resources/assets/js/core.js",
     "isEntry": true,
     "imports": [
-      "_RequestHandler-lpvRwLwZ.js",
+      "_RequestHandler-DtKbh3Ne.js",
       "_BasePaginationHandler-CxkMXfSO.js",
       "_BaseTableLoader-DB2dbnJ4.js",
       "_BaseTableRowBuilder-CrSEebSa.js",
@@ -352,19 +352,19 @@
     ]
   },
   "resources/assets/js/customers.js": {
-    "file": "assets/customers-DZZ1PZNh.js",
+    "file": "assets/customers-LioLNzK8.js",
     "name": "customers",
     "src": "resources/assets/js/customers.js",
     "isEntry": true,
     "imports": [
-      "_RequestHandler-lpvRwLwZ.js",
+      "_RequestHandler-DtKbh3Ne.js",
       "_BasePaginationHandler-CxkMXfSO.js",
       "_MobileNumberHelper-Cjypt2Ll.js",
       "_LiveSyncManager-jxbHYhVd.js"
     ]
   },
   "resources/assets/js/dashboard.js": {
-    "file": "assets/dashboard-BM3kQbxz.js",
+    "file": "assets/dashboard-DWZnq5jr.js",
     "name": "dashboard",
     "src": "resources/assets/js/dashboard.js",
     "isEntry": true,
@@ -374,12 +374,12 @@
     ]
   },
   "resources/assets/js/grn.js": {
-    "file": "assets/grn-Cwz8smQC.js",
+    "file": "assets/grn-DCAhU-yc.js",
     "name": "grn",
     "src": "resources/assets/js/grn.js",
     "isEntry": true,
     "imports": [
-      "_RequestHandler-lpvRwLwZ.js",
+      "_RequestHandler-DtKbh3Ne.js",
       "_BaseTableLoader-DB2dbnJ4.js",
       "_BaseTableRowBuilder-CrSEebSa.js",
       "_BaseModalHandler-BzI2OdAS.js",
@@ -390,12 +390,12 @@
     ]
   },
   "resources/assets/js/inventory.js": {
-    "file": "assets/inventory-D4gMQHpQ.js",
+    "file": "assets/inventory-QB9HCYst.js",
     "name": "inventory",
     "src": "resources/assets/js/inventory.js",
     "isEntry": true,
     "imports": [
-      "_RequestHandler-lpvRwLwZ.js",
+      "_RequestHandler-DtKbh3Ne.js",
       "_BaseTableLoader-DB2dbnJ4.js",
       "_BaseTableRowBuilder-CrSEebSa.js",
       "_BaseModalHandler-BzI2OdAS.js",
@@ -406,37 +406,37 @@
     ]
   },
   "resources/assets/js/login.js": {
-    "file": "assets/login-Bqd3iTaF.js",
+    "file": "assets/login-BxLiYL20.js",
     "name": "login",
     "src": "resources/assets/js/login.js",
     "isEntry": true,
     "imports": [
-      "_login-CpHZTOJ4.js"
+      "_login-nRZ2H2V4.js"
     ]
   },
   "resources/assets/js/payments.js": {
-    "file": "assets/payments-DRQemVE_.js",
+    "file": "assets/payments-C9NoTRrf.js",
     "name": "payments",
     "src": "resources/assets/js/payments.js",
     "isEntry": true,
     "imports": [
-      "_RequestHandler-lpvRwLwZ.js",
+      "_RequestHandler-DtKbh3Ne.js",
       "_BaseTableLoader-DB2dbnJ4.js",
       "_BaseTableRowBuilder-CrSEebSa.js",
       "_BaseModalHandler-BzI2OdAS.js",
       "_MobileNumberHelper-Cjypt2Ll.js",
       "_StatusHelper-BgrHG_5r.js",
-      "_ViewOrderModal-mWn6ctph.js",
+      "_ViewOrderModal-CBjcpQxt.js",
       "_LiveSyncManager-jxbHYhVd.js"
     ]
   },
   "resources/assets/js/place-order.js": {
-    "file": "assets/place-order-ZLChhMu6.js",
+    "file": "assets/place-order-CBqN00_A.js",
     "name": "place-order",
     "src": "resources/assets/js/place-order.js",
     "isEntry": true,
     "imports": [
-      "_RequestHandler-lpvRwLwZ.js",
+      "_RequestHandler-DtKbh3Ne.js",
       "_BaseTableLoader-DB2dbnJ4.js",
       "_BaseTableRowBuilder-CrSEebSa.js",
       "_BaseModalHandler-BzI2OdAS.js",
@@ -444,7 +444,7 @@
       "_ActionMenuHelper-CmW00VbZ.js",
       "_ConfirmModalHelper-DtrZaNdB.js",
       "_StatusHelper-BgrHG_5r.js",
-      "_ViewOrderModal-mWn6ctph.js",
+      "_ViewOrderModal-CBjcpQxt.js",
       "_LiveSyncManager-jxbHYhVd.js"
     ]
   },
@@ -462,18 +462,18 @@
     ]
   },
   "resources/assets/js/profile.js": {
-    "file": "assets/profile-19PKZw9o.js",
+    "file": "assets/profile-ChwGP5zl.js",
     "name": "profile",
     "src": "resources/assets/js/profile.js",
     "isEntry": true,
     "imports": [
-      "_RequestHandler-lpvRwLwZ.js",
+      "_RequestHandler-DtKbh3Ne.js",
       "_BaseTableRowBuilder-CrSEebSa.js",
       "_ValidatBuilder-DPg4PYww.js"
     ]
   },
   "resources/assets/js/profile/UserProfileManager.js": {
-    "file": "assets/UserProfileManager-NTpOAVxa.js",
+    "file": "assets/UserProfileManager-C1cT6PGy.js",
     "name": "UserProfileManager",
     "src": "resources/assets/js/profile/UserProfileManager.js",
     "isEntry": true,
@@ -483,12 +483,12 @@
     ]
   },
   "resources/assets/js/reports.js": {
-    "file": "assets/reports-DWYMu5wN.js",
+    "file": "assets/reports-D-FLy1OP.js",
     "name": "reports",
     "src": "resources/assets/js/reports.js",
     "isEntry": true,
     "imports": [
-      "_RequestHandler-lpvRwLwZ.js",
+      "_RequestHandler-DtKbh3Ne.js",
       "_BaseTableLoader-DB2dbnJ4.js",
       "_BaseTableRowBuilder-CrSEebSa.js",
       "_MobileNumberHelper-Cjypt2Ll.js",
@@ -496,12 +496,12 @@
     ]
   },
   "resources/assets/js/settings.js": {
-    "file": "assets/settings-DutuoUQE.js",
+    "file": "assets/settings-DfSmmQSa.js",
     "name": "settings",
     "src": "resources/assets/js/settings.js",
     "isEntry": true,
     "imports": [
-      "_RequestHandler-lpvRwLwZ.js"
+      "_RequestHandler-DtKbh3Ne.js"
     ]
   },
   "resources/assets/sass/app.scss": {

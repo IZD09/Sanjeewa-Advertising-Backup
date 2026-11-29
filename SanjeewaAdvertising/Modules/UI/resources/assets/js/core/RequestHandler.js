@@ -340,7 +340,8 @@ export class RequestHandler {
       }
 
       if (!response.ok) {
-        // If session expired due to inactivity, auto-redirect to the appropriate login page
+        // If session expired due to inactivity, trigger Dashboard Screensaver (on Dashboard)
+        // or redirect with ?timeout=1 to open the Dark Ambient Screensaver (on all other pages)
         if (response.status === 401 && typeof window !== "undefined") {
           const currentPath = window.location.pathname.toLowerCase();
           const isAuthPage = currentPath === "/login" || currentPath.endsWith("/login") || currentPath.includes("/login");
@@ -351,7 +352,26 @@ export class RequestHandler {
               (data && typeof data === "object" && data.redirect_url) ||
               (currentPath.startsWith("/admin") ? "/admin/login" : "/login");
 
-            window.location.href = redirectTarget;
+            const isDashboard = Boolean(
+              document.getElementById("module-dashboard") ||
+              currentPath === "/dashboard" ||
+              currentPath === "/admin/dashboard" ||
+              currentPath.endsWith("/dashboard")
+            );
+
+            if (isDashboard && window.sessionInactivityTracker && typeof window.sessionInactivityTracker.enterDashboardScreensaverMode === "function") {
+              window.sessionInactivityTracker.enterDashboardScreensaverMode(redirectTarget);
+            } else {
+              try {
+                sessionStorage.setItem("ory_screensaver_timeout", "1");
+              } catch (_) {}
+
+              const targetWithTimeout = redirectTarget.includes("?")
+                ? `${redirectTarget}&timeout=1`
+                : `${redirectTarget}?timeout=1`;
+
+              window.location.href = targetWithTimeout;
+            }
           }
         }
 

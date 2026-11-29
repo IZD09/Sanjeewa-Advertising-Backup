@@ -90,7 +90,7 @@ export class DashboardDataService {
     // 3. Subscribe to centralized LiveSyncManager (ETag 304 + tab leader election, zero SSE blocking)
     this.disconnectSSE();
     this._unsubscribeLiveSync = LiveSyncManager.subscribe(
-      ["dashboard", "orders", "print_jobs", "payments", "inventory", "grn", "customers"],
+      ["dashboard", "orders", "print_jobs", "payments", "inventory", "grn", "customers", "transport", "hr"],
       async () => {
         if (this.apiUrl) {
           await this.fetchData(this.apiUrl);
@@ -158,7 +158,9 @@ export class DashboardDataService {
       revenue: raw.revenue || {},
       jobs: raw.jobs || {},
       stock: raw.stock || {},
-      finance: raw.finance || {}
+      finance: raw.finance || {},
+      transport: raw.transport || {},
+      staff: raw.staff || {}
     };
   }
 
@@ -211,6 +213,15 @@ export class DashboardDataService {
         profitMargin: 0,
         supplierPayables: "",
         comparison: { labels: [], revenue: [], expenses: [] }
+      },
+      transport: {
+        income: { tripChart: { labels: [], income: [], dieselCost: [] }, vehicleChart: { labels: [], values: [] } },
+        fleet: { vehicles: [], activeTrips: [], statusChart: { labels: [], values: [] } },
+        diesel: { chart: { labels: [], values: [] }, history: [] }
+      },
+      staff: {
+        workforce: { roleChart: { labels: [], values: [] }, roster: [] },
+        payroll: { roleSalaryChart: { labels: [], values: [] }, wageTrendChart: { labels: [], values: [] } }
       }
     };
   }

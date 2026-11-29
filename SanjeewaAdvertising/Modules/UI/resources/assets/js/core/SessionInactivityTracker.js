@@ -36,6 +36,10 @@ export class SessionInactivityTracker {
       return;
     }
 
+    if (typeof window !== "undefined") {
+      window.sessionInactivityTracker = this;
+    }
+
     this.injectModalMarkup();
     this.bindUserActivityListeners();
     this.startTracking();
@@ -52,6 +56,16 @@ export class SessionInactivityTracker {
 
   isAdminArea() {
     return window.location.pathname.toLowerCase().startsWith("/admin");
+  }
+
+  isDashboardPage() {
+    const path = window.location.pathname.toLowerCase();
+    return Boolean(
+      document.getElementById("module-dashboard") ||
+      path === "/dashboard" ||
+      path === "/admin/dashboard" ||
+      path.endsWith("/dashboard")
+    );
   }
 
   bindUserActivityListeners() {
@@ -172,34 +186,142 @@ export class SessionInactivityTracker {
     this.stopTracking();
     this.dismissWarning();
 
-    const deactModal = document.getElementById("sitDeactivatedModal");
-    if (deactModal) {
-      deactModal.style.display = "flex";
-      requestAnimationFrame(() => deactModal.classList.add("sit-active"));
-    }
-
+    const onDashboard = this.isDashboardPage();
     let redirectUrl = this.isAdminArea() ? "/admin/login" : "/login";
 
+    if (!onDashboard) {
+      const deactModal = document.getElementById("sitDeactivatedModal");
+      if (deactModal) {
+        deactModal.style.display = "flex";
+        requestAnimationFrame(() => deactModal.classList.add("sit-active"));
+      }
+    }
+
     try {
-      const response = await this.http.post("/session/inactivity-timeout", {});
+      const response = await this.http.post("/session/inactivity-timeout", {
+        mode: onDashboard ? "dashboard_screensaver" : "login_screensaver",
+      });
       if (response?.redirect_url) {
         redirectUrl = response.redirect_url;
       }
     } catch (e) {
-      // Proceed to redirect even if network interrupted
+      // Proceed even if network interrupted
     }
 
-    // Redirect after 2.5 seconds or let user click 'Log In Again'
+    // If user or admin is on Dashboard, stay on full-screen Dashboard slideshow as a Screensaver
+    if (onDashboard) {
+      this.enterDashboardScreensaverMode(redirectUrl);
+      return;
+    }
+
+    // On all other pages, flag timeout screensaver reliably (survives background polls & reloads)
+    try {
+      sessionStorage.setItem("ory_screensaver_timeout", "1");
+    } catch (_) {}
+
+    const targetLoginUrl = redirectUrl.includes("?")
+      ? `${redirectUrl}&timeout=1`
+      : `${redirectUrl}?timeout=1`;
+
     const btnRelogin = document.getElementById("btnSitRelogin");
     if (btnRelogin) {
       btnRelogin.addEventListener("click", () => {
-        window.location.href = redirectUrl;
+        window.location.href = targetLoginUrl;
       });
     }
 
     setTimeout(() => {
-      window.location.href = redirectUrl;
-    }, 2800);
+      window.location.href = targetLoginUrl;
+    }, 1800);
+  }
+
+  /**
+   * Convert the active Dashboard carousel into a full-screen logged-out Screensaver.
+   * Stops authenticated background polling, hides sidebar/topbar, resumes slideshow,
+   * and redirects straight to the Login form on any click or keypress.
+   * @param {string} loginUrl
+   */
+  enterDashboardScreensaverMode(loginUrl) {
+    document.body.classList.add("dashboard-screensaver-mode");
+    document.body.classList.add("ui-hidden");
+
+    // Stop authenticated background sync to prevent 401 noise while logged out
+    if (window.dashboardInstance?.dataService) {
+      try {
+        window.dashboardInstance.dataService.stopPolling();
+      } catch (_) {}
+    }
+
+    // Ensure Dashboard carousel keeps playing smoothly in full-screen
+    if (window.dashboardInstance?.controller) {
+      try {
+        window.dashboardInstance.controller.isPaused = false;
+        window.dashboardInstance.startSlideshow();
+        setTimeout(() => window.dashboardInstance.resizeVisibleCharts(), 250);
+      } catch (_) {}
+    }
+
+    // Inject sleek floating bottom bar showing locked status, live clock & Sign In wake prompt
+    let bar = document.getElementById("dashScreensaverBar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "dashScreensaverBar";
+      bar.className = "dash-ss-floating-bar";
+      bar.setAttribute("role", "status");
+      bar.innerHTML = `
+        <span class="dash-ss-lock-pill">
+          <i class="fa-solid fa-lock" aria-hidden="true"></i>
+          <span>Session Logged Out &middot; Live Dashboard Screensaver</span>
+        </span>
+        <span class="dash-ss-clock" id="dashSsClock">--:--:--</span>
+        <button type="button" class="dash-ss-signin-btn" id="btnDashSsSignIn">
+          <i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i>
+          <span>Sign In</span>
+        </button>
+      `;
+      document.body.appendChild(bar);
+    }
+
+    const updateSsClock = () => {
+      const clockEl = document.getElementById("dashSsClock");
+      if (clockEl) {
+        clockEl.textContent = new Date().toLocaleTimeString("en-US", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true,
+        });
+      }
+    };
+    updateSsClock();
+    this._dashSsClockTimer = setInterval(updateSsClock, 1000);
+
+    const activatedAt = Date.now();
+    let redirected = false;
+    const goToLogin = () => {
+      if (redirected) return;
+      redirected = true;
+      if (this._dashSsClockTimer) {
+        clearInterval(this._dashSsClockTimer);
+      }
+      window.location.href = loginUrl;
+    };
+
+    document.getElementById("btnDashSsSignIn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goToLogin();
+    });
+
+    const onWake = (event) => {
+      if (Date.now() - activatedAt < 800) return;
+      if (event.type === "keydown" || event.type === "mousedown" || event.type === "touchstart") {
+        goToLogin();
+      }
+    };
+
+    ["mousedown", "keydown", "touchstart"].forEach((evt) => {
+      document.addEventListener(evt, onWake, { passive: true });
+    });
   }
 
   injectModalMarkup() {

@@ -212,6 +212,7 @@
 </main>
 
 @include('ui::components.lease-agreement-modal', ['allowAgree' => ! $leaseAgreed])
+@include('ui::components.login-screensaver', ['idleSeconds' => 60])
 
 {{-- Admin Login Dedicated JavaScript --}}
 {{ module_vite('build-ui', 'resources/assets/js/admin/login.js') }}

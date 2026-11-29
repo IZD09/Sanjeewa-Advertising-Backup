@@ -316,6 +316,376 @@
     color: #1677ff;
 }
 
+.trp-kpi-card.trp-kpi-clickable {
+    cursor: pointer;
+}
+
+.trp-kpi-card.trp-kpi-clickable:hover {
+    border-color: #7c3aed;
+}
+
+/* Fleet Vehicles Visual Cards Grid */
+.trp-vehicles-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 16px;
+    padding: 18px 20px 22px;
+}
+
+.trp-vehicle-card {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 13px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.trp-vehicle-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
+    border-color: rgba(22, 119, 255, 0.35);
+}
+
+.trp-vehicle-card.is-ontrip,
+.trp-vehicle-card.is-state-ontrip {
+    border-color: rgba(2, 132, 199, 0.42);
+    border-left: 4px solid #0284c7;
+    background: linear-gradient(135deg, rgba(2, 132, 199, 0.07) 0%, var(--surface, #ffffff) 65%);
+}
+
+.trp-vehicle-card.is-state-available {
+    border-color: rgba(16, 185, 129, 0.36);
+    border-left: 4px solid #10b981;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.055) 0%, var(--surface, #ffffff) 65%);
+}
+
+.trp-vehicle-card.is-state-maintenance {
+    border-color: rgba(239, 68, 68, 0.38);
+    border-left: 4px solid #ef4444;
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.065) 0%, var(--surface, #ffffff) 65%);
+}
+
+.trp-vehicle-card.is-state-available .trp-vehicle-card-avatar {
+    background: rgba(16, 185, 129, 0.14);
+    color: #059669;
+}
+
+.trp-vehicle-card.is-state-maintenance .trp-vehicle-card-avatar {
+    background: rgba(239, 68, 68, 0.14);
+    color: #dc2626;
+}
+
+/* State-Colored Vehicle Table Rows */
+.trp-table tbody tr.trp-vehicle-row.is-state-ontrip {
+    background: rgba(2, 132, 199, 0.065);
+}
+
+.trp-table tbody tr.trp-vehicle-row.is-state-ontrip td:first-child {
+    box-shadow: inset 4px 0 0 #0284c7;
+}
+
+.trp-table tbody tr.trp-vehicle-row.is-state-available {
+    background: rgba(16, 185, 129, 0.045);
+}
+
+.trp-table tbody tr.trp-vehicle-row.is-state-available td:first-child {
+    box-shadow: inset 4px 0 0 #10b981;
+}
+
+.trp-table tbody tr.trp-vehicle-row.is-state-maintenance {
+    background: rgba(239, 68, 68, 0.06);
+}
+
+.trp-table tbody tr.trp-vehicle-row.is-state-maintenance td:first-child {
+    box-shadow: inset 4px 0 0 #ef4444;
+}
+
+.trp-vehicle-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.trp-vehicle-card-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.trp-vehicle-card-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: rgba(22, 119, 255, 0.1);
+    color: #1677ff;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.trp-vehicle-card.is-ontrip .trp-vehicle-card-avatar {
+    background: rgba(2, 132, 199, 0.14);
+    color: #0284c7;
+}
+
+.trp-vehicle-card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text, #0f172a);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.trp-vehicle-card-sub {
+    font-size: 12px;
+    color: var(--text-muted, #64748b);
+    font-weight: 600;
+    margin-top: 2px;
+}
+
+.trp-vehicle-live-route {
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: rgba(2, 132, 199, 0.09);
+    border: 1px solid rgba(2, 132, 199, 0.25);
+    color: #0284c7;
+    font-size: 11.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.trp-vehicle-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.trp-vehicle-metric-box {
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: var(--surface-2, #f8fafc);
+    border: 1px solid var(--border, #e2e8f0);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.trp-vehicle-metric-box .lbl {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-muted, #64748b);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.trp-vehicle-metric-box .val {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text, #0f172a);
+}
+
+.trp-vehicle-driver-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: var(--surface-2, #f8fafc);
+    border: 1px dashed var(--border, #cbd5e1);
+}
+
+.trp-vehicle-driver-info {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.trp-vehicle-driver-info i {
+    color: #0284c7;
+    font-size: 14px;
+}
+
+.trp-vehicle-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border, #e2e8f0);
+}
+
+.trp-vehicle-detail-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+/* Diesel Price History View Switcher & Line Chart Section */
+.trp-view-switcher {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 8px;
+    background: var(--surface-2, #f1f5f9);
+    border: 1px solid var(--border, #e2e8f0);
+    gap: 2px;
+}
+
+.trp-view-switch-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted, #64748b);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+
+.trp-view-switch-btn:hover {
+    color: var(--text, #0f172a);
+}
+
+.trp-view-switch-btn.active {
+    background: #1677ff;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(22, 119, 255, 0.25);
+}
+
+.trp-diesel-chart-section {
+    margin: 18px 20px;
+    padding: 18px 20px;
+    border-radius: 12px;
+    background: var(--surface-2, #f8fafc);
+    border: 1px solid var(--border, #e2e8f0);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.trp-diesel-chart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.trp-diesel-chart-title h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text, #0f172a);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.trp-diesel-chart-title h3 i {
+    color: #10b981;
+}
+
+.trp-diesel-chart-title p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: var(--text-muted, #64748b);
+}
+
+.trp-diesel-stats-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.trp-diesel-stat-pill {
+    padding: 7px 13px;
+    border-radius: 10px;
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 115px;
+}
+
+.trp-diesel-stat-pill .lbl {
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-muted, #64748b);
+}
+
+.trp-diesel-stat-pill .val {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text, #0f172a);
+}
+
+.trp-diesel-stat-pill .val.is-low,
+.trp-diesel-delta.is-down {
+    color: #059669;
+}
+
+.trp-diesel-stat-pill .val.is-high,
+.trp-diesel-delta.is-up {
+    color: #dc2626;
+}
+
+.trp-diesel-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.trp-diesel-delta.is-up {
+    background: rgba(239, 68, 68, 0.12);
+}
+
+.trp-diesel-delta.is-down {
+    background: rgba(16, 185, 129, 0.12);
+}
+
+.trp-diesel-delta.is-flat {
+    background: rgba(100, 116, 139, 0.12);
+    color: var(--text-muted, #64748b);
+}
+
+.trp-diesel-chart-canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 260px;
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-sizing: border-box;
+}
+
 /* Tables */
 .trp-table-wrap {
     width: 100%;
@@ -482,6 +852,14 @@
 .trp-btn-icon:hover {
     border-color: #1677ff;
     color: #1677ff;
+}
+
+.trp-btn-icon:disabled,
+.trp-btn-icon.is-disabled,
+.ant-btn:disabled {
+    opacity: 0.45 !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
 }
 
 .trp-btn-icon.danger:hover {

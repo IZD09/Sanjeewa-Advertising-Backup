@@ -4,6 +4,7 @@ namespace Modules\Transport\Services;
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Modules\Admin\Models\Admin;
 use Modules\Core\Services\LiveSyncService;
@@ -90,7 +91,7 @@ class TransportService
         $assignedDriverIds = $trucks->pluck('default_staff_id')->filter()->map(fn ($id): int => (int) $id)->all();
 
         $formattedStaff = $allStaffModels->map(function (Staff $member) use ($activeTripByStaff, $trucks, $transports): array {
-            $fullName = trim($member->first_name . ' ' . $member->last_name);
+            $fullName = trim($member->first_name.' '.$member->last_name);
             $typeName = $member->staffType?->staff_type ?? 'General Staff';
             $statusName = $member->status?->staff_status ?? 'Active';
             $activeTrip = $activeTripByStaff[(int) $member->id] ?? null;
@@ -132,7 +133,17 @@ class TransportService
                 || in_array($s['id'], $assignedDriverIds, true);
         })->values()->all();
 
-        $formattedVehicles = $trucks->map(fn (Truck $truck): array => $this->formatTruck($truck, $activeTripByTruck[(int) $truck->id] ?? null))->values()->all();
+        $statusPriority = [
+            'On Trip' => 0,
+            'Available' => 1,
+            'Maintenance' => 2,
+        ];
+
+        $formattedVehicles = $trucks
+            ->map(fn (Truck $truck): array => $this->formatTruck($truck, $activeTripByTruck[(int) $truck->id] ?? null))
+            ->sortBy(fn (array $v): int => ($statusPriority[$v['status']] ?? 3) * 100000 + (int) $v['id'])
+            ->values()
+            ->all();
 
         $formattedDispatches = $transports->map(fn (Transport $trip): array => $this->formatTransport($trip, $currentDieselRate))->values()->all();
 
@@ -151,11 +162,11 @@ class TransportService
             ->get()
             ->map(fn (PrintJob $job): array => [
                 'id' => (int) $job->id,
-                'job_code' => 'JOB-' . str_pad((string) $job->id, 4, '0', STR_PAD_LEFT),
+                'job_code' => 'JOB-'.str_pad((string) $job->id, 4, '0', STR_PAD_LEFT),
                 'customer_name' => $job->customer?->name ?? 'Walk-in Customer',
                 'print_type' => $job->printType?->print_type ?? 'Print Order',
                 'qty' => (int) $job->qty,
-                'label' => 'JOB-' . str_pad((string) $job->id, 4, '0', STR_PAD_LEFT) . ' • ' . ($job->customer?->name ?? 'Customer') . ' (' . ($job->printType?->print_type ?? 'Order') . ')',
+                'label' => 'JOB-'.str_pad((string) $job->id, 4, '0', STR_PAD_LEFT).' • '.($job->customer?->name ?? 'Customer').' ('.($job->printType?->print_type ?? 'Order').')',
             ])
             ->values()
             ->all();
@@ -249,14 +260,14 @@ class TransportService
             : null;
 
         $driver = $truck->defaultDriver;
-        $driverName = $driver ? trim($driver->first_name . ' ' . $driver->last_name) : null;
+        $driverName = $driver ? trim($driver->first_name.' '.$driver->last_name) : null;
 
         $activeDriver = $activeTrip?->staff;
-        $activeDriverName = $activeDriver ? trim($activeDriver->first_name . ' ' . $activeDriver->last_name) : null;
+        $activeDriverName = $activeDriver ? trim($activeDriver->first_name.' '.$activeDriver->last_name) : null;
 
         return [
             'id' => (int) $truck->id,
-            'vehicle_code' => 'VEH-' . str_pad((string) $truck->id, 3, '0', STR_PAD_LEFT),
+            'vehicle_code' => 'VEH-'.str_pad((string) $truck->id, 3, '0', STR_PAD_LEFT),
             'register' => $truck->register,
             'model_id' => (int) $truck->model_id,
             'model_name' => $truck->vehicleModel?->mane ?? 'Unknown Model',
@@ -304,18 +315,18 @@ class TransportService
             : null;
 
         $driver = $trip->staff;
-        $driverName = $driver ? trim($driver->first_name . ' ' . $driver->last_name) : 'Unassigned';
+        $driverName = $driver ? trim($driver->first_name.' '.$driver->last_name) : 'Unassigned';
 
         $job = $trip->printJob;
-        $jobCode = $job ? ('JOB-' . str_pad((string) $job->id, 4, '0', STR_PAD_LEFT)) : null;
+        $jobCode = $job ? ('JOB-'.str_pad((string) $job->id, 4, '0', STR_PAD_LEFT)) : null;
 
         return [
             'id' => (int) $trip->id,
-            'trip_code' => 'TRP-' . str_pad((string) $trip->id, 4, '0', STR_PAD_LEFT),
+            'trip_code' => 'TRP-'.str_pad((string) $trip->id, 4, '0', STR_PAD_LEFT),
             'status' => $isCompleted ? 'Completed' : 'In Transit',
             'is_completed' => $isCompleted,
             'truck_id' => (int) $trip->truck_id,
-            'truck_register' => $trip->truck?->register ?? ('Truck #' . $trip->truck_id),
+            'truck_register' => $trip->truck?->register ?? ('Truck #'.$trip->truck_id),
             'truck_model' => $trip->truck?->vehicleModel?->mane ?? '',
             'truck_efficiency' => $trip->truck?->fuel_efficiency !== null ? round((float) $trip->truck->fuel_efficiency, 2) : null,
             'staff_id' => (int) $trip->staff_id,
@@ -376,6 +387,7 @@ class TransportService
 
             if (! empty($data['default_staff_id'])) {
                 $this->ensureDriverRole((int) $data['default_staff_id']);
+                $this->syncAssignedDriverRecord((int) $truck->id, (int) $data['default_staff_id']);
             }
 
             $this->bumpLiveSync();
@@ -440,6 +452,9 @@ class TransportService
             if ($defaultStaffId !== null) {
                 $this->ensureDriverRole($defaultStaffId);
             }
+            if (array_key_exists('default_staff_id', $data)) {
+                $this->syncAssignedDriverRecord((int) $truck->id, $defaultStaffId);
+            }
 
             $this->bumpLiveSync();
 
@@ -453,9 +468,23 @@ class TransportService
     public function assignVehicleDriver(Truck $truck, ?int $staffId, bool $applyToActiveTrip = true): Truck
     {
         return DB::transaction(function () use ($truck, $staffId, $applyToActiveTrip): Truck {
+            $hasActiveTrip = $truck->status === 'On Trip'
+                || Transport::query()
+                    ->where('truck_id', $truck->id)
+                    ->whereNull('end')
+                    ->exists();
+
+            if ($hasActiveTrip) {
+                throw ValidationException::withMessages([
+                    'staff_id' => ["Cannot change driver while vehicle {$truck->register} is currently On Trip. Complete the active trip first."],
+                ]);
+            }
+
             $truck->update([
                 'default_staff_id' => $staffId,
             ]);
+
+            $this->syncAssignedDriverRecord((int) $truck->id, $staffId);
 
             if ($staffId !== null) {
                 $this->ensureDriverRole($staffId);
@@ -485,8 +514,36 @@ class TransportService
             ]);
         }
 
+        if (Schema::hasTable('assigned_driver')) {
+            DB::table('assigned_driver')->where('truck_id', $truck->id)->delete();
+        }
+
         $truck->delete();
         $this->bumpLiveSync();
+    }
+
+    /**
+     * Synchronize the `assigned_driver` table whenever a vehicle's assigned driver is set or cleared.
+     */
+    protected function syncAssignedDriverRecord(int $truckId, ?int $staffId): void
+    {
+        if (! Schema::hasTable('assigned_driver')) {
+            return;
+        }
+
+        DB::table('assigned_driver')->where('truck_id', $truckId)->delete();
+
+        if ($staffId !== null && $staffId > 0) {
+            DB::table('assigned_driver')->updateOrInsert(
+                [
+                    'truck_id' => $truckId,
+                    'staff_id' => $staffId,
+                ],
+                [
+                    'assigne_date' => today()->toDateString(),
+                ]
+            );
+        }
     }
 
     /**
@@ -536,7 +593,7 @@ class TransportService
                 ->first();
 
             if ($openDriverTrip) {
-                $otherReg = $openDriverTrip->truck?->register ?? ('Truck #' . $openDriverTrip->truck_id);
+                $otherReg = $openDriverTrip->truck?->register ?? ('Truck #'.$openDriverTrip->truck_id);
                 throw ValidationException::withMessages([
                     'staff_id' => ["Selected driver is currently assigned to active trip on {$otherReg}."],
                 ]);
@@ -583,6 +640,7 @@ class TransportService
             ];
             if (empty($truck->default_staff_id)) {
                 $truckUpdates['default_staff_id'] = $staffId;
+                $this->syncAssignedDriverRecord((int) $truck->id, $staffId);
             }
             $truck->update($truckUpdates);
 
@@ -607,7 +665,7 @@ class TransportService
                     ->first();
 
                 if ($conflict) {
-                    $reg = $conflict->truck?->register ?? ('Truck #' . $conflict->truck_id);
+                    $reg = $conflict->truck?->register ?? ('Truck #'.$conflict->truck_id);
                     throw ValidationException::withMessages([
                         'staff_id' => ["Selected driver is already driving {$reg} on another active trip."],
                     ]);
@@ -773,6 +831,7 @@ class TransportService
                 $truck = Truck::query()->find((int) $data['assign_truck_id']);
                 if ($truck) {
                     $truck->update(['default_staff_id' => $staff->id]);
+                    $this->syncAssignedDriverRecord((int) $truck->id, (int) $staff->id);
                 }
             }
 

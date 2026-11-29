@@ -102,7 +102,7 @@
                             </div>
 
                             <!-- Card 4: Active Vehicles -->
-                            <div class="trp-kpi-card">
+                            <div class="trp-kpi-card trp-kpi-clickable" id="kpiCardActiveVehicles" title="Click to view all fleet vehicles">
                                 <div>
                                     <span class="trp-kpi-label">Active Vehicles</span>
                                     <div class="trp-kpi-val" id="kpiActiveVehicles">{{ $kpi['active_vehicles'] ?? 0 }}</div>
@@ -219,13 +219,25 @@
                                         </select>
                                     </div>
                                     <div class="trp-toolbar-right">
+                                        <div class="trp-view-switcher" role="group" aria-label="Vehicles Fleet View Mode">
+                                            <button type="button" class="trp-view-switch-btn active" data-vehicle-view="cards">
+                                                <i class="fa-solid fa-grip"></i> Fleet Cards
+                                            </button>
+                                            <button type="button" class="trp-view-switch-btn" data-vehicle-view="table">
+                                                <i class="fa-solid fa-table-list"></i> Table View
+                                            </button>
+                                        </div>
                                         <button type="button" class="ant-btn ant-btn-primary" id="btnToolbarAddVehicle">
                                             <i class="fa-solid fa-plus"></i> Add New Vehicle
                                         </button>
                                     </div>
                                 </div>
 
-                                <div class="trp-table-wrap">
+                                <div class="trp-vehicles-cards-grid" id="trpVehiclesCardsView">
+                                    <!-- Rendered dynamically by TransportTableRenderer -->
+                                </div>
+
+                                <div class="trp-table-wrap" id="trpVehiclesTableView" style="display: none;">
                                     <table class="trp-table">
                                         <thead>
                                             <tr>
@@ -291,19 +303,58 @@
                                         </div>
                                     </div>
                                     <div class="trp-toolbar-right">
+                                        <div class="trp-view-switcher" role="group" aria-label="Diesel History View Mode">
+                                            <button type="button" class="trp-view-switch-btn active" data-diesel-view="chart">
+                                                <i class="fa-solid fa-chart-line"></i> Chart View
+                                            </button>
+                                            <button type="button" class="trp-view-switch-btn" data-diesel-view="table">
+                                                <i class="fa-solid fa-table-list"></i> Table View
+                                            </button>
+                                        </div>
                                         <button type="button" class="ant-btn ant-btn-primary" id="btnToolbarUpdateDiesel">
                                             <i class="fa-solid fa-gas-pump"></i> Add New Diesel Rate
                                         </button>
                                     </div>
                                 </div>
 
-                                <div class="trp-table-wrap">
+                                <div class="trp-diesel-chart-section" id="trpDieselChartView">
+                                    <div class="trp-diesel-chart-header">
+                                        <div class="trp-diesel-chart-title">
+                                            <h3><i class="fa-solid fa-chart-line"></i> Diesel Price Trend (LKR / Liter)</h3>
+                                            <p>Visual trajectory of diesel price revisions and rate fluctuations over time.</p>
+                                        </div>
+                                        <div class="trp-diesel-stats-bar">
+                                            <div class="trp-diesel-stat-pill">
+                                                <span class="lbl">Current Rate</span>
+                                                <strong class="val" id="dieselStatCurrent">—</strong>
+                                            </div>
+                                            <div class="trp-diesel-stat-pill">
+                                                <span class="lbl">Last Change</span>
+                                                <strong class="val" id="dieselStatChange">—</strong>
+                                            </div>
+                                            <div class="trp-diesel-stat-pill">
+                                                <span class="lbl">Lowest Rate</span>
+                                                <strong class="val is-low" id="dieselStatMin">—</strong>
+                                            </div>
+                                            <div class="trp-diesel-stat-pill">
+                                                <span class="lbl">Highest Rate</span>
+                                                <strong class="val is-high" id="dieselStatMax">—</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="trp-diesel-chart-canvas-wrap">
+                                        <canvas id="trpDieselPriceChart" aria-label="Diesel Price History Line Chart"></canvas>
+                                    </div>
+                                </div>
+
+                                <div class="trp-table-wrap" id="trpDieselTableView" style="display: none;">
                                     <table class="trp-table">
                                         <thead>
                                             <tr>
                                                 <th>Rate ID</th>
                                                 <th>Effective Date</th>
                                                 <th>Price per Liter (LKR)</th>
+                                                <th>Price Change</th>
                                                 <th>Trips Logged at Rate</th>
                                                 <th>Rate Status</th>
                                             </tr>
