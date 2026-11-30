@@ -19,7 +19,11 @@ class CustomerResource extends JsonResource
     public function toArray(Request $request): array
     {
         $ordersCount = (int) ($this->print_jobs_count ?? $this->printJobs()->count());
-        $spent = (float) $this->payments()->sum('payment');
+        $spent = $this->payments_sum_payment !== null
+            ? (float) $this->payments_sum_payment
+            : ($this->relationLoaded('printJobs')
+                ? (float) $this->printJobs->sum(fn ($job) => $job->relationLoaded('payments') ? (float) $job->payments->sum('payment') : 0.0)
+                : (float) $this->payments()->sum('payment'));
         [$pendingBalance, $pendingOrdersCount] = $this->calculatePendingReceivables();
 
         $location = 'Colombo';

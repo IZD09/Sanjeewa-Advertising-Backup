@@ -6,6 +6,8 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Modules\Core\Rules\SafePersonName;
+use Modules\Core\Rules\SriLankanMobile;
 
 class UpdateProfileRequest extends FormRequest
 {
@@ -28,13 +30,14 @@ class UpdateProfileRequest extends FormRequest
         $userId = $user?->id;
 
         return [
-            'first_name' => ['sometimes', 'required', 'string', 'max:50'],
-            'last_name' => ['sometimes', 'required', 'string', 'max:50'],
+            'first_name' => ['sometimes', 'required', 'string', 'max:50', new SafePersonName],
+            'last_name' => ['sometimes', 'required', 'string', 'max:50', new SafePersonName],
             'mobile' => [
                 'sometimes',
                 'required',
                 'string',
                 'max:15',
+                new SriLankanMobile,
                 Rule::unique('users', 'mobile')->ignore($userId),
             ],
             'current_password' => ['nullable', 'string'],

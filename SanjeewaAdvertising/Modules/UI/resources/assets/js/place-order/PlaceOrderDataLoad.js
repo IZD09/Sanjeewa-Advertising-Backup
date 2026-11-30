@@ -112,8 +112,10 @@ export class PlaceOrderDataLoad {
    * @returns {Promise<{customers: Array, orders: PrintingOrder[], payments: Array, products: Object}>}
    */
   async loadInitialData() {
-    let customers = await this.loadCustomers();
-    let res = await this.loadOrdersAndPayments();
+    const [customers, res] = await Promise.all([
+      this.loadCustomers(true),
+      this.loadOrdersAndPayments()
+    ]);
 
     return {
       customers,
@@ -130,11 +132,25 @@ export class PlaceOrderDataLoad {
   }
 
   /**
-   * Load customers list from backend API or local storage.
+   * Load customers list from SSR embedded script, backend API, or local storage.
    *
+   * @param {boolean} [preferEmbedded=false]
    * @returns {Promise<Array>}
    */
-  async loadCustomers() {
+  async loadCustomers(preferEmbedded = false) {
+    if (preferEmbedded && typeof document !== "undefined") {
+      const embeddedEl = document.getElementById("serverCustomersData");
+      if (embeddedEl && embeddedEl.textContent.trim()) {
+        try {
+          const embedded = JSON.parse(embeddedEl.textContent);
+          if (Array.isArray(embedded) && embedded.length > 0) {
+            this.saveCustomers(embedded);
+            return embedded;
+          }
+        } catch (_) {}
+      }
+    }
+
     // 1. Attempt API fetch from Customers endpoint
     try {
       const result = await this.request(this.endpoints.customers, { method: "GET" });

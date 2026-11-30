@@ -68,7 +68,7 @@ export class NavigationProcess {
     });
   }
 
-  switchTab(tab) {
+  switchTab(tab, options = {}) {
     if (tab === "grn" || tab === "grn-payment") {
       this.activeTab = "grn";
     } else if (tab === "collections" || tab === "collect-payments" || tab === "collectable") {
@@ -120,6 +120,10 @@ export class NavigationProcess {
             ? "grn-payment"
             : (this.activeTab === "expenses" ? "expenses" : null))));
       window.sidebarComponent.setActiveRoute("payments", subRoute);
+    }
+
+    if (options.skipLoad) {
+      return;
     }
 
     if (this.ctx.onTabSwitched) {

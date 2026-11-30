@@ -81,6 +81,29 @@ export class BaseReportTableHandler extends BaseTableLoader {
   }
 
   /**
+   * Hydrate table directly from preloaded/aggregated table payload without an extra XHR call.
+   * @param {Object} tablePayload
+   * @param {Object} [filters={}]
+   * @returns {boolean}
+   */
+  hydrateTable(tablePayload, filters = {}) {
+    if (!tablePayload || !Array.isArray(tablePayload.data)) return false;
+    this.currentFilters = {
+      ...this.currentFilters,
+      ...filters,
+      page: tablePayload.current_page || 1
+    };
+    this.renderServerData(
+      tablePayload.data,
+      tablePayload.total ?? tablePayload.data.length,
+      tablePayload.last_page ?? 1,
+      tablePayload.current_page ?? 1,
+      tablePayload.per_page ?? this.pageSize
+    );
+    return true;
+  }
+
+  /**
    * Render rows and pagination controls from server response.
    */
   renderServerData(data = [], total = 0, lastPage = 1, currentPage = 1, pageSize = this.pageSize) {

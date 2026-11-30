@@ -7,6 +7,9 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Modules\Admin\Models\AdminStatus;
 use Modules\Admin\Models\AdminType;
+use Modules\Core\Rules\SafePersonName;
+use Modules\Core\Rules\SriLankanMobile;
+use Modules\Core\Rules\ValidUsername;
 
 class StoreAdminRequest extends FormRequest
 {
@@ -31,6 +34,28 @@ class StoreAdminRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $normalized = [];
+
+        if ($this->filled('username')) {
+            $normalized['username'] = strtolower(trim((string) $this->input('username')));
+        }
+        if ($this->filled('email')) {
+            $normalized['email'] = strtolower(trim((string) $this->input('email')));
+        }
+        if ($this->filled('first_name')) {
+            $normalized['first_name'] = trim((string) $this->input('first_name'));
+        }
+        if ($this->filled('last_name')) {
+            $normalized['last_name'] = trim((string) $this->input('last_name'));
+        }
+        if ($this->filled('mobile')) {
+            $normalized['mobile'] = trim((string) $this->input('mobile'));
+        }
+
+        if ($normalized !== []) {
+            $this->merge($normalized);
+        }
+
         if (! $this->filled('admin_types_id') && $this->filled('type')) {
             $typeVal = $this->input('type');
             if (is_numeric($typeVal)) {
@@ -72,11 +97,11 @@ class StoreAdminRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'first_name' => ['required', 'string', 'max:50'],
-            'last_name' => ['required', 'string', 'max:50'],
-            'username' => ['required', 'string', 'max:30', 'unique:admins,username'],
+            'first_name' => ['required', 'string', 'max:50', new SafePersonName],
+            'last_name' => ['required', 'string', 'max:50', new SafePersonName],
+            'username' => ['required', 'string', 'max:30', new ValidUsername, 'unique:admins,username'],
             'password' => ['required', 'string', 'min:6', 'max:255'],
-            'mobile' => ['required', 'string', 'max:15', 'unique:admins,mobile'],
+            'mobile' => ['required', 'string', 'max:15', new SriLankanMobile, 'unique:admins,mobile'],
             'email' => ['required', 'email', 'max:100', 'unique:admins,email'],
             'admin_statuses_id' => ['required', 'integer', 'exists:admin_statuses,id'],
             'admin_types_id' => ['required', 'integer', 'exists:admin_types,id'],

@@ -35,21 +35,9 @@ export class NavigationProcess {
         this.switchView("form");
       }
     });
-
-    // Check URL view parameter on load
-    const urlParams = new URLSearchParams(window.location.search);
-    const viewParam = urlParams.get("view");
-    if (viewParam === "suppliers" || viewParam === "po") {
-      this.switchView(viewParam);
-    } else if (viewParam === "form") {
-      this.switchView("list");
-      if (this.ctx.openCreateGrnModal) {
-        this.ctx.openCreateGrnModal();
-      }
-    }
   }
 
-  switchView(viewName, targetPoNumber = null) {
+  switchView(viewName, targetPoNumber = null, options = {}) {
     this.currentView = viewName;
 
     const views = {
@@ -80,27 +68,33 @@ export class NavigationProcess {
     } else if (viewName === "po") {
       if (views.po) views.po.style.display = "block";
       if (tabs.po) tabs.po.classList.add("active");
-      if (this.ctx.loadAndRenderPO) {
-        this.ctx.loadAndRenderPO();
-      } else {
-        if (this.ctx.renderPOTable) this.ctx.renderPOTable();
-        if (this.ctx.populatePOSupplierFilter) this.ctx.populatePOSupplierFilter();
+      if (!options.skipLoad) {
+        if (this.ctx.loadAndRenderPO) {
+          this.ctx.loadAndRenderPO();
+        } else {
+          if (this.ctx.renderPOTable) this.ctx.renderPOTable();
+          if (this.ctx.populatePOSupplierFilter) this.ctx.populatePOSupplierFilter();
+        }
       }
     } else if (viewName === "suppliers") {
       if (views.suppliers) views.suppliers.style.display = "block";
       if (tabs.suppliers) tabs.suppliers.classList.add("active");
-      if (this.ctx.loadAndRenderSuppliers) {
-        this.ctx.loadAndRenderSuppliers();
-      } else if (this.ctx.renderSuppliersGrid) {
-        this.ctx.renderSuppliersGrid();
+      if (!options.skipLoad) {
+        if (this.ctx.loadAndRenderSuppliers) {
+          this.ctx.loadAndRenderSuppliers();
+        } else if (this.ctx.renderSuppliersGrid) {
+          this.ctx.renderSuppliersGrid();
+        }
       }
     } else {
       if (views.list) views.list.style.display = "block";
       if (tabs.list) tabs.list.classList.add("active");
-      if (this.ctx.loadAndRenderGRN) {
-        this.ctx.loadAndRenderGRN();
-      } else if (this.ctx.render) {
-        this.ctx.render();
+      if (!options.skipLoad) {
+        if (this.ctx.loadAndRenderGRN) {
+          this.ctx.loadAndRenderGRN();
+        } else if (this.ctx.render) {
+          this.ctx.render();
+        }
       }
     }
 

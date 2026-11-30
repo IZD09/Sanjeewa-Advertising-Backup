@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Admin\Http\Controllers\AdminAuthController;
 use Modules\Admin\Http\Controllers\AdminController;
+use Modules\Admin\Http\Controllers\AdminPasswordResetController;
 use Modules\Admin\Http\Controllers\AdminUserController;
 
 Route::post('/admin/login', [AdminAuthController::class, 'login'])->name('admin.login.submit');
@@ -20,6 +21,11 @@ Route::middleware(['auth:web,admin'])->group(function () {
         Route::put('users/{id}/password', [AdminUserController::class, 'updatePassword'])->name('admin.users.password.update');
         Route::patch('users/{id}/status', [AdminUserController::class, 'updateStatus'])->name('admin.users.status');
         Route::put('users/{id}/permissions/sync', [AdminUserController::class, 'syncPermissions'])->name('admin.users.permissions.sync');
+
+        // Admin-approved Password Reset Requests
+        Route::get('password-reset-requests', [AdminPasswordResetController::class, 'index'])->name('admin.password-resets.index');
+        Route::post('password-reset-requests/{id}/approve', [AdminPasswordResetController::class, 'approve'])->name('admin.password-resets.approve');
+        Route::post('password-reset-requests/{id}/reject', [AdminPasswordResetController::class, 'reject'])->name('admin.password-resets.reject');
 
         Route::get('admins/all', [AdminController::class, 'all'])->name('admin.admins.all');
         Route::get('admins/search', [AdminController::class, 'search'])->name('admin.admins.search');

@@ -4,6 +4,7 @@ namespace Modules\Invoice\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\Core\Rules\MonetaryAmount;
 
 class StoreInvoiceRequest extends FormRequest
 {
@@ -23,7 +24,7 @@ class StoreInvoiceRequest extends FormRequest
             'due_date' => ['nullable', 'date'],
             'print_job_ids' => ['nullable', 'array'],
             'print_job_ids.*' => ['integer', 'exists:print_jobs,id'],
-            'payment_amount' => ['nullable', 'numeric', 'min:0'],
+            'payment_amount' => ['nullable', 'numeric', 'min:0', new MonetaryAmount(allowZero: true)],
             'payment_types_id' => ['nullable', 'integer', 'exists:payment_types,id'],
             'payment_statuses_id' => ['nullable', 'integer', 'exists:payment_statuses,id'],
             'stage' => ['nullable', 'string', 'max:50'],

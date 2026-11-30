@@ -152,7 +152,7 @@
                     <label class="chk">
                         <input type="checkbox" id="rem" name="remember" {{ old('remember') ? 'checked' : '' }}> Remember me
                     </label>
-                    <a href="#forgot">Forgot password?</a>
+                    <a href="#forgot" data-open-forgot-modal>Forgot password?</a>
                 </div>
 
                 {{-- Submit Button --}}
@@ -190,6 +190,7 @@
 </main>
 
 @include('ui::components.lease-agreement-modal', ['allowAgree' => false])
+@include('ui::components.forgot-password-modal')
 @include('ui::components.login-screensaver', ['idleSeconds' => 60])
 
 {{-- Separated Login JavaScript --}}

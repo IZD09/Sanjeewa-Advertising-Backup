@@ -5,6 +5,7 @@ namespace Modules\Customer\Http\Requests;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Modules\Core\Rules\SriLankanMobile;
 
 class UpdateCustomerRequest extends FormRequest
 {
@@ -32,6 +33,7 @@ class UpdateCustomerRequest extends FormRequest
                 'required',
                 'string',
                 'max:15',
+                new SriLankanMobile(allowLandline: true),
                 Rule::unique('customer', 'mobile')->ignore($customerId),
             ],
             'email' => [

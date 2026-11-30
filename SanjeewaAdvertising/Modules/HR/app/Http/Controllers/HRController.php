@@ -24,7 +24,6 @@ class HRController extends Controller
                 'status',
                 'addedBy',
                 'salaries' => fn ($query) => $query->orderByDesc('update_at')->orderByDesc('id'),
-                'dailySalaries' => fn ($query) => $query->orderByDesc('pay_at')->orderByDesc('id'),
             ])
             ->orderByDesc('add_at')
             ->orderByDesc('id')
@@ -91,9 +90,7 @@ class HRController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request): void
-    {
-    }
+    public function store(Request $request): void {}
 
     /**
      * Show the specified resource.
@@ -114,14 +111,10 @@ class HRController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, int $id): void
-    {
-    }
+    public function update(Request $request, int $id): void {}
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(int $id): void
-    {
-    }
+    public function destroy(int $id): void {}
 }

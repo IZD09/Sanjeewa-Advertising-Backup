@@ -140,8 +140,30 @@ export class ReportsManager {
     this.setupServerSources();
     this.bindEvents();
     this.initChartsWithRetry();
-    this.initServerTables();
-    this.loadServerCharts();
+
+    const embeddedTables = this.dataLoader.loadEmbeddedTables?.() || null;
+    if (embeddedTables) {
+      this.hydrateTablesFromPayload(embeddedTables, { preset: "this_month" });
+    } else {
+      this.initServerTables();
+    }
+
+    // Only hit /reports/data on boot if SSR chart payload was empty
+    if (!this.payload || Object.keys(this.payload).length === 0) {
+      this.loadServerCharts();
+    }
+  }
+
+  /**
+   * Hydrate all 6 report tables directly from an aggregated tables payload.
+   */
+  hydrateTablesFromPayload(tables = {}, filters = {}) {
+    if (tables.sales) this.salesOrdersTableHandler.hydrateTable(tables.sales, filters);
+    if (tables.payments) this.cashFlowTableHandler.hydrateTable(tables.payments, filters);
+    if (tables.expenses) this.operatingExpensesTableHandler.hydrateTable(tables.expenses, filters);
+    if (tables.receivables) this.customerReceivablesTableHandler.hydrateTable(tables.receivables, filters);
+    if (tables.inventory) this.inventoryStockTableHandler.hydrateTable(tables.inventory, filters);
+    if (tables.suppliers) this.supplierGrnTableHandler.hydrateTable(tables.suppliers, filters);
   }
 
   /**
@@ -281,15 +303,19 @@ export class ReportsManager {
           this.reanimateActiveCharts();
         }
 
-        // 3. Update table data without refreshing the page
-        await Promise.allSettled([
-          this.salesOrdersTableHandler.fetchData({ ...filters, page: 1 }),
-          this.cashFlowTableHandler.fetchData({ ...filters, page: 1 }),
-          this.operatingExpensesTableHandler.fetchData({ ...filters, page: 1 }),
-          this.customerReceivablesTableHandler.fetchData({ ...filters, page: 1 }),
-          this.inventoryStockTableHandler.fetchData({ ...filters, page: 1 }),
-          this.supplierGrnTableHandler.fetchData({ ...filters, page: 1 })
-        ]);
+        // 3. Hydrate table data directly from result.tables (avoids 6 redundant XHR calls)
+        if (result.tables) {
+          this.hydrateTablesFromPayload(result.tables, filters);
+        } else {
+          await Promise.allSettled([
+            this.salesOrdersTableHandler.fetchData({ ...filters, page: 1 }),
+            this.cashFlowTableHandler.fetchData({ ...filters, page: 1 }),
+            this.operatingExpensesTableHandler.fetchData({ ...filters, page: 1 }),
+            this.customerReceivablesTableHandler.fetchData({ ...filters, page: 1 }),
+            this.inventoryStockTableHandler.fetchData({ ...filters, page: 1 }),
+            this.supplierGrnTableHandler.fetchData({ ...filters, page: 1 })
+          ]);
+        }
 
         // 4. Update Profit & Loss statement
         if (result.tables?.profitLoss) {

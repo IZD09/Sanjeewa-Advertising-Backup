@@ -227,6 +227,7 @@ class TransactionService
         $query = GrnPayment::query()->with([
             'paymentType',
             'paymentStatus',
+            'grn.grnStatus',
             'grn.purchaseOrders.supplier',
             'grn.purchaseOrders.status',
             'grn.purchaseOrders.items.stockItem',
@@ -375,6 +376,7 @@ class TransactionService
     public function getAvailablePurchaseOrders(array $filters = []): array
     {
         $available = [];
+        $seenIds = [];
 
         // 1. Fetch live purchase orders from database
         $purchaseOrders = PurchaseOrder::query()
@@ -383,7 +385,7 @@ class TransactionService
             ->get();
 
         foreach ($purchaseOrders as $po) {
-            $poNum = 'PO-0' . $po->id;
+            $poNum = 'PO-0'.$po->id;
             $supplierName = $po->supplier?->name ?? 'Direct Supplier';
             $totalAmount = (float) $po->items->sum(fn ($i) => ((float) $i->unit_cost * (int) $i->qty_ordered));
             if ($totalAmount <= 0) {
@@ -418,7 +420,7 @@ class TransactionService
                 'status' => $po->status?->purchase_orders_status ?? 'Pending',
                 'notes' => $po->notes ?? '',
                 'grn_id' => $po->grns->first()?->id ?? null,
-                'grnNumber' => $po->grns->first() ? ('GRN-0' . $po->grns->first()->id) : 'GRN-Pending',
+                'grnNumber' => $po->grns->first() ? ('GRN-0'.$po->grns->first()->id) : 'GRN-Pending',
                 'supplier_id' => $po->suppliers_id,
                 'supplierName' => $supplierName,
                 'supplierBankAccount' => $po->supplier?->bank_account ?? '',
@@ -428,8 +430,9 @@ class TransactionService
                 'paidAmount' => $paidAmount,
                 'balanceAmount' => $balanceAmount,
                 'supplierInvoice' => '',
-                'label' => "{$poNum} | {$supplierName} (Bal: Rs. " . number_format($balanceAmount) . ')',
+                'label' => "{$poNum} | {$supplierName} (Bal: Rs. ".number_format($balanceAmount).')',
             ];
+            $seenIds[$poNum] = true;
         }
 
         // 2. Fetch live GRN consignments from database
@@ -439,9 +442,9 @@ class TransactionService
             ->get();
 
         foreach ($grns as $grn) {
-            $grnNum = 'GRN-0' . $grn->id;
+            $grnNum = 'GRN-0'.$grn->id;
             $firstPo = $grn->purchaseOrders->first();
-            $poNum = $firstPo ? ('PO-0' . $firstPo->id) : "PO-{$grn->id}";
+            $poNum = $firstPo ? ('PO-0'.$firstPo->id) : "PO-{$grn->id}";
             $supplierName = $firstPo?->supplier?->name ?? 'Direct Consignment Supplier';
 
             $totalAmount = (float) $grn->stocks->sum(fn ($s) => ((float) $s->price * (int) $s->qty));
@@ -452,7 +455,9 @@ class TransactionService
             $paidAmount = (float) ($grn->payments?->sum('payment') ?? 0);
             $balanceAmount = max(0, $totalAmount - $paidAmount);
 
-            if (! collect($available)->contains(fn ($item) => $item['id'] === $poNum || $item['id'] === $grnNum)) {
+            if (! isset($seenIds[$poNum]) && ! isset($seenIds[$grnNum])) {
+                $seenIds[$poNum] = true;
+                $seenIds[$grnNum] = true;
                 $available[] = [
                     'id' => $poNum,
                     'poNumber' => $poNum,
@@ -466,7 +471,7 @@ class TransactionService
                     'paidAmount' => $paidAmount,
                     'balanceAmount' => $balanceAmount,
                     'supplierInvoice' => $firstPo?->pivot?->supplyer_invoice ?? '',
-                    'label' => "{$poNum} | {$grnNum} - {$supplierName} (Bal: Rs. " . number_format($balanceAmount) . ')',
+                    'label' => "{$poNum} | {$grnNum} - {$supplierName} (Bal: Rs. ".number_format($balanceAmount).')',
                 ];
             }
         }

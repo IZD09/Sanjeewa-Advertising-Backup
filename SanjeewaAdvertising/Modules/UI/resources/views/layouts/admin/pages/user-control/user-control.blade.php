@@ -127,6 +127,10 @@
                                     <i class="fa-solid fa-key"></i> Set User Permissions
                                     <i class="fa-solid fa-lock" id="permTabLockIcon" style="font-size: 11px; margin-left: 4px; color: #faad14;" title="Permission required"></i>
                                 </button>
+                                <button type="button" class="uc-tab-btn" data-tab="panePasswordResets">
+                                    <i class="fa-solid fa-unlock-keyhole"></i> Password Resets
+                                    <span class="uc-tab-badge" id="badgeResetRequestsCount">0</span>
+                                </button>
                             </div>
 
                             <!-- TAB 1: STAFF USERS -->
@@ -137,6 +141,9 @@
 
                             <!-- TAB 3: USER PERMISSIONS MATRIX -->
                             @include('ui::layouts.admin.pages.user-control.tabs.user-permissions')
+
+                            <!-- TAB 4: PASSWORD RESET REQUESTS -->
+                            @include('ui::layouts.admin.pages.user-control.tabs.password-resets')
 
                         </div>
                     </div>

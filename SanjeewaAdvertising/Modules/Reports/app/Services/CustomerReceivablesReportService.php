@@ -137,7 +137,7 @@ class CustomerReceivablesReportService extends BaseReportService
             ->leftJoin('print_cost', 'print_job_has_cost.print_cost_id', '=', 'print_cost.id')
             ->select(
                 'print_job_cost.print_jobs_id',
-                DB::raw('GREATEST(0, COALESCE(SUM(print_cost.price), 0) - COALESCE(MAX(print_job_cost.discount), 0)) as cost_total')
+                DB::raw('CASE WHEN (COALESCE(SUM(print_cost.price), 0) - COALESCE(MAX(print_job_cost.discount), 0)) > 0 THEN (COALESCE(SUM(print_cost.price), 0) - COALESCE(MAX(print_job_cost.discount), 0)) ELSE 0 END as cost_total')
             )
             ->groupBy('print_job_cost.print_jobs_id');
 
@@ -161,7 +161,7 @@ class CustomerReceivablesReportService extends BaseReportService
 
         $invoicedExpr = 'COALESCE(cust_totals.total_invoiced, 0)';
         $paidExpr = 'COALESCE(cust_totals.total_paid, 0)';
-        $balanceExpr = "GREATEST(0, {$invoicedExpr} - {$paidExpr})";
+        $balanceExpr = "(CASE WHEN ({$invoicedExpr} - {$paidExpr}) > 0 THEN ({$invoicedExpr} - {$paidExpr}) ELSE 0 END)";
 
         $query = DB::table('customer')
             ->leftJoinSub(

@@ -86,12 +86,20 @@ class StockService
             return $this->transformStockRecord($stock);
         })->all();
 
-        // Calculate KPIs across all stocks
-        $allStocks = Stock::all(['id', 'qty', 'price']);
-        $totalItems = $allStocks->count();
-        $totalValue = $allStocks->sum(fn ($st) => (float) $st->qty * (float) $st->price);
-        $lowStockCount = $allStocks->filter(fn ($st) => (float) $st->qty > 0 && (float) $st->qty <= 10)->count();
-        $outOfStockCount = $allStocks->filter(fn ($st) => (float) $st->qty <= 0)->count();
+        // Calculate KPIs across all stocks via a single SQL aggregate query
+        $kpiRow = Stock::query()
+            ->selectRaw('
+                COUNT(*) as total_items,
+                COALESCE(SUM(qty * price), 0) as total_value,
+                SUM(CASE WHEN qty > 0 AND qty <= 10 THEN 1 ELSE 0 END) as low_stock_count,
+                SUM(CASE WHEN qty <= 0 THEN 1 ELSE 0 END) as out_of_stock_count
+            ')
+            ->first();
+
+        $totalItems = (int) ($kpiRow->total_items ?? 0);
+        $totalValue = (float) ($kpiRow->total_value ?? 0);
+        $lowStockCount = (int) ($kpiRow->low_stock_count ?? 0);
+        $outOfStockCount = (int) ($kpiRow->out_of_stock_count ?? 0);
 
         return [
             'items' => $transformedItems,
@@ -260,7 +268,7 @@ class StockService
         }
 
         $batches = $stock->grmItems->map(function ($grm) use ($stock, $supplierName, $buyPrice, $qty) {
-            $batchNo = $grm->itemBatch?->batch_no ?? ($grm->item_batches_id ? 'BAT-' . str_pad((string) $grm->item_batches_id, 4, '0', STR_PAD_LEFT) : 'BAT-' . $stock->id);
+            $batchNo = $grm->itemBatch?->batch_no ?? ($grm->item_batches_id ? 'BAT-'.str_pad((string) $grm->item_batches_id, 4, '0', STR_PAD_LEFT) : 'BAT-'.$stock->id);
             $batchQty = round((float) $grm->qty, 3);
 
             return [
@@ -277,7 +285,7 @@ class StockService
         })->values()->all();
 
         if (empty($batches)) {
-            $batchNo = 'BAT-' . str_pad((string) $stock->id, 4, '0', STR_PAD_LEFT);
+            $batchNo = 'BAT-'.str_pad((string) $stock->id, 4, '0', STR_PAD_LEFT);
             $batches = [
                 [
                     'id' => $batchNo,
@@ -297,12 +305,12 @@ class StockService
             $type = in_array((int) $mov->stock_movements_types_id, [1, 5], true) ? 'ADD' : 'DEDUCT';
 
             return [
-                'id' => 'TXN-' . $mov->id,
+                'id' => 'TXN-'.$mov->id,
                 'date' => $mov->date ? $mov->date->format('Y-m-d H:i') : null,
                 'type' => $type,
                 'qty' => round((float) $mov->qty, 3),
                 'reason' => $mov->movementType?->stock_movements_type ?? 'Stock Movement',
-                'batchId' => 'BAT-' . $mov->stock_id,
+                'batchId' => 'BAT-'.$mov->stock_id,
                 'user' => 'Admin',
             ];
         })->values()->all();
@@ -311,8 +319,8 @@ class StockService
             'id' => $stock->id,
             'stock_id' => $stock->id,
             'stock_items_id' => $stock->stock_items_id,
-            'code' => $item?->code ?? ('SKU-' . $stock->id),
-            'name' => $item?->name ?? ('Material Item #' . $stock->stock_items_id),
+            'code' => $item?->code ?? ('SKU-'.$stock->id),
+            'name' => $item?->name ?? ('Material Item #'.$stock->stock_items_id),
             'category' => $cat?->category ?? ($subcat?->subcategory ?? 'General'),
             'category_id' => $cat?->id,
             'subcategory' => $subcat?->subcategory ?? 'General',
@@ -372,7 +380,7 @@ class StockService
                 ])->values()->all(),
                 'existing_batches' => $item->batches->map(fn ($b) => [
                     'id' => $b->id,
-                    'batch_no' => 'BAT-' . $b->id,
+                    'batch_no' => 'BAT-'.$b->id,
                 ])->values()->all(),
                 'existing_stocks' => $item->stocks->map(fn (Stock $st) => [
                     'id' => $st->id,
@@ -442,7 +450,7 @@ class StockService
                     }
 
                     $batchId = $grmItem?->item_batches_id ? (int) $grmItem->item_batches_id : null;
-                    $batchNo = $batchId ? ('BAT-' . str_pad((string) $batchId, 3, '0', STR_PAD_LEFT)) : null;
+                    $batchNo = $batchId ? ('BAT-'.str_pad((string) $batchId, 3, '0', STR_PAD_LEFT)) : null;
 
                     $brandId = $grnStock?->brands_id
                         ?? $item->brands->first()?->id
@@ -463,38 +471,92 @@ class StockService
                     ];
                 };
 
-            foreach ($grn->purchaseOrders as $po) {
-                foreach ($po->items as $poi) {
-                    $item = $poi->stockItem;
-                    // Exclude items that are already added to stock for this GRN
-                    if ($item && ! in_array($item->id, $stockedItemIds)) {
-                        $meta = $resolveGrnItemMeta($item);
-                        $grnStock = $meta['grn_stock'];
+                foreach ($grn->purchaseOrders as $po) {
+                    foreach ($po->items as $poi) {
+                        $item = $poi->stockItem;
+                        // Exclude items that are already added to stock for this GRN
+                        if ($item && ! in_array($item->id, $stockedItemIds)) {
+                            $meta = $resolveGrnItemMeta($item);
+                            $grnStock = $meta['grn_stock'];
 
-                        $qty = round((float) ($grnStock && $grnStock->qty > 0
-                            ? $grnStock->qty
-                            : ($poi->qty_received > 0 ? $poi->qty_received : $poi->qty_ordered)), 3);
-                        if ($qty <= 0) {
-                            $qty = 1;
-                        }
-
-                        $unitCost = (float) ($grnStock && $grnStock->buy > 0 ? $grnStock->buy : $poi->unit_cost);
-                        $existingAvgPrice = (float) ($item->stocks->where('price', '>', 0)->avg('price') ?? 0);
-                        $sellingPrice = $grnStock && (float) $grnStock->price > 0
-                            ? (float) $grnStock->price
-                            : ($existingAvgPrice > 0 ? round($existingAvgPrice, 2) : round($unitCost * 1.25, 2));
-
-                        if ($itemsMap->has($item->id)) {
-                            $existing = $itemsMap->get($item->id);
-                            if (! $grnStock) {
-                                $existing['qty'] = round($existing['qty'] + $qty, 3);
+                            $qty = round((float) ($grnStock && $grnStock->qty > 0
+                                ? $grnStock->qty
+                                : ($poi->qty_received > 0 ? $poi->qty_received : $poi->qty_ordered)), 3);
+                            if ($qty <= 0) {
+                                $qty = 1;
                             }
-                            $existing['qty_ordered'] = round($existing['qty_ordered'] + (float) $poi->qty_ordered, 3);
-                            $existing['qty_received'] = round($existing['qty_received'] + (float) $poi->qty_received, 3);
-                            $existing['total_cost'] = round($existing['qty'] * $existing['unit_cost'], 2);
-                            $existing['total_value'] = round($existing['qty'] * $existing['selling_price'], 2);
-                            $itemsMap->put($item->id, $existing);
-                        } else {
+
+                            $unitCost = (float) ($grnStock && $grnStock->buy > 0 ? $grnStock->buy : $poi->unit_cost);
+                            $existingAvgPrice = (float) ($item->stocks->where('price', '>', 0)->avg('price') ?? 0);
+                            $sellingPrice = $grnStock && (float) $grnStock->price > 0
+                                ? (float) $grnStock->price
+                                : ($existingAvgPrice > 0 ? round($existingAvgPrice, 2) : round($unitCost * 1.25, 2));
+
+                            if ($itemsMap->has($item->id)) {
+                                $existing = $itemsMap->get($item->id);
+                                if (! $grnStock) {
+                                    $existing['qty'] = round($existing['qty'] + $qty, 3);
+                                }
+                                $existing['qty_ordered'] = round($existing['qty_ordered'] + (float) $poi->qty_ordered, 3);
+                                $existing['qty_received'] = round($existing['qty_received'] + (float) $poi->qty_received, 3);
+                                $existing['total_cost'] = round($existing['qty'] * $existing['unit_cost'], 2);
+                                $existing['total_value'] = round($existing['qty'] * $existing['selling_price'], 2);
+                                $itemsMap->put($item->id, $existing);
+                            } else {
+                                $itemsMap->put($item->id, [
+                                    'id' => $item->id,
+                                    'name' => $item->name,
+                                    'code' => $item->code,
+                                    'unit' => $item->stockUnit?->unit ?? $item->stockUnit?->symble ?? 'Units',
+                                    'subcategories_id' => $item->subcategories_id,
+                                    'category_id' => $item->subcategory?->categories_id,
+                                    'category_name' => $item->subcategory?->category?->category ?? 'General',
+                                    'subcategory_name' => $item->subcategory?->subcategory ?? 'General',
+                                    'brand_id' => $meta['brand_id'],
+                                    'brand_name' => $meta['brand_name'],
+                                    'batch_id' => $meta['batch_id'],
+                                    'batch_no' => $meta['batch_no'],
+                                    'unit_cost' => $unitCost,
+                                    'selling_price' => $sellingPrice,
+                                    'qty' => $qty,
+                                    'qty_ordered' => round((float) $poi->qty_ordered, 3),
+                                    'qty_received' => round((float) $poi->qty_received, 3),
+                                    'total_cost' => round($qty * $unitCost, 2),
+                                    'total_value' => round($qty * $sellingPrice, 2),
+                                    'po_id' => $po->id,
+                                    'compatible_brands' => $item->brands->map(fn ($b) => [
+                                        'id' => $b->id,
+                                        'brand' => $b->brand,
+                                    ])->values()->all(),
+                                    'existing_batches' => $item->batches->map(fn ($b) => [
+                                        'id' => $b->id,
+                                        'batch_no' => 'BAT-'.$b->id,
+                                    ])->values()->all(),
+                                    'existing_stocks' => $item->stocks->map(fn (Stock $st) => [
+                                        'id' => $st->id,
+                                        'brands_id' => $st->brands_id,
+                                        'brand_name' => $st->brand?->brand ?? 'Generic',
+                                        'qty' => round((float) $st->qty, 3),
+                                        'buy' => (float) $st->buy,
+                                        'price' => (float) $st->price,
+                                        'grn_id' => $st->grn_id,
+                                    ])->values()->all(),
+                                ]);
+                            }
+                        }
+                    }
+                }
+
+                // Fallback: If GRN has no PO items, check $grn->stocks
+                if ($itemsMap->isEmpty() && $grn->stocks->isNotEmpty()) {
+                    foreach ($grn->stocks as $stock) {
+                        $item = $stock->stockItem;
+                        if ($item && ! in_array($item->id, $stockedItemIds) && ! $itemsMap->has($item->id)) {
+                            $meta = $resolveGrnItemMeta($item);
+                            $qty = (float) $stock->qty > 0 ? round((float) $stock->qty, 3) : 1;
+                            $unitCost = (float) $stock->buy;
+                            $sellingPrice = (float) $stock->price > 0 ? (float) $stock->price : round($unitCost * 1.25, 2);
+
                             $itemsMap->put($item->id, [
                                 'id' => $item->id,
                                 'name' => $item->name,
@@ -511,18 +573,18 @@ class StockService
                                 'unit_cost' => $unitCost,
                                 'selling_price' => $sellingPrice,
                                 'qty' => $qty,
-                                'qty_ordered' => round((float) $poi->qty_ordered, 3),
-                                'qty_received' => round((float) $poi->qty_received, 3),
+                                'qty_ordered' => $qty,
+                                'qty_received' => $qty,
                                 'total_cost' => round($qty * $unitCost, 2),
                                 'total_value' => round($qty * $sellingPrice, 2),
-                                'po_id' => $po->id,
+                                'po_id' => null,
                                 'compatible_brands' => $item->brands->map(fn ($b) => [
                                     'id' => $b->id,
                                     'brand' => $b->brand,
                                 ])->values()->all(),
                                 'existing_batches' => $item->batches->map(fn ($b) => [
                                     'id' => $b->id,
-                                    'batch_no' => 'BAT-' . $b->id,
+                                    'batch_no' => 'BAT-'.$b->id,
                                 ])->values()->all(),
                                 'existing_stocks' => $item->stocks->map(fn (Stock $st) => [
                                     'id' => $st->id,
@@ -537,83 +599,29 @@ class StockService
                         }
                     }
                 }
-            }
-
-                // Fallback: If GRN has no PO items, check $grn->stocks
-            if ($itemsMap->isEmpty() && $grn->stocks->isNotEmpty()) {
-                foreach ($grn->stocks as $stock) {
-                    $item = $stock->stockItem;
-                    if ($item && ! in_array($item->id, $stockedItemIds) && ! $itemsMap->has($item->id)) {
-                        $meta = $resolveGrnItemMeta($item);
-                        $qty = (float) $stock->qty > 0 ? round((float) $stock->qty, 3) : 1;
-                        $unitCost = (float) $stock->buy;
-                        $sellingPrice = (float) $stock->price > 0 ? (float) $stock->price : round($unitCost * 1.25, 2);
-
-                        $itemsMap->put($item->id, [
-                            'id' => $item->id,
-                            'name' => $item->name,
-                            'code' => $item->code,
-                            'unit' => $item->stockUnit?->unit ?? $item->stockUnit?->symble ?? 'Units',
-                            'subcategories_id' => $item->subcategories_id,
-                            'category_id' => $item->subcategory?->categories_id,
-                            'category_name' => $item->subcategory?->category?->category ?? 'General',
-                            'subcategory_name' => $item->subcategory?->subcategory ?? 'General',
-                            'brand_id' => $meta['brand_id'],
-                            'brand_name' => $meta['brand_name'],
-                            'batch_id' => $meta['batch_id'],
-                            'batch_no' => $meta['batch_no'],
-                            'unit_cost' => $unitCost,
-                            'selling_price' => $sellingPrice,
-                            'qty' => $qty,
-                            'qty_ordered' => $qty,
-                            'qty_received' => $qty,
-                            'total_cost' => round($qty * $unitCost, 2),
-                            'total_value' => round($qty * $sellingPrice, 2),
-                            'po_id' => null,
-                            'compatible_brands' => $item->brands->map(fn ($b) => [
-                                'id' => $b->id,
-                                'brand' => $b->brand,
-                            ])->values()->all(),
-                            'existing_batches' => $item->batches->map(fn ($b) => [
-                                'id' => $b->id,
-                                'batch_no' => 'BAT-' . $b->id,
-                            ])->values()->all(),
-                            'existing_stocks' => $item->stocks->map(fn (Stock $st) => [
-                                'id' => $st->id,
-                                'brands_id' => $st->brands_id,
-                                'brand_name' => $st->brand?->brand ?? 'Generic',
-                                'qty' => round((float) $st->qty, 3),
-                                'buy' => (float) $st->buy,
-                                'price' => (float) $st->price,
-                                'grn_id' => $st->grn_id,
-                            ])->values()->all(),
-                        ]);
-                    }
-                }
-            }
 
                 $supplierNames = $grn->purchaseOrders->pluck('supplier.name')->filter()->unique()->values()->join(', ');
-                $poNumbers = $grn->purchaseOrders->pluck('id')->map(fn ($id) => 'PO #' . $id)->join(', ');
+                $poNumbers = $grn->purchaseOrders->pluck('id')->map(fn ($id) => 'PO #'.$id)->join(', ');
                 $pendingCount = $itemsMap->count();
                 // If all items under this GRN have already been added to stock, exclude it from Select GRN Reference
-            if ($pendingCount === 0) {
-                return null;
-            }
+                if ($pendingCount === 0) {
+                    return null;
+                }
 
                 $supplierNames = $grn->purchaseOrders->pluck('supplier.name')->filter()->unique()->values()->join(', ');
-                $poNumbers = $grn->purchaseOrders->pluck('id')->map(fn ($id) => 'PO #' . $id)->join(', ');
+                $poNumbers = $grn->purchaseOrders->pluck('id')->map(fn ($id) => 'PO #'.$id)->join(', ');
                 $statusText = " ({$pendingCount} items pending)";
 
-                $labelParts = ['GRN #' . $grn->id];
-            if ($supplierNames) {
-                $labelParts[] = $supplierNames;
-            }
-            if ($poNumbers) {
-                $labelParts[] = '(' . $poNumbers . ')';
-            }
-            if ($grn->at_time) {
-                $labelParts[] = '[' . $grn->at_time->format('Y-m-d') . ']';
-            }
+                $labelParts = ['GRN #'.$grn->id];
+                if ($supplierNames) {
+                    $labelParts[] = $supplierNames;
+                }
+                if ($poNumbers) {
+                    $labelParts[] = '('.$poNumbers.')';
+                }
+                if ($grn->at_time) {
+                    $labelParts[] = '['.$grn->at_time->format('Y-m-d').']';
+                }
                 $labelParts[] = $statusText;
 
                 return [
@@ -654,7 +662,7 @@ class StockService
 
             if (! $grn || (int) $grn->grn_statuses_id !== GrnStatus::STATUS_PENDING_STOCK) {
                 $statusLabel = $grn?->grnStatus?->grn_status ?? 'Unknown';
-                $grnCode = $grn ? ('GRN-' . str_pad((string) $grn->id, 4, '0', STR_PAD_LEFT)) : "GRN #{$grnId}";
+                $grnCode = $grn ? ('GRN-'.str_pad((string) $grn->id, 4, '0', STR_PAD_LEFT)) : "GRN #{$grnId}";
                 throw ValidationException::withMessages([
                     'grn_id' => ["Selected GRN ({$grnCode}) is in '{$statusLabel}' status. Only GRNs in 'Pending Stock' status can be added to stock."],
                 ]);

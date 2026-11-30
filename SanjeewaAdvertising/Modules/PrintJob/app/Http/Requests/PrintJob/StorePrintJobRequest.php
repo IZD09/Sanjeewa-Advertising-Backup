@@ -5,6 +5,7 @@ namespace Modules\PrintJob\Http\Requests\PrintJob;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
+use Modules\Core\Rules\MonetaryAmount;
 
 class StorePrintJobRequest extends FormRequest
 {
@@ -27,8 +28,8 @@ class StorePrintJobRequest extends FormRequest
             return [
                 'customer_id' => ['required', 'integer', 'exists:customer,id'],
                 'add_date' => ['nullable', 'date'],
-                'payment_amount' => ['nullable', 'numeric', 'min:0'],
-                'paid_amount' => ['nullable', 'numeric', 'min:0'],
+                'payment_amount' => ['nullable', 'numeric', 'min:0', new MonetaryAmount(allowZero: true)],
+                'paid_amount' => ['nullable', 'numeric', 'min:0', new MonetaryAmount(allowZero: true)],
                 'payment_types_id' => ['nullable', 'integer', 'exists:payment_types,id'],
                 'payment_statuses_id' => ['nullable', 'integer', 'exists:payment_statuses,id'],
                 'orders' => ['required', 'array', 'min:1'],
@@ -39,8 +40,8 @@ class StorePrintJobRequest extends FormRequest
                 'orders.*.hight' => ['required', 'numeric', 'gt:0'],
                 'orders.*.unit_id' => ['required', 'integer', 'exists:unit,id'],
                 'orders.*.delivery_method_id' => ['required', 'integer', 'exists:delivery_method,id'],
-                'orders.*.unit_price' => ['required', 'numeric', 'min:0'],
-                'orders.*.discount' => ['nullable', 'numeric', 'min:0'],
+                'orders.*.unit_price' => ['required', 'numeric', 'min:0', new MonetaryAmount(allowZero: true)],
+                'orders.*.discount' => ['nullable', 'numeric', 'min:0', new MonetaryAmount(allowZero: true)],
                 'orders.*.design_status' => ['nullable', 'string', 'max:100'],
                 'orders.*.print_job_statuses_id' => ['nullable', 'integer', 'exists:print_job_statuses,id'],
                 'orders.*.total_amount' => ['nullable', 'numeric', 'min:0'],
@@ -67,12 +68,12 @@ class StorePrintJobRequest extends FormRequest
             'unit_id' => ['nullable', 'integer', 'exists:unit,id'],
             'delivery_method_id' => ['nullable', 'integer', 'exists:delivery_method,id'],
             'discription' => ['nullable', 'string', 'max:255'],
-            'unit_price' => ['nullable', 'numeric', 'min:0'],
+            'unit_price' => ['nullable', 'numeric', 'min:0', new MonetaryAmount(allowZero: true)],
             'design_status' => ['nullable', 'string', 'max:100'],
             'print_job_statuses_id' => ['nullable', 'integer', 'exists:print_job_statuses,id'],
-            'discount' => ['nullable', 'numeric', 'min:0'],
-            'payment_amount' => ['nullable', 'numeric', 'min:0'],
-            'paid_amount' => ['nullable', 'numeric', 'min:0'],
+            'discount' => ['nullable', 'numeric', 'min:0', new MonetaryAmount(allowZero: true)],
+            'payment_amount' => ['nullable', 'numeric', 'min:0', new MonetaryAmount(allowZero: true)],
+            'paid_amount' => ['nullable', 'numeric', 'min:0', new MonetaryAmount(allowZero: true)],
             'payment_types_id' => ['nullable', 'integer', 'exists:payment_types,id'],
             'payment_statuses_id' => ['nullable', 'integer', 'exists:payment_statuses,id'],
             'total_amount' => ['nullable', 'numeric', 'min:0'],
@@ -116,7 +117,7 @@ class StorePrintJobRequest extends FormRequest
                     if (empty($order['delivery_date']) && empty($order['deadline'])) {
                         $validator->errors()->add(
                             "orders.{$index}.deadline",
-                            'Order #' . ($index + 1) . ' requires a completion deadline date.'
+                            'Order #'.($index + 1).' requires a completion deadline date.'
                         );
                     }
                 }

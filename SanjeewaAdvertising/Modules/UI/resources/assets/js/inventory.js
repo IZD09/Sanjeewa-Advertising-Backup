@@ -117,36 +117,35 @@ export class InventoryManager {
   async init() {
     this.bindEvents();
 
-    // Fetch live backend data for Stock Inventory & Detailed Batches (Mirroring other tab handlers)
-    await this.tableHandler.fetchData();
-
-    // Immediately load Categories, Subcategories, Movement Stats, and Stock Items from the database
-    this.categoriesHandler.fetchData();
-    this.movementsHandler.fetchStats();
-    this.movementsHandler.fetchMovements(1);
-    this.stockItemsHandler.fetchData();
-
-    // URL parameter support (?tab=items, ?tab=categories, ?tab=movements, ?view=categories)
+    // Determine initial tab from URL parameter / hash and only load what is needed on boot
     const urlParams = new URLSearchParams(window.location.search);
+    let initialTab = "stock";
     if (urlParams.get("tab") === "items" || urlParams.get("tab") === "stock-items" || urlParams.get("view") === "items" || window.location.hash === "#items") {
-      this.switchTab("items");
+      initialTab = "items";
     } else if (urlParams.get("tab") === "categories" || urlParams.get("view") === "categories" || window.location.hash === "#categories") {
-      this.switchTab("categories");
+      initialTab = "categories";
     } else if (urlParams.get("tab") === "movements" || window.location.hash === "#movements") {
-      this.switchTab("movements");
-    } else {
-      this.switchTab("stock");
+      initialTab = "movements";
     }
+
+    this.activeTab = initialTab;
+    this.switchTab(initialTab);
 
     // Subscribe to live updates across all users & tabs
     LiveSyncManager.subscribe(
       ["inventory", "grn", "print_jobs"],
       async () => {
-        await this.tableHandler.fetchData();
-        this.movementsHandler.fetchStats();
-        this.movementsHandler.fetchMovements(1);
-        this.categoriesHandler.fetchData();
-        this.stockItemsHandler.fetchData();
+        const tab = this.activeTab || "stock";
+        if (tab === "items") {
+          await this.stockItemsHandler.fetchData();
+        } else if (tab === "categories") {
+          await this.categoriesHandler.fetchData();
+        } else if (tab === "movements") {
+          this.movementsHandler.fetchStats();
+          await this.movementsHandler.fetchMovements(1);
+        } else {
+          await this.tableHandler.fetchData();
+        }
       },
       { key: "inventory-live-sync" }
     );
@@ -213,6 +212,7 @@ export class InventoryManager {
    * @param {"stock" | "movements" | "categories" | "items"} tabName
    */
   switchTab(tabName) {
+    this.activeTab = tabName;
     const tabStockBtn = document.getElementById("invTabStockBtn");
     const tabMovementsBtn = document.getElementById("invTabMovementsBtn");
     const tabCategoriesBtn = document.getElementById("invTabCategoriesBtn");
@@ -238,18 +238,22 @@ export class InventoryManager {
     if (tabName === "items") {
       if (tabStockItemsBtn) tabStockItemsBtn.classList.add("active");
       if (paneStockItems) paneStockItems.style.display = "flex";
-      this.stockItemsHandler.fetchData();
+      if (!this.stockItemsHandler.hasLoaded) {
+        this.stockItemsHandler.fetchData();
+      }
     } else if (tabName === "categories") {
       if (tabCategoriesBtn) tabCategoriesBtn.classList.add("active");
       if (paneCategories) paneCategories.style.display = "flex";
-      this.categoriesHandler.fetchData();
+      if (!this.categoriesHandler.hasLoaded) {
+        this.categoriesHandler.fetchData();
+      }
     } else if (tabName === "movements") {
       if (tabMovementsBtn) tabMovementsBtn.classList.add("active");
       if (paneMovements) paneMovements.style.display = "flex";
       if (!this.movementsHandler.hasLoaded) {
         this.movementsHandler.fetchMovements(1);
+        this.movementsHandler.fetchStats();
       }
-      this.movementsHandler.fetchStats();
     } else {
       if (tabStockBtn) tabStockBtn.classList.add("active");
       if (paneStock) paneStock.style.display = "flex";

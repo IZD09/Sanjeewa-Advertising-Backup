@@ -150,7 +150,7 @@ class PurchaseOrderService
                     ['name' => trim((string) $data['supplier_name'])],
                     [
                         'mobile' => $data['supplier_contact'] ?? '077 000 0000',
-                        'email' => $data['supplier_email'] ?? ('supplier_' . uniqid() . '@example.com'),
+                        'email' => $data['supplier_email'] ?? ('supplier_'.uniqid().'@example.com'),
                     ]
                 );
                 $supplierId = $supplier->id;
@@ -302,12 +302,30 @@ class PurchaseOrderService
             ->values()
             ->all();
 
-        $allOrdersFormatted = $this->getAllPurchaseOrders([])
-            ->map(fn (PurchaseOrder $po) => $this->formatPurchaseOrderRecord($po))
-            ->values()
-            ->all();
+        $statusRows = PurchaseOrder::query()
+            ->leftJoin('purchase_orders_status', 'purchase_orders.purchase_orders_status_id', '=', 'purchase_orders_status.id')
+            ->selectRaw("
+                COUNT(*) as total_count,
+                SUM(CASE WHEN purchase_orders_status.purchase_orders_status = 'Pending' THEN 1 ELSE 0 END) as pending_count,
+                SUM(CASE WHEN purchase_orders_status.purchase_orders_status = 'Partial' THEN 1 ELSE 0 END) as partial_count,
+                SUM(CASE WHEN purchase_orders_status.purchase_orders_status = 'Completed' THEN 1 ELSE 0 END) as completed_count
+            ")
+            ->first();
 
-        $kpis = $this->resolvePurchaseOrdersKpis($allOrdersFormatted);
+        $totalEstimatedValue = (float) DB::table('purchase_order_items')
+            ->selectRaw('COALESCE(SUM(qty_ordered * unit_cost), 0) as total_value')
+            ->value('total_value');
+
+        $pendingCount = (int) ($statusRows->pending_count ?? 0);
+        $partialCount = (int) ($statusRows->partial_count ?? 0);
+        $kpis = [
+            'total' => (int) ($statusRows->total_count ?? 0),
+            'pending' => $pendingCount,
+            'partial' => $partialCount,
+            'completed' => (int) ($statusRows->completed_count ?? 0),
+            'open' => $pendingCount + $partialCount,
+            'total_value' => $totalEstimatedValue,
+        ];
 
         $suppliers = Supplier::query()
             ->orderBy('name')
@@ -368,9 +386,9 @@ class PurchaseOrderService
             $totalAmount += $itemTotal;
 
             $items[] = [
-                'item_id' => $item->stockItem?->code ?? ('ITM-' . $item->stock_items_id),
+                'item_id' => $item->stockItem?->code ?? ('ITM-'.$item->stock_items_id),
                 'stock_items_id' => $item->stock_items_id,
-                'item_name' => $item->stockItem?->name ?? ('Item #' . $item->stock_items_id),
+                'item_name' => $item->stockItem?->name ?? ('Item #'.$item->stock_items_id),
                 'unit' => $item->stockItem?->stockUnit?->unit ?? $item->stockItem?->stockUnit?->symble ?? 'Units',
                 'qty_ordered' => $qtyOrdered,
                 'qty_received' => $qtyReceived,
@@ -391,7 +409,7 @@ class PurchaseOrderService
             }
         }
 
-        $poCode = 'PO-' . str_pad((string) $po->id, 4, '0', STR_PAD_LEFT);
+        $poCode = 'PO-'.str_pad((string) $po->id, 4, '0', STR_PAD_LEFT);
         $orderDate = $po->add_date?->toDateString() ?? '';
         $expectedDate = $po->add_date?->copy()->addDays(7)->toDateString() ?? 'N/A';
 

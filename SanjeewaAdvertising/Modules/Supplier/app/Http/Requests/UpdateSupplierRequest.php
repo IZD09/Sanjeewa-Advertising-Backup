@@ -5,6 +5,8 @@ namespace Modules\Supplier\Http\Requests;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Modules\Core\Rules\SafeBankAccount;
+use Modules\Core\Rules\SriLankanMobile;
 
 class UpdateSupplierRequest extends FormRequest
 {
@@ -33,6 +35,7 @@ class UpdateSupplierRequest extends FormRequest
                 'required',
                 'string',
                 'max:15',
+                new SriLankanMobile(allowLandline: true),
                 Rule::unique('suppliers', 'mobile')->ignore($supplierId),
             ],
             'email' => [
@@ -45,6 +48,7 @@ class UpdateSupplierRequest extends FormRequest
                 'nullable',
                 'string',
                 'max:50',
+                new SafeBankAccount,
                 Rule::unique('suppliers', 'bank_account')->ignore($supplierId),
             ],
         ];

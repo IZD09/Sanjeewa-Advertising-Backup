@@ -5,6 +5,8 @@ namespace Modules\HR\Http\Requests;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Modules\Core\Rules\MonetaryAmount;
+use Modules\Core\Rules\NotFutureDate;
 
 class StoreDailySalaryRequest extends FormRequest
 {
@@ -37,8 +39,8 @@ class StoreDailySalaryRequest extends FormRequest
     {
         return [
             'staff_id' => ['required', 'integer', 'exists:staff,id'],
-            'amount' => ['required', 'numeric', 'gt:0', 'max:9999999999.99'],
-            'pay_at' => ['required', 'date'],
+            'amount' => ['required', 'numeric', 'gt:0', 'max:9999999999.99', new MonetaryAmount],
+            'pay_at' => ['required', 'date', new NotFutureDate],
         ];
     }
 

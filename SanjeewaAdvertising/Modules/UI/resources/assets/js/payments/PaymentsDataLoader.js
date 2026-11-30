@@ -38,6 +38,11 @@ export class PaymentsDataLoader {
     this.invoiceLoaded = false;
     this.grnLoaded = false;
     this.expensesLoaded = false;
+
+    this._inflightCollectable = null;
+    this._inflightInvoices = null;
+    this._inflightGrn = null;
+    this._inflightExpenses = null;
   }
 
   /**
@@ -65,40 +70,50 @@ export class PaymentsDataLoader {
       return this.orders;
     }
 
-    try {
-      const jobsRes = await this.http.get("/advertising/invoices/available-jobs");
-      const jobsData = jobsRes?.data || jobsRes;
-      const liveJobs = Array.isArray(jobsData) ? jobsData : (jobsData?.jobs || []);
-      if (Array.isArray(liveJobs) && liveJobs.length > 0) {
-        this.orders = liveJobs.map(j => ({
-          id: j.formattedId || j.orderId || `ORD-2026-${1000 + Number(j.id)}`,
-          formattedId: j.formattedId || j.orderId || `ORD-2026-${1000 + Number(j.id)}`,
-          jobId: j.job_id || j.id,
-          rawId: j.id,
-          customerId: j.customerId || "CUST-001",
-          customerName: j.customerName || "Customer",
-          customerMobile: j.customerMobile || "",
-          productName: j.productName || "Print Job",
-          qty: Number(j.qty) || 1,
-          width: j.width ?? "",
-          height: j.height ?? "",
-          unit: j.unit || "ft",
-          addDate: j.addDate || "-",
-          orderDate: j.addDate || "-",
-          totalAmount: Number(j.totalAmount) || 0,
-          paidAmount: Number(j.paidAmount) || 0,
-          balanceAmount: Number(j.balanceAmount) || 0,
-          status: j.status || (j.balanceAmount <= 0 ? "Paid" : "Pending"),
-          paymentStatus: j.status || (j.balanceAmount <= 0 ? "Paid" : "Pending")
-        }));
-        this.saveOrders(this.orders);
-        return this.orders;
-      }
-    } catch (err) {
-      console.warn("[PaymentsDataLoader] Failed to fetch live print jobs from database:", err);
+    if (this._inflightCollectable && !forceRefresh) {
+      return this._inflightCollectable;
     }
 
-    return this.orders;
+    this._inflightCollectable = (async () => {
+      try {
+        const jobsRes = await this.http.get("/advertising/invoices/available-jobs");
+        const jobsData = jobsRes?.data || jobsRes;
+        const liveJobs = Array.isArray(jobsData) ? jobsData : (jobsData?.jobs || []);
+        if (Array.isArray(liveJobs) && liveJobs.length > 0) {
+          this.orders = liveJobs.map(j => ({
+            id: j.formattedId || j.orderId || `ORD-2026-${1000 + Number(j.id)}`,
+            formattedId: j.formattedId || j.orderId || `ORD-2026-${1000 + Number(j.id)}`,
+            jobId: j.job_id || j.id,
+            rawId: j.id,
+            customerId: j.customerId || "CUST-001",
+            customerName: j.customerName || "Customer",
+            customerMobile: j.customerMobile || "",
+            productName: j.productName || "Print Job",
+            qty: Number(j.qty) || 1,
+            width: j.width ?? "",
+            height: j.height ?? "",
+            unit: j.unit || "ft",
+            addDate: j.addDate || "-",
+            orderDate: j.addDate || "-",
+            totalAmount: Number(j.totalAmount) || 0,
+            paidAmount: Number(j.paidAmount) || 0,
+            balanceAmount: Number(j.balanceAmount) || 0,
+            status: j.status || (j.balanceAmount <= 0 ? "Paid" : "Pending"),
+            paymentStatus: j.status || (j.balanceAmount <= 0 ? "Paid" : "Pending")
+          }));
+          this.saveOrders(this.orders);
+          return this.orders;
+        }
+      } catch (err) {
+        console.warn("[PaymentsDataLoader] Failed to fetch live print jobs from database:", err);
+      } finally {
+        this._inflightCollectable = null;
+      }
+
+      return this.orders;
+    })();
+
+    return this._inflightCollectable;
   }
 
   /**
@@ -109,51 +124,68 @@ export class PaymentsDataLoader {
    * @returns {Promise<Array>}
    */
   async fetchInvoicePayments(filters = {}, forceRefresh = false) {
-    if (this.invoiceLoaded && !forceRefresh && Object.keys(filters).length === 0) {
+    const hasFilters = Object.keys(filters).length > 0;
+    if (this.invoiceLoaded && !forceRefresh && !hasFilters) {
       return this.orderPayments;
     }
 
-    try {
-      // 1. Fetch live available print jobs directly from Invoice module / database
-      await this.fetchCollectableOrders(forceRefresh);
-
-      // 2. Fetch invoice payments and KPIs from Invoice module
-      const response = await this.http.get("/advertising/invoices/data", filters);
-      const data = response?.data || response;
-      const raw = data?.invoices || (Array.isArray(data) ? data : null);
-
-      if (data?.kpis) {
-        this.invoiceKpis = data.kpis;
-      }
-
-      if (Array.isArray(raw)) {
-        this.orderPayments = raw.map(item => this.normalizeInvoice(item));
-        if (this.orders.length === 0 && this.orderPayments.length > 0) {
-          this.orders = this.orderPayments.map(p => ({
-            id: p.orderId || p.id,
-            orderDate: p.date,
-            customerId: p.customerId || "CUST-001",
-            customerName: p.customerName,
-            customerMobile: p.customerMobile,
-            productName: p.productName,
-            totalAmount: p.totalBill,
-            paidAmount: p.amount,
-            balanceAmount: p.balance,
-            paymentStatus: p.paymentStatus
-          }));
-          this.saveOrders(this.orders);
-        }
-
-        this.saveOrderPayments();
-        this.invoiceLoaded = true;
-        return this.orderPayments;
-      }
-    } catch (e) {
-      console.warn("[PaymentsDataLoader] Failed to fetch invoices from API:", e);
+    if (this._inflightInvoices && !forceRefresh && !hasFilters) {
+      return this._inflightInvoices;
     }
 
-    this.invoiceLoaded = true;
-    return this.orderPayments;
+    const runner = (async () => {
+      try {
+        // Fetch live available print jobs AND invoice payments in parallel (eliminates sequential waterfall)
+        const [, response] = await Promise.all([
+          this.fetchCollectableOrders(forceRefresh),
+          this.http.get("/advertising/invoices/data", filters)
+        ]);
+        const data = response?.data || response;
+        const raw = data?.invoices || (Array.isArray(data) ? data : null);
+
+        if (data?.kpis) {
+          this.invoiceKpis = data.kpis;
+        }
+
+        if (Array.isArray(raw)) {
+          this.orderPayments = raw.map(item => this.normalizeInvoice(item));
+          if (this.orders.length === 0 && this.orderPayments.length > 0) {
+            this.orders = this.orderPayments.map(p => ({
+              id: p.orderId || p.id,
+              orderDate: p.date,
+              customerId: p.customerId || "CUST-001",
+              customerName: p.customerName,
+              customerMobile: p.customerMobile,
+              productName: p.productName,
+              totalAmount: p.totalBill,
+              paidAmount: p.amount,
+              balanceAmount: p.balance,
+              paymentStatus: p.paymentStatus
+            }));
+            this.saveOrders(this.orders);
+          }
+
+          this.saveOrderPayments();
+          this.invoiceLoaded = true;
+          return this.orderPayments;
+        }
+      } catch (e) {
+        console.warn("[PaymentsDataLoader] Failed to fetch invoices from API:", e);
+      } finally {
+        if (!hasFilters) {
+          this._inflightInvoices = null;
+        }
+      }
+
+      this.invoiceLoaded = true;
+      return this.orderPayments;
+    })();
+
+    if (!hasFilters) {
+      this._inflightInvoices = runner;
+    }
+
+    return runner;
   }
 
   /**
@@ -164,94 +196,114 @@ export class PaymentsDataLoader {
    * @returns {Promise<Array>}
    */
   async fetchGrnPayments(filters = {}, forceRefresh = false) {
-    if (this.grnLoaded && !forceRefresh && Object.keys(filters).length === 0) {
+    const hasFilters = Object.keys(filters).length > 0;
+    if (this.grnLoaded && !forceRefresh && !hasFilters) {
       return this.grnPayments;
     }
 
-    try {
-      // 1. Fetch live available purchase orders & GRN consignments from Transaction module / database
-      try {
-        const poRes = await this.http.get("/advertising/grn-payments/available-pos");
-        const poData = poRes?.data || poRes;
-        const rawPos = Array.isArray(poData) ? poData : (poData?.pos || []);
-        if (Array.isArray(rawPos) && rawPos.length > 0) {
-          this.grnRecords = rawPos.map(g => ({
-            id: g.id,
-            poNumber: g.poNumber || g.id,
-            grn_id: g.grn_id || g.id,
-            grnNumber: g.grnNumber || `GRN-${g.id}`,
-            supplier_id: g.supplier_id || "SUP-001",
-            supplier_name: g.supplierName || "Supplier",
-            supplierName: g.supplierName || "Supplier",
-            stock_category: g.stockCategory || "Stock Consignment",
-            stockCategory: g.stockCategory || "Stock Consignment",
-            net_total: Number(g.totalAmount || g.totalBill || 0),
-            totalAmount: Number(g.totalAmount || g.totalBill || 0),
-            totalBill: Number(g.totalAmount || g.totalBill || 0),
-            paid_amount: Number(g.paidAmount || 0),
-            paidAmount: Number(g.paidAmount || 0),
-            balance: Number(g.balanceAmount !== undefined ? g.balanceAmount : g.balance) || 0,
-            balanceAmount: Number(g.balanceAmount !== undefined ? g.balanceAmount : g.balance) || 0,
-            status: (Number(g.balanceAmount !== undefined ? g.balanceAmount : g.balance) || 0) <= 0 ? "Completed" : "Pending",
-            received_date: g.received_date || new Date().toISOString().split("T")[0]
-          }));
-        }
-      } catch (err) {
-        console.warn("[PaymentsDataLoader] Failed to fetch live purchase orders from database:", err);
-      }
-
-      // 1b. Fallback: Fetch stock consignment GRN records from Supplier module if needed
-      if (this.grnRecords.length === 0) {
-        try {
-          const grnRes = await this.http.get("/advertising/grns/data");
-          const grnData = grnRes?.data || grnRes;
-          const rawGrns = grnData?.records || grnData?.grns || (Array.isArray(grnData) ? grnData : []);
-          if (Array.isArray(rawGrns) && rawGrns.length > 0) {
-            this.grnRecords = rawGrns.map(g => ({
-              id: g.id,
-              grn_id: g.id,
-              grn_number: g.grn_number || `GRN-0${g.id}`,
-              grnNumber: g.grn_number || `GRN-0${g.id}`,
-              purchase_order_no: g.purchase_order_no || "-",
-              supplier_name: g.supplier_name || "Direct Consignment",
-              supplierName: g.supplier_name || "Direct Consignment",
-              supplier_id: g.supplier_id || "SUP-001",
-              stock_category: g.items && g.items[0] ? `${g.items[0].item_name} (+${g.items.length - 1} items)` : "Stock Consignment",
-              stockCategory: g.items && g.items[0] ? `${g.items[0].item_name} (+${g.items.length - 1} items)` : "Stock Consignment",
-              net_total: Number(g.net_total || g.sub_total || 0),
-              totalBill: Number(g.net_total || g.sub_total || 0),
-              paid_amount: 0,
-              balance: Number(g.net_total || g.sub_total || 0),
-              status: g.status || "Completed",
-              received_date: g.received_date || g.created_at || new Date().toISOString().split("T")[0]
-            }));
-          }
-        } catch (err) {
-          console.warn("[PaymentsDataLoader] Failed to fetch GRNs from Supplier API:", err);
-        }
-      }
-
-      // 2. Fetch recorded GRN disbursements
-      const response = await this.http.get("/advertising/grn-payments/data", filters);
-      const data = response?.data || response;
-      const raw = data?.grn_payments || data?.grnPayments || (Array.isArray(data) ? data : null);
-
-      if (data?.kpis) {
-        this.grnKpis = data.kpis;
-      }
-
-      if (Array.isArray(raw)) {
-        this.grnPayments = raw.map(item => this.normalizeGrn(item));
-        this.saveGrnPayments();
-        this.grnLoaded = true;
-        return this.grnPayments;
-      }
-    } catch (e) {
-      console.warn("[PaymentsDataLoader] Failed to fetch GRN payments from API:", e);
+    if (this._inflightGrn && !forceRefresh && !hasFilters) {
+      return this._inflightGrn;
     }
 
-    this.grnLoaded = true;
-    return this.grnPayments;
+    const runner = (async () => {
+      try {
+        // Fetch available POs and GRN disbursements in parallel
+        const [poOutcome, payOutcome] = await Promise.allSettled([
+          this.http.get("/advertising/grn-payments/available-pos"),
+          this.http.get("/advertising/grn-payments/data", filters)
+        ]);
+
+        if (poOutcome.status === "fulfilled") {
+          const poRes = poOutcome.value;
+          const poData = poRes?.data || poRes;
+          const rawPos = Array.isArray(poData) ? poData : (poData?.pos || []);
+          if (Array.isArray(rawPos) && rawPos.length > 0) {
+            this.grnRecords = rawPos.map(g => ({
+              id: g.id,
+              poNumber: g.poNumber || g.id,
+              grn_id: g.grn_id || g.id,
+              grnNumber: g.grnNumber || `GRN-${g.id}`,
+              supplier_id: g.supplier_id || "SUP-001",
+              supplier_name: g.supplierName || "Supplier",
+              supplierName: g.supplierName || "Supplier",
+              stock_category: g.stockCategory || "Stock Consignment",
+              stockCategory: g.stockCategory || "Stock Consignment",
+              net_total: Number(g.totalAmount || g.totalBill || 0),
+              totalAmount: Number(g.totalAmount || g.totalBill || 0),
+              totalBill: Number(g.totalAmount || g.totalBill || 0),
+              paid_amount: Number(g.paidAmount || 0),
+              paidAmount: Number(g.paidAmount || 0),
+              balance: Number(g.balanceAmount !== undefined ? g.balanceAmount : g.balance) || 0,
+              balanceAmount: Number(g.balanceAmount !== undefined ? g.balanceAmount : g.balance) || 0,
+              status: (Number(g.balanceAmount !== undefined ? g.balanceAmount : g.balance) || 0) <= 0 ? "Completed" : "Pending",
+              received_date: g.received_date || new Date().toISOString().split("T")[0]
+            }));
+          }
+        }
+
+        if (this.grnRecords.length === 0) {
+          try {
+            const grnRes = await this.http.get("/advertising/grns/data");
+            const grnData = grnRes?.data || grnRes;
+            const rawGrns = grnData?.records || grnData?.grns || (Array.isArray(grnData) ? grnData : []);
+            if (Array.isArray(rawGrns) && rawGrns.length > 0) {
+              this.grnRecords = rawGrns.map(g => ({
+                id: g.id,
+                grn_id: g.id,
+                grn_number: g.grn_number || `GRN-0${g.id}`,
+                grnNumber: g.grn_number || `GRN-0${g.id}`,
+                purchase_order_no: g.purchase_order_no || "-",
+                supplier_name: g.supplier_name || "Direct Consignment",
+                supplierName: g.supplier_name || "Direct Consignment",
+                supplier_id: g.supplier_id || "SUP-001",
+                stock_category: g.items && g.items[0] ? `${g.items[0].item_name} (+${g.items.length - 1} items)` : "Stock Consignment",
+                stockCategory: g.items && g.items[0] ? `${g.items[0].item_name} (+${g.items.length - 1} items)` : "Stock Consignment",
+                net_total: Number(g.net_total || g.sub_total || 0),
+                totalBill: Number(g.net_total || g.sub_total || 0),
+                paid_amount: 0,
+                balance: Number(g.net_total || g.sub_total || 0),
+                status: g.status || "Completed",
+                received_date: g.received_date || g.created_at || new Date().toISOString().split("T")[0]
+              }));
+            }
+          } catch (err) {
+            console.warn("[PaymentsDataLoader] Failed to fetch GRNs from Supplier API:", err);
+          }
+        }
+
+        if (payOutcome.status === "fulfilled") {
+          const response = payOutcome.value;
+          const data = response?.data || response;
+          const raw = data?.grn_payments || data?.grnPayments || (Array.isArray(data) ? data : null);
+
+          if (data?.kpis) {
+            this.grnKpis = data.kpis;
+          }
+
+          if (Array.isArray(raw)) {
+            this.grnPayments = raw.map(item => this.normalizeGrn(item));
+            this.saveGrnPayments();
+            this.grnLoaded = true;
+            return this.grnPayments;
+          }
+        }
+      } catch (e) {
+        console.warn("[PaymentsDataLoader] Failed to fetch GRN payments from API:", e);
+      } finally {
+        if (!hasFilters) {
+          this._inflightGrn = null;
+        }
+      }
+
+      this.grnLoaded = true;
+      return this.grnPayments;
+    })();
+
+    if (!hasFilters) {
+      this._inflightGrn = runner;
+    }
+
+    return runner;
   }
 
   /**

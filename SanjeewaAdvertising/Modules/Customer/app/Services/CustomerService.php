@@ -20,7 +20,9 @@ class CustomerService
      */
     public function buildQuery(array $filters = []): Builder
     {
-        $query = Customer::query()->withCount(['printJobs', 'invoices']);
+        $query = Customer::query()
+            ->withCount(['printJobs', 'invoices'])
+            ->withSum('payments as payments_sum_payment', 'payment');
 
         $search = $filters['search'] ?? $filters['q'] ?? null;
         if (! empty($search)) {

@@ -158,9 +158,9 @@ export class PaymentsManager {
     this.filterProcess.bindEvents();
     this.bindGlobalActionButtons();
 
-    // Check initial active view from URL query param
+    // Check initial active view from URL query param (skipLoad prevents duplicate fetch on boot)
     const initialTab = this.navigationProcess.activeTab;
-    this.navigationProcess.switchTab(initialTab);
+    this.navigationProcess.switchTab(initialTab, { skipLoad: true });
 
     // Initial render from local cache
     this.render();

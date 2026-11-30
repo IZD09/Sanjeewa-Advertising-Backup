@@ -8,6 +8,11 @@ use Illuminate\Support\Facades\DB;
 class ProfitLossReportService extends BaseReportService
 {
     /**
+     * @var array<string, array<string, mixed>>
+     */
+    protected array $memoizedProfitLoss = [];
+
+    /**
      * Get Profit & Loss charts payload from the database.
      *
      * @param  array<string, mixed>  $filters
@@ -93,6 +98,11 @@ class ProfitLossReportService extends BaseReportService
      */
     public function getProfitLossTable(array $filters = []): array
     {
+        $memoKey = md5(json_encode($filters) ?: '');
+        if (isset($this->memoizedProfitLoss[$memoKey])) {
+            return $this->memoizedProfitLoss[$memoKey];
+        }
+
         [$startDate, $endDate] = $this->resolveDateRange($filters);
         $startStr = $startDate->toDateTimeString();
         $endStr = $endDate->toDateTimeString();
@@ -205,7 +215,7 @@ class ProfitLossReportService extends BaseReportService
         $netProfit = $grossProfit - $totalExpenses;
         $marginPercent = $netRevenue > 0 ? round(($netProfit / $netRevenue) * 100, 1) : 0.0;
 
-        return [
+        return $this->memoizedProfitLoss[$memoKey] = [
             'grossRevenue' => round($grossSales, 2),
             'tradeDiscounts' => round($tradeDiscounts, 2),
             'netRevenue' => round($netRevenue, 2),

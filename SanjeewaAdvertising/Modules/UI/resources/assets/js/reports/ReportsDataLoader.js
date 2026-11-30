@@ -72,6 +72,18 @@ export class ReportsDataLoader {
     return {};
   }
 
+  loadEmbeddedTables() {
+    const scriptEl = document.getElementById("reports-table-data");
+    if (scriptEl && scriptEl.textContent.trim()) {
+      try {
+        return JSON.parse(scriptEl.textContent) || null;
+      } catch (err) {
+        console.warn("[ReportsDataLoader] Failed to parse embedded table JSON:", err);
+      }
+    }
+    return null;
+  }
+
   /**
    * Fetch all report data (KPIs, Charts, and initial tables) asynchronously.
    *
@@ -87,11 +99,27 @@ export class ReportsDataLoader {
     });
 
     const url = `${this.endpoints.reportsData}?${params.toString()}`;
-    const result = await this.http.get(url, {}, requestOptions);
-    if (result && result.charts) {
-      this.savePayloadCache(result.charts);
+    if (!this._inflightReportMap) {
+      this._inflightReportMap = new Map();
     }
-    return result;
+    if (this._inflightReportMap.has(url)) {
+      return this._inflightReportMap.get(url);
+    }
+
+    const promise = (async () => {
+      try {
+        const result = await this.http.get(url, {}, requestOptions);
+        if (result && result.charts) {
+          this.savePayloadCache(result.charts);
+        }
+        return result;
+      } finally {
+        this._inflightReportMap.delete(url);
+      }
+    })();
+
+    this._inflightReportMap.set(url, promise);
+    return promise;
   }
 
   /**
@@ -110,7 +138,18 @@ export class ReportsDataLoader {
     });
 
     const url = `${this.endpoints.reportsTable}/${tab}?${params.toString()}`;
-    return this.http.get(url);
+    if (!this._inflightTableMap) {
+      this._inflightTableMap = new Map();
+    }
+    if (this._inflightTableMap.has(url)) {
+      return this._inflightTableMap.get(url);
+    }
+
+    const promise = this.http.get(url).finally(() => {
+      this._inflightTableMap.delete(url);
+    });
+    this._inflightTableMap.set(url, promise);
+    return promise;
   }
 
   /**

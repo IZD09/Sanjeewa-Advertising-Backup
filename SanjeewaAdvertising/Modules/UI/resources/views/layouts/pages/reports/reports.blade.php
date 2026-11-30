@@ -53,8 +53,9 @@
             <div class="main-content-viewport" id="mainContentViewport">
 
                 <div class="app-module" id="module-reports" data-module="reports">
-                    <!-- Embedded Chart JSON Data -->
+                    <!-- Embedded Chart & Initial Table JSON Data -->
                     <script id="reports-chart-data" type="application/json">{!! json_encode($chartPayload) !!}</script>
+                    <script id="reports-table-data" type="application/json">{!! json_encode($initialTables) !!}</script>
 
                     <div class="rep-container">
 

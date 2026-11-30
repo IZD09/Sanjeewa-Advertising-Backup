@@ -29,16 +29,17 @@ class AdminAuthController extends BaseApiController
             'agree_lease' => ['nullable', 'boolean'],
         ]);
 
-        $identifier = trim((string) $validated['username']);
+        $rawIdentifier = trim((string) $validated['username']);
+        $identifier = strtolower($rawIdentifier);
         $password = (string) $validated['password'];
         $remember = (bool) ($validated['remember'] ?? false);
 
         /** @var Admin|null $admin */
         $admin = Admin::query()
             ->with(['status', 'type'])
-            ->where('username', $identifier)
-            ->orWhere('email', $identifier)
-            ->orWhere('mobile', $identifier)
+            ->whereRaw('LOWER(username) = ?', [$identifier])
+            ->orWhereRaw('LOWER(email) = ?', [$identifier])
+            ->orWhere('mobile', $rawIdentifier)
             ->first();
 
         if (! $admin || ! Hash::check($password, $admin->password)) {

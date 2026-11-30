@@ -214,23 +214,39 @@ export class GRNManager {
     this.formButtonProcess.bindEvents();
     this.exportProcess.bindEvents();
 
-    await this.dataLoader.fetchSuppliers({ page: 1, per_page: 20 });
-    this.supplierHandler.populateAllSupplierDropdowns();
-
-    // Check initial active view from URL
+    // Check initial active view from URL and fetch in parallel without duplicate XHRs
     const urlParams = new URLSearchParams(window.location.search);
     const viewParam = urlParams.get("view");
 
     if (viewParam === "po") {
-      await this.loadAndRenderPO();
+      this.navigationProcess.switchView("po", null, { skipLoad: true });
+      await Promise.all([
+        this.dataLoader.fetchSuppliers({ page: 1, per_page: 20 }),
+        this.loadAndRenderPO()
+      ]);
+      this.supplierHandler.populateAllSupplierDropdowns();
     } else if (viewParam === "suppliers") {
+      this.navigationProcess.switchView("suppliers", null, { skipLoad: true });
       await this.loadAndRenderSuppliers();
+      this.supplierHandler.populateAllSupplierDropdowns();
     } else if (viewParam === "form") {
-      await this.dataLoader.fetchPurchaseOrders({ page: 1, per_page: 20 });
+      this.navigationProcess.switchView("list", null, { skipLoad: true });
+      await Promise.all([
+        this.dataLoader.fetchSuppliers({ page: 1, per_page: 20 }),
+        this.dataLoader.fetchPurchaseOrders({ page: 1, per_page: 20 })
+      ]);
+      this.supplierHandler.populateAllSupplierDropdowns();
       this.grnFormProcess.initNewGrnForm();
+      if (this.openCreateGrnModal) {
+        this.openCreateGrnModal();
+      }
     } else {
-      await this.loadAndRenderGRN();
-      // Also fetch PO in background so its tab badge and form dropdowns are warmed up
+      this.navigationProcess.switchView("list", null, { skipLoad: true });
+      await Promise.all([
+        this.dataLoader.fetchSuppliers({ page: 1, per_page: 20 }),
+        this.loadAndRenderGRN()
+      ]);
+      this.supplierHandler.populateAllSupplierDropdowns();
       this.dataLoader.fetchPurchaseOrders({ page: 1, per_page: 20 }).then(() => {
         this.metricsProcess.renderOpenPoBadge();
       }).catch(() => {});

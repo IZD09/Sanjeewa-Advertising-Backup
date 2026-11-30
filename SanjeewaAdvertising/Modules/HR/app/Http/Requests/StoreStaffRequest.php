@@ -5,6 +5,9 @@ namespace Modules\HR\Http\Requests;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Modules\Core\Rules\SafePersonName;
+use Modules\Core\Rules\SriLankanMobile;
+use Modules\Core\Rules\SriLankanNic;
 
 class StoreStaffRequest extends FormRequest
 {
@@ -49,10 +52,10 @@ class StoreStaffRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'first_name' => ['required', 'string', 'max:50'],
-            'last_name' => ['required', 'string', 'max:50'],
-            'nic' => ['required', 'string', 'min:9', 'max:15', 'unique:staff,nic'],
-            'mobile' => ['required', 'string', 'min:9', 'max:15', 'regex:/^[0-9+() -]{9,15}$/'],
+            'first_name' => ['required', 'string', 'max:50', new SafePersonName],
+            'last_name' => ['required', 'string', 'max:50', new SafePersonName],
+            'nic' => ['required', 'string', 'min:9', 'max:15', new SriLankanNic, 'unique:staff,nic'],
+            'mobile' => ['required', 'string', 'min:9', 'max:15', new SriLankanMobile],
         ];
     }
 

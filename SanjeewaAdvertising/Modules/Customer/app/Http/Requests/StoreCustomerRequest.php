@@ -4,6 +4,7 @@ namespace Modules\Customer\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\Core\Rules\SriLankanMobile;
 
 class StoreCustomerRequest extends FormRequest
 {
@@ -24,7 +25,7 @@ class StoreCustomerRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:100'],
-            'mobile' => ['required', 'string', 'max:15', 'unique:customer,mobile'],
+            'mobile' => ['required', 'string', 'max:15', new SriLankanMobile(allowLandline: true), 'unique:customer,mobile'],
             'email' => ['nullable', 'email', 'max:100', 'unique:customer,email'],
             'register_at' => ['nullable', 'date'],
         ];

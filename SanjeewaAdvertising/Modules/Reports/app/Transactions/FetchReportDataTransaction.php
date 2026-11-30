@@ -63,6 +63,13 @@ class FetchReportDataTransaction
     }
 
     /**
+     * In-request memoization cache for financial aggregations across multiple report sub-services.
+     *
+     * @var array<string, array<string, float|int>>
+     */
+    protected array $memoizedFinancials = [];
+
+    /**
      * Execute transactional financial totals aggregation across tables.
      *
      * @param  array<string, mixed>  $filters
@@ -70,6 +77,11 @@ class FetchReportDataTransaction
      */
     public function fetchAggregatedFinancials(array $filters): array
     {
+        $memoKey = md5(json_encode($filters) ?: '');
+        if (isset($this->memoizedFinancials[$memoKey])) {
+            return $this->memoizedFinancials[$memoKey];
+        }
+
         [$startDate, $endDate] = $this->resolveDateRange($filters);
         $startStr = $startDate->toDateTimeString();
         $endStr = $endDate->toDateTimeString();
@@ -135,7 +147,7 @@ class FetchReportDataTransaction
         // 5. Uncollected Receivables
         $uncollected = max(0.0, $salesSum - $collectedSum);
 
-        return [
+        return $this->memoizedFinancials[$memoKey] = [
             'totalSales' => round($salesSum, 2),
             'totalCollected' => round($collectedSum, 2),
             'totalGrnPayments' => round($grnPaymentsSum, 2),

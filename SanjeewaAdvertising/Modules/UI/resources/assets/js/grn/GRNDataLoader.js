@@ -50,39 +50,53 @@ export class GRNDataLoader {
    * @returns {Promise<Array>}
    */
   async fetchSuppliers(filters = {}, forceRefresh = false) {
-    if (this.suppliersLoaded && !forceRefresh && Object.keys(filters).length === 0) {
+    const params = { per_page: 20, ...filters };
+    const queryKey = JSON.stringify(params);
+
+    if (this.suppliersLoaded && !forceRefresh && this._lastSuppliersQuery === queryKey) {
       return this.suppliers;
     }
 
-    try {
-      const params = { per_page: 20, ...filters };
-      const response = await this.http.get("/advertising/suppliers/data", params);
-      const data = response?.data || response;
-      const list = data?.suppliers ?? (Array.isArray(data) ? data : []);
-
-      if (Array.isArray(list)) {
-        this.suppliers = list;
-        if (data?.pagination) {
-          this.supplierPagination = data.pagination;
-        } else {
-          this.supplierPagination = {
-            total: list.length,
-            per_page: 20,
-            current_page: 1,
-            last_page: Math.max(1, Math.ceil(list.length / 20)),
-            from: list.length > 0 ? 1 : 0,
-            to: list.length
-          };
-        }
-        this.suppliersLoaded = true;
-        return this.suppliers;
-      }
-    } catch (e) {
-      console.warn("[GRNDataLoader] Failed to fetch suppliers from API:", e);
+    if (this._inFlightSuppliers && !forceRefresh && this._inFlightSuppliersKey === queryKey) {
+      return this._inFlightSuppliers;
     }
 
-    this.suppliersLoaded = true;
-    return this.suppliers;
+    this._inFlightSuppliersKey = queryKey;
+    this._inFlightSuppliers = (async () => {
+      try {
+        const response = await this.http.get("/advertising/suppliers/data", params);
+        const data = response?.data || response;
+        const list = data?.suppliers ?? (Array.isArray(data) ? data : []);
+
+        if (Array.isArray(list)) {
+          this.suppliers = list;
+          if (data?.pagination) {
+            this.supplierPagination = data.pagination;
+          } else {
+            this.supplierPagination = {
+              total: list.length,
+              per_page: 20,
+              current_page: 1,
+              last_page: Math.max(1, Math.ceil(list.length / 20)),
+              from: list.length > 0 ? 1 : 0,
+              to: list.length
+            };
+          }
+          this.suppliersLoaded = true;
+          this._lastSuppliersQuery = queryKey;
+          return this.suppliers;
+        }
+      } catch (e) {
+        console.warn("[GRNDataLoader] Failed to fetch suppliers from API:", e);
+      } finally {
+        this._inFlightSuppliers = null;
+      }
+
+      this.suppliersLoaded = true;
+      return this.suppliers;
+    })();
+
+    return this._inFlightSuppliers;
   }
 
   /**
@@ -102,48 +116,62 @@ export class GRNDataLoader {
    * @returns {Promise<Array>}
    */
   async fetchPurchaseOrders(filters = {}, forceRefresh = false) {
-    if (this.poLoaded && !forceRefresh && Object.keys(filters).length === 0) {
+    const params = { per_page: 20, ...filters };
+    const queryKey = JSON.stringify(params);
+
+    if (this.poLoaded && !forceRefresh && this._lastPoQuery === queryKey) {
       return this.purchaseOrders;
     }
 
-    try {
-      const params = { per_page: 20, ...filters };
-      const response = await this.http.get("/advertising/purchase-orders/data", params);
-      const data = response?.data || response;
-      const orders = data?.purchase_orders ?? data?.orders ?? (Array.isArray(data) ? data : []);
-
-      if (Array.isArray(orders)) {
-        this.purchaseOrders = orders;
-        if (Array.isArray(data?.suppliers)) {
-          this.poSuppliers = data.suppliers;
-        }
-        if (Array.isArray(data?.statuses) && data.statuses.length > 0) {
-          this.poStatuses = data.statuses;
-        }
-        if (data?.kpis) {
-          this.poKpis = data.kpis;
-        }
-        if (data?.pagination) {
-          this.poPagination = data.pagination;
-        } else {
-          this.poPagination = {
-            total: orders.length,
-            per_page: 20,
-            current_page: 1,
-            last_page: Math.max(1, Math.ceil(orders.length / 20)),
-            from: orders.length > 0 ? 1 : 0,
-            to: orders.length
-          };
-        }
-        this.poLoaded = true;
-        return this.purchaseOrders;
-      }
-    } catch (e) {
-      console.warn("[GRNDataLoader] Failed to fetch POs from API:", e);
+    if (this._inFlightPo && !forceRefresh && this._inFlightPoKey === queryKey) {
+      return this._inFlightPo;
     }
 
-    this.poLoaded = true;
-    return this.purchaseOrders;
+    this._inFlightPoKey = queryKey;
+    this._inFlightPo = (async () => {
+      try {
+        const response = await this.http.get("/advertising/purchase-orders/data", params);
+        const data = response?.data || response;
+        const orders = data?.purchase_orders ?? data?.orders ?? (Array.isArray(data) ? data : []);
+
+        if (Array.isArray(orders)) {
+          this.purchaseOrders = orders;
+          if (Array.isArray(data?.suppliers)) {
+            this.poSuppliers = data.suppliers;
+          }
+          if (Array.isArray(data?.statuses) && data.statuses.length > 0) {
+            this.poStatuses = data.statuses;
+          }
+          if (data?.kpis) {
+            this.poKpis = data.kpis;
+          }
+          if (data?.pagination) {
+            this.poPagination = data.pagination;
+          } else {
+            this.poPagination = {
+              total: orders.length,
+              per_page: 20,
+              current_page: 1,
+              last_page: Math.max(1, Math.ceil(orders.length / 20)),
+              from: orders.length > 0 ? 1 : 0,
+              to: orders.length
+            };
+          }
+          this.poLoaded = true;
+          this._lastPoQuery = queryKey;
+          return this.purchaseOrders;
+        }
+      } catch (e) {
+        console.warn("[GRNDataLoader] Failed to fetch POs from API:", e);
+      } finally {
+        this._inFlightPo = null;
+      }
+
+      this.poLoaded = true;
+      return this.purchaseOrders;
+    })();
+
+    return this._inFlightPo;
   }
 
   /**
@@ -196,48 +224,62 @@ export class GRNDataLoader {
    * @returns {Promise<Array>}
    */
   async fetchGrns(filters = {}, forceRefresh = false) {
-    if (this.grnLoaded && !forceRefresh && Object.keys(filters).length === 0) {
+    const params = { per_page: 20, ...filters };
+    const queryKey = JSON.stringify(params);
+
+    if (this.grnLoaded && !forceRefresh && this._lastGrnQuery === queryKey) {
       return this.grnRecords;
     }
 
-    try {
-      const params = { per_page: 20, ...filters };
-      const response = await this.http.get("/advertising/grns/data", params);
-      const data = response?.data || response;
-      const grns = data?.grns ?? data?.records ?? (Array.isArray(data) ? data : []);
-
-      if (Array.isArray(grns)) {
-        this.grnRecords = grns;
-        if (Array.isArray(data?.suppliers)) {
-          this.grnSuppliers = data.suppliers;
-        }
-        if (Array.isArray(data?.statuses) && data.statuses.length > 0) {
-          this.grnStatuses = data.statuses;
-        }
-        if (data?.kpis) {
-          this.grnKpis = data.kpis;
-        }
-        if (data?.pagination) {
-          this.grnPagination = data.pagination;
-        } else {
-          this.grnPagination = {
-            total: grns.length,
-            per_page: 20,
-            current_page: 1,
-            last_page: Math.max(1, Math.ceil(grns.length / 20)),
-            from: grns.length > 0 ? 1 : 0,
-            to: grns.length
-          };
-        }
-        this.grnLoaded = true;
-        return this.grnRecords;
-      }
-    } catch (e) {
-      console.warn("[GRNDataLoader] Failed to fetch GRNs from API:", e);
+    if (this._inFlightGrn && !forceRefresh && this._inFlightGrnKey === queryKey) {
+      return this._inFlightGrn;
     }
 
-    this.grnLoaded = true;
-    return this.grnRecords;
+    this._inFlightGrnKey = queryKey;
+    this._inFlightGrn = (async () => {
+      try {
+        const response = await this.http.get("/advertising/grns/data", params);
+        const data = response?.data || response;
+        const grns = data?.grns ?? data?.records ?? (Array.isArray(data) ? data : []);
+
+        if (Array.isArray(grns)) {
+          this.grnRecords = grns;
+          if (Array.isArray(data?.suppliers)) {
+            this.grnSuppliers = data.suppliers;
+          }
+          if (Array.isArray(data?.statuses) && data.statuses.length > 0) {
+            this.grnStatuses = data.statuses;
+          }
+          if (data?.kpis) {
+            this.grnKpis = data.kpis;
+          }
+          if (data?.pagination) {
+            this.grnPagination = data.pagination;
+          } else {
+            this.grnPagination = {
+              total: grns.length,
+              per_page: 20,
+              current_page: 1,
+              last_page: Math.max(1, Math.ceil(grns.length / 20)),
+              from: grns.length > 0 ? 1 : 0,
+              to: grns.length
+            };
+          }
+          this.grnLoaded = true;
+          this._lastGrnQuery = queryKey;
+          return this.grnRecords;
+        }
+      } catch (e) {
+        console.warn("[GRNDataLoader] Failed to fetch GRNs from API:", e);
+      } finally {
+        this._inFlightGrn = null;
+      }
+
+      this.grnLoaded = true;
+      return this.grnRecords;
+    })();
+
+    return this._inFlightGrn;
   }
 
   /**

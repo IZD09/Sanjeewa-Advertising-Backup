@@ -2,6 +2,7 @@
 
 namespace Modules\User\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -73,6 +74,16 @@ class User extends Authenticatable
             'is_login' => 'boolean',
             'user_statuses_id' => 'integer',
         ];
+    }
+
+    /**
+     * Always store usernames trimmed and lowercased.
+     */
+    protected function username(): Attribute
+    {
+        return Attribute::make(
+            set: fn (?string $value): ?string => $value !== null ? strtolower(trim($value)) : null,
+        );
     }
 
     /**

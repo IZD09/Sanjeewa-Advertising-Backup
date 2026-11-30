@@ -80,6 +80,23 @@ class InvoiceService
      * @return Collection<int, Invoice>
      */
     /**
+     * Build a fast data-state signature so cached invoice/job responses
+     * automatically invalidate the instant any invoice, job, or payment changes.
+     */
+    protected function getDataStateSignature(): string
+    {
+        return sprintf(
+            '%d_%d_%d_%d_%d_%s',
+            Invoice::count(),
+            (int) Invoice::max('id'),
+            PrintJob::count(),
+            (int) PrintJob::max('id'),
+            Payment::count(),
+            number_format((float) Payment::sum('payment'), 2, '.', '')
+        );
+    }
+
+    /**
      * Auto-sync initial invoices from print jobs in database if invoice table is empty or missing installments.
      */
     public function syncInvoicesFromPrintJobs(): void
@@ -100,11 +117,21 @@ class InvoiceService
             return;
         }
 
-        // 2. Incremental sync: ensure print jobs with payments have corresponding invoices for their installments
-        $printJobs = PrintJob::with([
-            'payments' => fn ($q) => $q->orderBy('id'),
-            'invoices' => fn ($q) => $q->orderBy('id'),
-        ])->orderBy('id')->get();
+        // Guard incremental sync behind data-state signature so repeated GET requests skip scanning
+        $syncKey = 'invoices_sync_state_'.$this->getDataStateSignature();
+        if (Cache::has($syncKey)) {
+            return;
+        }
+
+        // 2. Incremental sync: only load print jobs that actually have payments!
+        $printJobs = PrintJob::query()
+            ->whereHas('payments')
+            ->with([
+                'payments' => fn ($q) => $q->orderBy('id'),
+                'invoices' => fn ($q) => $q->orderBy('id'),
+            ])
+            ->orderBy('id')
+            ->get();
 
         foreach ($printJobs as $job) {
             $payments = $job->payments;
@@ -114,7 +141,6 @@ class InvoiceService
 
             $invoices = $job->invoices;
 
-            // If job has payments but zero invoices, create the invoice for the first payment
             if ($invoices->isEmpty()) {
                 $firstPayment = $payments->first();
                 $payDate = $firstPayment->pay_date ? Carbon::parse($firstPayment->pay_date) : ($job->add_date ? Carbon::parse($job->add_date) : now());
@@ -127,7 +153,6 @@ class InvoiceService
                 $invoices->push($invoice);
             }
 
-            // If there are more payments than invoices, create missing invoices for earlier payments
             if ($payments->count() > $invoices->count()) {
                 foreach ($payments as $p) {
                     $pDate = $p->pay_date ? Carbon::parse($p->pay_date) : null;
@@ -151,6 +176,8 @@ class InvoiceService
                 }
             }
         }
+
+        Cache::put('invoices_sync_state_'.$this->getDataStateSignature(), true, 120);
     }
 
     /**
@@ -174,45 +201,50 @@ class InvoiceService
      */
     public function getInvoicePaymentsData(array $filters = []): array
     {
-        $invoices = $this->getAllInvoices($filters);
-        $resources = InvoiceResource::collection($invoices);
-        $invoicesData = $resources->resolve();
+        $this->syncInvoicesFromPrintJobs();
 
-        $totalBilled = 0.0;
-        $totalCollected = 0.0;
-        $totalPending = 0.0;
-        $seenJobSignatures = [];
+        $cacheKey = 'invoice_payments_data_'.$this->getDataStateSignature().'_'.md5(json_encode($filters) ?: '');
 
-        foreach ($invoicesData as $inv) {
-            $jobIds = $inv['job_ids'] ?? [$inv['id'] ?? 0];
-            sort($jobIds);
-            $sig = implode(',', $jobIds);
-            if (! isset($seenJobSignatures[$sig])) {
-                $seenJobSignatures[$sig] = true;
-                $totalBilled += (float) ($inv['total_amount'] ?? 0);
-                $totalCollected += (float) ($inv['paid_amount'] ?? 0);
-                $totalPending += (float) ($inv['balance_amount'] ?? 0);
+        return Cache::remember($cacheKey, 30, function () use ($filters): array {
+            $invoices = $this->buildQuery($filters)->get();
+            $invoicesData = InvoiceResource::collection($invoices)->resolve();
+
+            $totalBilled = 0.0;
+            $totalCollected = 0.0;
+            $totalPending = 0.0;
+            $seenJobSignatures = [];
+
+            foreach ($invoicesData as $inv) {
+                $jobIds = $inv['job_ids'] ?? [$inv['id'] ?? 0];
+                sort($jobIds);
+                $sig = implode(',', $jobIds);
+                if (! isset($seenJobSignatures[$sig])) {
+                    $seenJobSignatures[$sig] = true;
+                    $totalBilled += (float) ($inv['total_amount'] ?? 0);
+                    $totalCollected += (float) ($inv['paid_amount'] ?? 0);
+                    $totalPending += (float) ($inv['balance_amount'] ?? 0);
+                }
             }
-        }
 
-        $completeCount = count(array_filter($invoicesData, fn ($i) => ($i['stage'] ?? '') === 'Complete Payment' || ($i['payment_status'] ?? '') === 'Paid'));
-        $advanceCount = count(array_filter($invoicesData, fn ($i) => ($i['stage'] ?? '') === 'Advance Payment' || ($i['payment_status'] ?? '') === 'Partial'));
-        $pendingCount = count(array_filter($invoicesData, fn ($i) => ($i['stage'] ?? '') === 'Pending Payment' || ($i['payment_status'] ?? '') === 'Pending'));
+            $completeCount = count(array_filter($invoicesData, fn ($i) => ($i['stage'] ?? '') === 'Complete Payment' || ($i['payment_status'] ?? '') === 'Paid'));
+            $advanceCount = count(array_filter($invoicesData, fn ($i) => ($i['stage'] ?? '') === 'Advance Payment' || ($i['payment_status'] ?? '') === 'Partial'));
+            $pendingCount = count(array_filter($invoicesData, fn ($i) => ($i['stage'] ?? '') === 'Pending Payment' || ($i['payment_status'] ?? '') === 'Pending'));
 
-        return [
-            'invoices' => $resources,
-            'kpis' => [
-                'total_billed' => $totalBilled,
-                'total_collected' => $totalCollected,
-                'total_pending' => $totalPending,
-                'counts' => [
-                    'complete' => $completeCount,
-                    'advance' => $advanceCount,
-                    'pending' => $pendingCount,
-                    'total' => count($invoicesData),
+            return [
+                'invoices' => $invoicesData,
+                'kpis' => [
+                    'total_billed' => $totalBilled,
+                    'total_collected' => $totalCollected,
+                    'total_pending' => $totalPending,
+                    'counts' => [
+                        'complete' => $completeCount,
+                        'advance' => $advanceCount,
+                        'pending' => $pendingCount,
+                        'total' => count($invoicesData),
+                    ],
                 ],
-            ],
-        ];
+            ];
+        });
     }
 
     /**
@@ -247,83 +279,87 @@ class InvoiceService
      */
     public function getAvailablePrintJobs(array $filters = []): array
     {
-        $query = PrintJob::query()->with([
-            'customer',
-            'printType',
-            'cost.printCosts',
-            'unit',
-            'payments',
-            'statusHistory.status',
-        ]);
+        $cacheKey = 'invoice_available_jobs_'.$this->getDataStateSignature().'_'.md5(json_encode($filters) ?: '');
 
-        if (! empty($filters['customer_id'])) {
-            $query->where('customer_id', (int) $filters['customer_id']);
-        }
+        return Cache::remember($cacheKey, 30, function () use ($filters): array {
+            $query = PrintJob::query()->with([
+                'customer',
+                'printType',
+                'cost.printCosts',
+                'unit',
+                'payments',
+                'statusHistory.status',
+            ]);
 
-        $jobs = $query->orderByDesc('id')->get();
-
-        $available = [];
-        foreach ($jobs as $job) {
-            $costSum = $job->cost?->printCosts?->sum('price') ?? 0;
-            $unitPrice = $costSum > 0 ? (float) $costSum : 120.00;
-            $qty = max(1, (int) $job->qty);
-            $width = (float) ($job->wtdth > 0 ? $job->wtdth : 10);
-            $height = (float) ($job->hight > 0 ? $job->hight : 4);
-            $unitSymbol = strtolower((string) ($job->unit?->simble ?? 'ft'));
-            $areaSqFt = match ($unitSymbol) {
-                'ft', 'feet' => $width * $height,
-                'in', 'inches' => ($width * $height) / 144,
-                'cm' => ($width * $height) / 929.0304,
-                'mm' => ($width * $height) / 92903.04,
-                'm' => ($width * $height) * 10.7639,
-                default => ($width * $height),
-            };
-
-            if ($unitSymbol === 'pcs') {
-                $subtotal = $unitPrice * $qty;
-            } else {
-                $subtotal = $areaSqFt * $unitPrice * $qty;
+            if (! empty($filters['customer_id'])) {
+                $query->where('customer_id', (int) $filters['customer_id']);
             }
 
-            $discount = (float) ($job->cost?->discount ?? 0);
-            $totalAmount = max(0, $subtotal - $discount);
+            $jobs = $query->orderByDesc('id')->get();
 
-            $paidAmount = (float) $job->payments->sum('payment');
-            if ($costSum <= 0 && $paidAmount > $totalAmount) {
-                $totalAmount = $paidAmount;
+            $available = [];
+            foreach ($jobs as $job) {
+                $costSum = $job->cost?->printCosts?->sum('price') ?? 0;
+                $unitPrice = $costSum > 0 ? (float) $costSum : 120.00;
+                $qty = max(1, (int) $job->qty);
+                $width = (float) ($job->wtdth > 0 ? $job->wtdth : 10);
+                $height = (float) ($job->hight > 0 ? $job->hight : 4);
+                $unitSymbol = strtolower((string) ($job->unit?->simble ?? 'ft'));
+                $areaSqFt = match ($unitSymbol) {
+                    'ft', 'feet' => $width * $height,
+                    'in', 'inches' => ($width * $height) / 144,
+                    'cm' => ($width * $height) / 929.0304,
+                    'mm' => ($width * $height) / 92903.04,
+                    'm' => ($width * $height) * 10.7639,
+                    default => ($width * $height),
+                };
+
+                if ($unitSymbol === 'pcs') {
+                    $subtotal = $unitPrice * $qty;
+                } else {
+                    $subtotal = $areaSqFt * $unitPrice * $qty;
+                }
+
+                $discount = (float) ($job->cost?->discount ?? 0);
+                $totalAmount = max(0, $subtotal - $discount);
+
+                $paidAmount = (float) $job->payments->sum('payment');
+                if ($costSum <= 0 && $paidAmount > $totalAmount) {
+                    $totalAmount = $paidAmount;
+                }
+                $balanceAmount = max(0, $totalAmount - $paidAmount);
+
+                if (! empty($filters['pending_only']) && $balanceAmount <= 0.01) {
+                    continue;
+                }
+
+                $latestStatus = $job->relationLoaded('statusHistory')
+                    ? $job->statusHistory->sortByDesc('update_at')->first()?->status?->print_job_states ?? 'Pending'
+                    : 'Pending';
+
+                $available[] = [
+                    'id' => (string) $job->id,
+                    'job_id' => $job->id,
+                    'formattedId' => 'ORD-2026-'.(1000 + $job->id),
+                    'orderId' => 'ORD-2026-'.(1000 + $job->id),
+                    'customerId' => $job->customer_id,
+                    'customerName' => $job->customer?->name ?? 'Customer #'.$job->customer_id,
+                    'customerMobile' => $job->customer?->mobile ?? '',
+                    'productName' => $job->printType?->print_type ?? 'Print Job #'.$job->id,
+                    'qty' => $qty,
+                    'width' => $width,
+                    'height' => $height,
+                    'unit' => $unitSymbol,
+                    'totalAmount' => round($totalAmount, 2),
+                    'paidAmount' => round($paidAmount, 2),
+                    'balanceAmount' => round($balanceAmount, 2),
+                    'status' => $latestStatus,
+                    'addDate' => $job->add_date ? (is_string($job->add_date) ? $job->add_date : $job->add_date->toDateString()) : null,
+                ];
             }
-            $balanceAmount = max(0, $totalAmount - $paidAmount);
 
-            if (! empty($filters['pending_only']) && $balanceAmount <= 0.01) {
-                continue;
-            }
-
-            $latestStatus = $job->relationLoaded('statusHistory')
-                ? $job->statusHistory->sortByDesc('update_at')->first()?->status?->print_job_states ?? 'Pending'
-                : 'Pending';
-
-            $available[] = [
-                'id' => (string) $job->id,
-                'job_id' => $job->id,
-                'formattedId' => 'ORD-2026-' . (1000 + $job->id),
-                'orderId' => 'ORD-2026-' . (1000 + $job->id),
-                'customerId' => $job->customer_id,
-                'customerName' => $job->customer?->name ?? 'Customer #' . $job->customer_id,
-                'customerMobile' => $job->customer?->mobile ?? '',
-                'productName' => $job->printType?->print_type ?? 'Print Job #' . $job->id,
-                'qty' => $qty,
-                'width' => $width,
-                'height' => $height,
-                'unit' => $unitSymbol,
-                'totalAmount' => round($totalAmount, 2),
-                'paidAmount' => round($paidAmount, 2),
-                'balanceAmount' => round($balanceAmount, 2),
-                'status' => $latestStatus,
-                'addDate' => $job->add_date ? (is_string($job->add_date) ? $job->add_date : $job->add_date->toDateString()) : null,
-            ];
-        }
-
-        return $available;
+            return $available;
+        });
     }
 
     /**

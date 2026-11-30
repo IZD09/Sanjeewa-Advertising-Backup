@@ -5,6 +5,7 @@ namespace Modules\Inventory\Http\Requests;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
+use Modules\Core\Rules\MonetaryAmount;
 use Modules\Supplier\Models\Grn;
 use Modules\Supplier\Models\GrnStatus;
 
@@ -33,8 +34,8 @@ class StoreStockRequest extends FormRequest
                 'items.*.stock_items_id' => ['required', 'integer', 'exists:stock_items,id'],
                 'items.*.brands_id' => ['required', 'integer', 'exists:brands,id'],
                 'items.*.qty' => ['required', 'numeric', 'min:0.001'],
-                'items.*.buy' => ['required', 'numeric', 'min:0'],
-                'items.*.price' => ['required', 'numeric', 'min:0'],
+                'items.*.buy' => ['required', 'numeric', 'min:0', new MonetaryAmount(allowZero: true)],
+                'items.*.price' => ['required', 'numeric', 'min:0', new MonetaryAmount(allowZero: true)],
                 'items.*.batch_id' => ['nullable', 'integer', 'exists:item_batches,id'],
                 'items.*.create_new_batch' => ['nullable', 'boolean'],
             ];
@@ -44,8 +45,8 @@ class StoreStockRequest extends FormRequest
             'stock_items_id' => ['required', 'integer', 'exists:stock_items,id'],
             'brands_id' => ['required', 'integer', 'exists:brands,id'],
             'qty' => ['required', 'numeric', 'min:0.001'],
-            'buy' => ['required', 'numeric', 'min:0'],
-            'price' => ['required', 'numeric', 'min:0'],
+            'buy' => ['required', 'numeric', 'min:0', new MonetaryAmount(allowZero: true)],
+            'price' => ['required', 'numeric', 'min:0', new MonetaryAmount(allowZero: true)],
             'grn_id' => ['required', 'integer', 'exists:grn,id'],
             'batch_id' => ['nullable', 'integer', 'exists:item_batches,id'],
             'create_new_batch' => ['nullable', 'boolean'],
@@ -73,7 +74,7 @@ class StoreStockRequest extends FormRequest
 
             if ((int) $grn->grn_statuses_id !== GrnStatus::STATUS_PENDING_STOCK) {
                 $statusLabel = $grn->grnStatus?->grn_status ?? 'Unknown';
-                $grnCode = 'GRN-' . str_pad((string) $grn->id, 4, '0', STR_PAD_LEFT);
+                $grnCode = 'GRN-'.str_pad((string) $grn->id, 4, '0', STR_PAD_LEFT);
                 $validator->errors()->add(
                     'grn_id',
                     "Selected GRN ({$grnCode}) is in '{$statusLabel}' status. Only GRNs in 'Pending Stock' status can be added to stock."
@@ -113,7 +114,7 @@ class StoreStockRequest extends FormRequest
                     if ($maxQty !== null && $maxQty > 0 && $receivedQty > $maxQty + 0.0001) {
                         $validator->errors()->add(
                             "items.{$idx}.qty",
-                            "Received quantity ({$receivedQty}) for item #" . ($idx + 1) . " cannot exceed GRN quantity ({$maxQty})."
+                            "Received quantity ({$receivedQty}) for item #".($idx + 1)." cannot exceed GRN quantity ({$maxQty})."
                         );
                     }
                 }

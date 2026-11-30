@@ -2,6 +2,7 @@
 
 namespace Modules\Admin\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -73,6 +74,16 @@ class Admin extends Authenticatable
             'admin_statuses_id' => 'integer',
             'admin_types_id' => 'integer',
         ];
+    }
+
+    /**
+     * Always store usernames trimmed and lowercased.
+     */
+    protected function username(): Attribute
+    {
+        return Attribute::make(
+            set: fn (?string $value): ?string => $value !== null ? strtolower(trim($value)) : null,
+        );
     }
 
     /**
