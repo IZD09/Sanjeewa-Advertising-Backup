@@ -13,7 +13,8 @@ class PasswordResetRequestService
 {
     public function __construct(
         protected NotificationService $notificationService
-    ) {}
+    ) {
+    }
 
     /**
      * Normalize mobile number to digits for reliable matching (e.g. 077 123 4567 -> 0771234567).
@@ -23,7 +24,7 @@ class PasswordResetRequestService
         $digits = preg_replace('/\D+/', '', trim($mobile)) ?? '';
 
         if (str_starts_with($digits, '94') && strlen($digits) === 11) {
-            return '0'.substr($digits, 2);
+            return '0' . substr($digits, 2);
         }
 
         return $digits;
@@ -85,7 +86,7 @@ class PasswordResetRequestService
             'request_ip' => $ipAddress,
         ]);
 
-        $fullName = trim(($user->first_name ?? '').' '.($user->last_name ?? '')) ?: $user->username;
+        $fullName = trim(($user->first_name ?? '') . ' ' . ($user->last_name ?? '')) ?: $user->username;
 
         $this->notificationService->notifyAdmins(
             title: 'Password Reset Request',
@@ -138,7 +139,7 @@ class PasswordResetRequestService
         }
 
         $plainCode = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-        $formattedCode = substr($plainCode, 0, 3).'-'.substr($plainCode, 3, 3);
+        $formattedCode = substr($plainCode, 0, 3) . '-' . substr($plainCode, 3, 3);
 
         // Invalidate any other active approved requests for the same user
         PasswordResetRequest::query()
@@ -278,7 +279,7 @@ class PasswordResetRequestService
             'completed_at' => now(),
         ])->save();
 
-        $fullName = trim(($user->first_name ?? '').' '.($user->last_name ?? '')) ?: $user->username;
+        $fullName = trim(($user->first_name ?? '') . ' ' . ($user->last_name ?? '')) ?: $user->username;
         $this->notificationService->notifyAdmins(
             title: 'Password Reset Completed',
             message: "{$fullName} (@{$user->username}) successfully reset their password using the one-time code.",
@@ -327,7 +328,7 @@ class PasswordResetRequestService
             ->map(function (PasswordResetRequest $req): array {
                 $user = $req->user;
                 $fullName = $user
-                    ? trim(($user->first_name ?? '').' '.($user->last_name ?? ''))
+                    ? trim(($user->first_name ?? '') . ' ' . ($user->last_name ?? ''))
                     : $req->username;
 
                 return [

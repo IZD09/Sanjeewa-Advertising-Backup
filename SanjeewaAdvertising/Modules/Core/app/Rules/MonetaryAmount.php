@@ -10,7 +10,8 @@ class MonetaryAmount implements ValidationRule
     public function __construct(
         public bool $allowZero = false,
         public float $max = 999999999.99
-    ) {}
+    ) {
+    }
 
     /**
      * Validate a finite monetary amount with at most 2 decimal places.

@@ -51,14 +51,14 @@ class UpdateUserRequest extends FormRequest
         $userId = $this->route('user') ?? $this->route('id') ?? $this->input('id');
 
         return [
-            'first_name' => ['sometimes', 'required', 'string', 'max:50', new SafePersonName],
-            'last_name' => ['sometimes', 'required', 'string', 'max:50', new SafePersonName],
+            'first_name' => ['sometimes', 'required', 'string', 'max:50', new SafePersonName()],
+            'last_name' => ['sometimes', 'required', 'string', 'max:50', new SafePersonName()],
             'mobile' => [
                 'sometimes',
                 'required',
                 'string',
                 'max:15',
-                new SriLankanMobile,
+                new SriLankanMobile(),
                 Rule::unique('users', 'mobile')->ignore($userId),
             ],
             'username' => [
@@ -66,7 +66,7 @@ class UpdateUserRequest extends FormRequest
                 'required',
                 'string',
                 'max:30',
-                new ValidUsername,
+                new ValidUsername(),
                 Rule::unique('users', 'username')->ignore($userId),
             ],
             'password' => ['nullable', 'string', 'min:6', 'max:255'],

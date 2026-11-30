@@ -52,10 +52,10 @@ class StoreStaffRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'first_name' => ['required', 'string', 'max:50', new SafePersonName],
-            'last_name' => ['required', 'string', 'max:50', new SafePersonName],
-            'nic' => ['required', 'string', 'min:9', 'max:15', new SriLankanNic, 'unique:staff,nic'],
-            'mobile' => ['required', 'string', 'min:9', 'max:15', new SriLankanMobile],
+            'first_name' => ['required', 'string', 'max:50', new SafePersonName()],
+            'last_name' => ['required', 'string', 'max:50', new SafePersonName()],
+            'nic' => ['required', 'string', 'min:9', 'max:15', new SriLankanNic(), 'unique:staff,nic'],
+            'mobile' => ['required', 'string', 'min:9', 'max:15', new SriLankanMobile()],
         ];
     }
 

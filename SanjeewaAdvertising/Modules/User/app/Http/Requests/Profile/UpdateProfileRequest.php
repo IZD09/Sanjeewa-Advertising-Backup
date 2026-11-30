@@ -30,14 +30,14 @@ class UpdateProfileRequest extends FormRequest
         $userId = $user?->id;
 
         return [
-            'first_name' => ['sometimes', 'required', 'string', 'max:50', new SafePersonName],
-            'last_name' => ['sometimes', 'required', 'string', 'max:50', new SafePersonName],
+            'first_name' => ['sometimes', 'required', 'string', 'max:50', new SafePersonName()],
+            'last_name' => ['sometimes', 'required', 'string', 'max:50', new SafePersonName()],
             'mobile' => [
                 'sometimes',
                 'required',
                 'string',
                 'max:15',
-                new SriLankanMobile,
+                new SriLankanMobile(),
                 Rule::unique('users', 'mobile')->ignore($userId),
             ],
             'current_password' => ['nullable', 'string'],

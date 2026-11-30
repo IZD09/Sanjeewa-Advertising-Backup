@@ -1,5 +1,7 @@
 @php
-    $leaseModalSettings = \Modules\UI\Http\Controllers\SettingsController::getAppSettings();
+    use Modules\UI\Http\Controllers\SettingsController;
+
+    $leaseModalSettings = SettingsController::getAppSettings();
     $leaseModalAgreed = ! empty($leaseModalSettings['lease_agreed']);
     $leaseModalAllowAgree = ($allowAgree ?? false) && ! $leaseModalAgreed;
 @endphp

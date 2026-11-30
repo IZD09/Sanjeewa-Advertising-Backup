@@ -150,8 +150,8 @@ class CheckSessionInactivity
         }
 
         $webRedirect = str_contains($redirectUrl, '?')
-            ? $redirectUrl.'&timeout=1'
-            : $redirectUrl.'?timeout=1';
+            ? $redirectUrl . '&timeout=1'
+            : $redirectUrl . '?timeout=1';
 
         return redirect($webRedirect)->withErrors([
             'username' => $timeoutMessage,

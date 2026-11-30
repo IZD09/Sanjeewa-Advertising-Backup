@@ -117,7 +117,7 @@ class StorePrintJobRequest extends FormRequest
                     if (empty($order['delivery_date']) && empty($order['deadline'])) {
                         $validator->errors()->add(
                             "orders.{$index}.deadline",
-                            'Order #'.($index + 1).' requires a completion deadline date.'
+                            'Order #' . ($index + 1) . ' requires a completion deadline date.'
                         );
                     }
                 }

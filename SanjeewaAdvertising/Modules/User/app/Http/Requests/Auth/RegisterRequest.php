@@ -46,10 +46,10 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'first_name' => ['required', 'string', 'max:50', new SafePersonName],
-            'last_name' => ['required', 'string', 'max:50', new SafePersonName],
-            'mobile' => ['required', 'string', 'max:15', new SriLankanMobile, 'unique:users,mobile'],
-            'username' => ['required', 'string', 'max:30', new ValidUsername, 'unique:users,username'],
+            'first_name' => ['required', 'string', 'max:50', new SafePersonName()],
+            'last_name' => ['required', 'string', 'max:50', new SafePersonName()],
+            'mobile' => ['required', 'string', 'max:15', new SriLankanMobile(), 'unique:users,mobile'],
+            'username' => ['required', 'string', 'max:30', new ValidUsername(), 'unique:users,username'],
             'password' => ['required', 'string', 'min:6', 'max:255', 'confirmed'],
             'user_statuses_id' => ['nullable', 'integer', 'exists:user_statuses,id'],
         ];

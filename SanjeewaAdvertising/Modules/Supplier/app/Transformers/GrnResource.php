@@ -16,7 +16,7 @@ class GrnResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $grnCode = 'GRN-'.str_pad((string) $this->id, 4, '0', STR_PAD_LEFT);
+        $grnCode = 'GRN-' . str_pad((string) $this->id, 4, '0', STR_PAD_LEFT);
 
         return [
             'id' => $this->id,

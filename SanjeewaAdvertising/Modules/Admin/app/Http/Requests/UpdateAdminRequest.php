@@ -49,8 +49,8 @@ class UpdateAdminRequest extends FormRequest
         $adminId = $this->route('admin') ?? $this->route('id') ?? $this->input('id');
 
         return [
-            'first_name' => ['sometimes', 'required', 'string', 'max:45', new SafePersonName],
-            'last_name' => ['sometimes', 'required', 'string', 'max:45', new SafePersonName],
+            'first_name' => ['sometimes', 'required', 'string', 'max:45', new SafePersonName()],
+            'last_name' => ['sometimes', 'required', 'string', 'max:45', new SafePersonName()],
             'username' => [
                 'sometimes',
                 'required',
@@ -65,7 +65,7 @@ class UpdateAdminRequest extends FormRequest
                 'required',
                 'string',
                 'max:15',
-                new SriLankanMobile,
+                new SriLankanMobile(),
                 Rule::unique('admins', 'mobile')->ignore($adminId),
             ],
             'email' => [

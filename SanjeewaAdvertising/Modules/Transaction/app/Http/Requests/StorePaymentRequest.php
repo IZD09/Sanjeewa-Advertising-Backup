@@ -22,11 +22,11 @@ class StorePaymentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'payment' => ['required', 'numeric', 'min:0.01', new MonetaryAmount],
+            'payment' => ['required', 'numeric', 'min:0.01', new MonetaryAmount()],
             'print_jobs_id' => ['required', 'integer', 'exists:print_jobs,id'],
             'payment_types_id' => ['required', 'integer', 'exists:payment_types,id'],
             'payment_statuses_id' => ['required', 'integer', 'exists:payment_statuses,id'],
-            'pay_date' => ['nullable', 'date', new NotFutureDate],
+            'pay_date' => ['nullable', 'date', new NotFutureDate()],
             'invoice_id' => ['nullable', 'integer', 'exists:invoice,id'],
         ];
     }

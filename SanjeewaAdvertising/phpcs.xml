@@ -2,6 +2,12 @@
 <ruleset name="SanjeewaAdvertising">
     <description>PSR-12 coding standard customized for Laravel and PHPUnit.</description>
 
+    <!-- Ignore generated framework caches, views, vendor, and node_modules -->
+    <exclude-pattern>*/storage/*</exclude-pattern>
+    <exclude-pattern>*/bootstrap/cache/*</exclude-pattern>
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <exclude-pattern>*/node_modules/*</exclude-pattern>
+
     <!-- Base rule: PSR-12 -->
     <rule ref="PSR12">
         <!-- Allow Laravel Pint's operator spacing conventions -->

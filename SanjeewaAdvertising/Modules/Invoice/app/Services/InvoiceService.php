@@ -118,7 +118,7 @@ class InvoiceService
         }
 
         // Guard incremental sync behind data-state signature so repeated GET requests skip scanning
-        $syncKey = 'invoices_sync_state_'.$this->getDataStateSignature();
+        $syncKey = 'invoices_sync_state_' . $this->getDataStateSignature();
         if (Cache::has($syncKey)) {
             return;
         }
@@ -177,7 +177,7 @@ class InvoiceService
             }
         }
 
-        Cache::put('invoices_sync_state_'.$this->getDataStateSignature(), true, 120);
+        Cache::put('invoices_sync_state_' . $this->getDataStateSignature(), true, 120);
     }
 
     /**
@@ -203,7 +203,7 @@ class InvoiceService
     {
         $this->syncInvoicesFromPrintJobs();
 
-        $cacheKey = 'invoice_payments_data_'.$this->getDataStateSignature().'_'.md5(json_encode($filters) ?: '');
+        $cacheKey = 'invoice_payments_data_' . $this->getDataStateSignature() . '_' . md5(json_encode($filters) ?: '');
 
         return Cache::remember($cacheKey, 30, function () use ($filters): array {
             $invoices = $this->buildQuery($filters)->get();
@@ -279,7 +279,7 @@ class InvoiceService
      */
     public function getAvailablePrintJobs(array $filters = []): array
     {
-        $cacheKey = 'invoice_available_jobs_'.$this->getDataStateSignature().'_'.md5(json_encode($filters) ?: '');
+        $cacheKey = 'invoice_available_jobs_' . $this->getDataStateSignature() . '_' . md5(json_encode($filters) ?: '');
 
         return Cache::remember($cacheKey, 30, function () use ($filters): array {
             $query = PrintJob::query()->with([
@@ -340,12 +340,12 @@ class InvoiceService
                 $available[] = [
                     'id' => (string) $job->id,
                     'job_id' => $job->id,
-                    'formattedId' => 'ORD-2026-'.(1000 + $job->id),
-                    'orderId' => 'ORD-2026-'.(1000 + $job->id),
+                    'formattedId' => 'ORD-2026-' . (1000 + $job->id),
+                    'orderId' => 'ORD-2026-' . (1000 + $job->id),
                     'customerId' => $job->customer_id,
-                    'customerName' => $job->customer?->name ?? 'Customer #'.$job->customer_id,
+                    'customerName' => $job->customer?->name ?? 'Customer #' . $job->customer_id,
                     'customerMobile' => $job->customer?->mobile ?? '',
-                    'productName' => $job->printType?->print_type ?? 'Print Job #'.$job->id,
+                    'productName' => $job->printType?->print_type ?? 'Print Job #' . $job->id,
                     'qty' => $qty,
                     'width' => $width,
                     'height' => $height,

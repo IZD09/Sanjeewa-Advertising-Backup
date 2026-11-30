@@ -13,7 +13,8 @@ class AdminPasswordResetController extends BaseApiController
 {
     public function __construct(
         protected PasswordResetRequestService $resetService
-    ) {}
+    ) {
+    }
 
     /**
      * Ensure the current authenticated actor is an administrator.

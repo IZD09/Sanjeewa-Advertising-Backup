@@ -721,13 +721,13 @@ class DashboardService
 
         $formatCurrency = function (float $amount): string {
             if ($amount >= 1000000) {
-                return 'Rs. '.round($amount / 1000000, 2).'M';
+                return 'Rs. ' . round($amount / 1000000, 2) . 'M';
             }
             if ($amount >= 1000) {
-                return 'Rs. '.number_format($amount, 0);
+                return 'Rs. ' . number_format($amount, 0);
             }
 
-            return 'Rs. '.number_format($amount, 2);
+            return 'Rs. ' . number_format($amount, 2);
         };
 
         return [
@@ -736,7 +736,7 @@ class DashboardService
             'totalExpenses' => $formatCurrency($totalExpenses),
             'netProfit' => $formatCurrency($netProfit),
             'profitMargin' => $profitMargin,
-            'supplierPayables' => $supplierPayablesAmount > 0 ? ('Rs. '.number_format($supplierPayablesAmount, 0).' Due') : 'Rs. 0 Due',
+            'supplierPayables' => $supplierPayablesAmount > 0 ? ('Rs. ' . number_format($supplierPayablesAmount, 0) . ' Due') : 'Rs. 0 Due',
             'comparison' => [
                 'labels' => $monthLabels,
                 'revenue' => $monthlyRevenue,
@@ -780,7 +780,7 @@ class DashboardService
 
                 $dieselRates[] = [
                     'id' => (int) $r->id,
-                    'code' => '#DSL-'.str_pad((string) $r->id, 3, '0', STR_PAD_LEFT),
+                    'code' => '#DSL-' . str_pad((string) $r->id, 3, '0', STR_PAD_LEFT),
                     'price' => $price,
                     'add_date' => (string) $r->add_date,
                     'date_formatted' => $r->add_date ? Carbon::parse($r->add_date)->format('M d, Y') : '—',
@@ -886,7 +886,7 @@ class DashboardService
                     ? (float) $jobPaymentsMap[$linkedJobId]
                     : ($km > 0 ? round($km * 210.0, 2) : 4500.0);
 
-                $tripLabels[] = 'TRP-'.str_pad((string) $t->id, 3, '0', STR_PAD_LEFT);
+                $tripLabels[] = 'TRP-' . str_pad((string) $t->id, 3, '0', STR_PAD_LEFT);
                 $tripIncomeValues[] = round($inc, 2);
                 $tripDieselCostValues[] = round($cost, 2);
             }
@@ -909,10 +909,10 @@ class DashboardService
 
                 $driverId = $tr->default_staff_id ?? ($assignedDriverMap[$tr->id][0]->staff_id ?? null);
                 $driverObj = $driverId && isset($staffMap[$driverId]) ? $staffMap[$driverId] : null;
-                $driverName = $driverObj ? trim($driverObj->first_name.' '.$driverObj->last_name) : 'Unassigned';
+                $driverName = $driverObj ? trim($driverObj->first_name . ' ' . $driverObj->last_name) : 'Unassigned';
 
                 $activeDriverObj = ($openTrip && isset($staffMap[$openTrip->staff_id])) ? $staffMap[$openTrip->staff_id] : $driverObj;
-                $activeDriverName = $activeDriverObj ? trim($activeDriverObj->first_name.' '.$activeDriverObj->last_name) : $driverName;
+                $activeDriverName = $activeDriverObj ? trim($activeDriverObj->first_name . ' ' . $activeDriverObj->last_name) : $driverName;
 
                 $vKm = 0;
                 $vIncome = 0.0;
@@ -969,11 +969,11 @@ class DashboardService
 
         return [
             'income' => [
-                'totalIncome' => 'Rs. '.number_format($totalTransportIncome, 0),
-                'totalDieselCost' => 'Rs. '.number_format($totalDieselCost, 0),
-                'netMargin' => 'Rs. '.number_format($netTransportMargin, 0),
-                'totalDistance' => number_format($totalDistanceKm).' km',
-                'totalLiters' => round($totalDieselLiters, 1).' L',
+                'totalIncome' => 'Rs. ' . number_format($totalTransportIncome, 0),
+                'totalDieselCost' => 'Rs. ' . number_format($totalDieselCost, 0),
+                'netMargin' => 'Rs. ' . number_format($netTransportMargin, 0),
+                'totalDistance' => number_format($totalDistanceKm) . ' km',
+                'totalLiters' => round($totalDieselLiters, 1) . ' L',
                 'totalTrips' => $totalTripsCount,
                 'tripChart' => [
                     'labels' => $tripLabels,
@@ -998,11 +998,11 @@ class DashboardService
                 ],
             ],
             'diesel' => [
-                'currentRate' => 'Rs. '.number_format($currentDieselRate, 2).' / L',
-                'lastChange' => ($lastDieselDiff > 0 ? '+Rs. ' : ($lastDieselDiff < 0 ? '-Rs. ' : 'Rs. ')).number_format(abs($lastDieselDiff), 2).' ('.($lastDieselDiff > 0 ? '+' : '').$lastDieselPct.'%)',
+                'currentRate' => 'Rs. ' . number_format($currentDieselRate, 2) . ' / L',
+                'lastChange' => ($lastDieselDiff > 0 ? '+Rs. ' : ($lastDieselDiff < 0 ? '-Rs. ' : 'Rs. ')) . number_format(abs($lastDieselDiff), 2) . ' (' . ($lastDieselDiff > 0 ? '+' : '') . $lastDieselPct . '%)',
                 'lastChangeState' => $lastDieselDiff > 0 ? 'negative' : ($lastDieselDiff < 0 ? 'positive' : 'neutral'),
-                'minRate' => 'Rs. '.number_format($minDieselRate, 2).' / L',
-                'maxRate' => 'Rs. '.number_format($maxDieselRate, 2).' / L',
+                'minRate' => 'Rs. ' . number_format($minDieselRate, 2) . ' / L',
+                'maxRate' => 'Rs. ' . number_format($maxDieselRate, 2) . ' / L',
                 'chart' => [
                     'labels' => array_map(fn (array $d): string => $d['date_formatted'], $chronologicalDiesel),
                     'values' => $dieselValues,
@@ -1108,14 +1108,14 @@ class DashboardService
 
                 $roster[] = [
                     'id' => (int) $s->id,
-                    'full_name' => trim($s->first_name.' '.$s->last_name),
+                    'full_name' => trim($s->first_name . ' ' . $s->last_name),
                     'role' => $roleName,
                     'status' => $statusName,
                     'mobile' => (string) $s->mobile,
                     'nic' => (string) $s->nic,
                     'assigned_vehicle' => ! empty($assignedRegs) ? implode(', ', $assignedRegs) : null,
                     'base_salary' => round($baseSalary, 2),
-                    'base_salary_formatted' => 'Rs. '.number_format($baseSalary, 0),
+                    'base_salary_formatted' => 'Rs. ' . number_format($baseSalary, 0),
                 ];
             }
 
@@ -1171,10 +1171,10 @@ class DashboardService
                 'roster' => array_slice($roster, 0, 8),
             ],
             'payroll' => [
-                'totalBasePayroll' => 'Rs. '.number_format($totalBasePayroll, 0),
-                'monthDailyWages' => 'Rs. '.number_format($monthDailyWages, 0),
-                'totalDailyWages' => 'Rs. '.number_format($totalDailyWages, 0),
-                'avgBaseSalary' => 'Rs. '.number_format($avgBaseSalary, 0),
+                'totalBasePayroll' => 'Rs. ' . number_format($totalBasePayroll, 0),
+                'monthDailyWages' => 'Rs. ' . number_format($monthDailyWages, 0),
+                'totalDailyWages' => 'Rs. ' . number_format($totalDailyWages, 0),
+                'avgBaseSalary' => 'Rs. ' . number_format($avgBaseSalary, 0),
                 'roleSalaryChart' => [
                     'labels' => $roleSalaryLabels,
                     'values' => $roleSalaryValues,

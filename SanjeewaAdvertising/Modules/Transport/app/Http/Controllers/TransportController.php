@@ -16,7 +16,8 @@ class TransportController extends Controller
 {
     public function __construct(
         protected TransportService $transportService
-    ) {}
+    ) {
+    }
 
     /**
      * Display the Admin Transport & Fleet Management page.
@@ -48,7 +49,7 @@ class TransportController extends Controller
     public function storeVehicle(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'register' => ['required', 'string', 'max:20', new SriLankanVehicleNumber],
+            'register' => ['required', 'string', 'max:20', new SriLankanVehicleNumber()],
             'model_id' => ['nullable', 'integer', 'exists:model,id'],
             'new_model_name' => ['nullable', 'string', 'max:45'],
             'default_staff_id' => ['nullable', 'integer', 'exists:staff,id'],
@@ -72,7 +73,7 @@ class TransportController extends Controller
     public function updateVehicle(Request $request, Truck $truck): JsonResponse
     {
         $validated = $request->validate([
-            'register' => ['sometimes', 'required', 'string', 'max:20', new SriLankanVehicleNumber],
+            'register' => ['sometimes', 'required', 'string', 'max:20', new SriLankanVehicleNumber()],
             'model_id' => ['nullable', 'integer', 'exists:model,id'],
             'new_model_name' => ['nullable', 'string', 'max:45'],
             'default_staff_id' => ['nullable', 'integer', 'exists:staff,id'],
@@ -246,7 +247,7 @@ class TransportController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Diesel rate updated to Rs. '.number_format((float) $dieselPrice->price, 2).' per Liter.',
+            'message' => 'Diesel rate updated to Rs. ' . number_format((float) $dieselPrice->price, 2) . ' per Liter.',
             'data' => [
                 'id' => (int) $dieselPrice->id,
                 'price' => round((float) $dieselPrice->price, 2),
@@ -277,7 +278,7 @@ class TransportController extends Controller
             'message' => "Driver {$driver->first_name} {$driver->last_name} registered successfully.",
             'data' => [
                 'id' => (int) $driver->id,
-                'full_name' => trim($driver->first_name.' '.$driver->last_name),
+                'full_name' => trim($driver->first_name . ' ' . $driver->last_name),
                 'mobile' => $driver->mobile,
                 'nic' => $driver->nic,
             ],

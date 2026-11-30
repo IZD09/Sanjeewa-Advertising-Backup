@@ -10,7 +10,8 @@ class SafeReferenceCode implements ValidationRule
     public function __construct(
         public int $minLength = 2,
         public int $maxLength = 50
-    ) {}
+    ) {
+    }
 
     /**
      * Validate document/transaction reference codes (alphanumeric plus -, _, /, #).

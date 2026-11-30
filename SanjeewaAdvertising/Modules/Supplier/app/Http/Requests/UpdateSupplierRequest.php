@@ -48,7 +48,7 @@ class UpdateSupplierRequest extends FormRequest
                 'nullable',
                 'string',
                 'max:50',
-                new SafeBankAccount,
+                new SafeBankAccount(),
                 Rule::unique('suppliers', 'bank_account')->ignore($supplierId),
             ],
         ];

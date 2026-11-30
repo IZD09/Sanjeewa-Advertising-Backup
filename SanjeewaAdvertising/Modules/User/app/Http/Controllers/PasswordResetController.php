@@ -13,7 +13,8 @@ class PasswordResetController extends BaseApiController
 {
     public function __construct(
         protected PasswordResetRequestService $resetService
-    ) {}
+    ) {
+    }
 
     /**
      * Submit a staff password reset request for administrator approval.

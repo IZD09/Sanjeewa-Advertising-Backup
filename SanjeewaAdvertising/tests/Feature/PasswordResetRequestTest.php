@@ -46,7 +46,7 @@ class PasswordResetRequestTest extends TestCase
             'last_name' => 'Admin',
             'username' => $username,
             'password' => 'adminpass123',
-            'email' => $username.'@example.com',
+            'email' => $username . '@example.com',
             'mobile' => '0719999999',
             'add_time' => now(),
             'admin_statuses_id' => 1,

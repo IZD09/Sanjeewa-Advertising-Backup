@@ -97,11 +97,11 @@ class StoreAdminRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'first_name' => ['required', 'string', 'max:50', new SafePersonName],
-            'last_name' => ['required', 'string', 'max:50', new SafePersonName],
-            'username' => ['required', 'string', 'max:30', new ValidUsername, 'unique:admins,username'],
+            'first_name' => ['required', 'string', 'max:50', new SafePersonName()],
+            'last_name' => ['required', 'string', 'max:50', new SafePersonName()],
+            'username' => ['required', 'string', 'max:30', new ValidUsername(), 'unique:admins,username'],
             'password' => ['required', 'string', 'min:6', 'max:255'],
-            'mobile' => ['required', 'string', 'max:15', new SriLankanMobile, 'unique:admins,mobile'],
+            'mobile' => ['required', 'string', 'max:15', new SriLankanMobile(), 'unique:admins,mobile'],
             'email' => ['required', 'email', 'max:100', 'unique:admins,email'],
             'admin_statuses_id' => ['required', 'integer', 'exists:admin_statuses,id'],
             'admin_types_id' => ['required', 'integer', 'exists:admin_types,id'],

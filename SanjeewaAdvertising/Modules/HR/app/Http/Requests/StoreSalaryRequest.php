@@ -38,7 +38,7 @@ class StoreSalaryRequest extends FormRequest
     {
         return [
             'staff_id' => ['required', 'integer', 'exists:staff,id'],
-            'amount' => ['required', 'numeric', 'gt:0', 'max:9999999999.99', new MonetaryAmount],
+            'amount' => ['required', 'numeric', 'gt:0', 'max:9999999999.99', new MonetaryAmount()],
         ];
     }
 

@@ -10,7 +10,8 @@ class ValidUsername implements ValidationRule
     public function __construct(
         public int $minLength = 3,
         public int $maxLength = 30
-    ) {}
+    ) {
+    }
 
     /**
      * Validate lowercase alphanumeric usernames with optional single dots or underscores.

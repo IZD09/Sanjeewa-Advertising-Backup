@@ -9,7 +9,8 @@ class SriLankanMobile implements ValidationRule
 {
     public function __construct(
         public bool $allowLandline = false
-    ) {}
+    ) {
+    }
 
     /**
      * Validate that the attribute is a valid Sri Lankan mobile (or optionally landline) number.
@@ -25,9 +26,9 @@ class SriLankanMobile implements ValidationRule
         $digits = preg_replace('/[\s\-()]+/', '', trim((string) $value)) ?? '';
 
         if (str_starts_with($digits, '+94')) {
-            $digits = '0'.substr($digits, 3);
+            $digits = '0' . substr($digits, 3);
         } elseif (str_starts_with($digits, '94') && strlen($digits) === 11) {
-            $digits = '0'.substr($digits, 2);
+            $digits = '0' . substr($digits, 2);
         }
 
         $isMobile = (bool) preg_match('/^07[01245678]\d{7}$/', $digits);

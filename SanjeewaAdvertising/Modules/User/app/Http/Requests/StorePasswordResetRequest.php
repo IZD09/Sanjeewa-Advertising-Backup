@@ -33,7 +33,7 @@ class StorePasswordResetRequest extends FormRequest
     {
         return [
             'username' => ['required', 'string', 'max:30'],
-            'mobile' => ['required', 'string', 'max:20', new SriLankanMobile],
+            'mobile' => ['required', 'string', 'max:20', new SriLankanMobile()],
         ];
     }
 
