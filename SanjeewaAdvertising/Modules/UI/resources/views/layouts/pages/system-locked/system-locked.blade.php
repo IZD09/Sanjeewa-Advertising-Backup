@@ -219,7 +219,7 @@
 
         <h1>System Temporarily Locked</h1>
         <p class="lock-msg">
-            The 14-day grace period for your monthly software lease payment (due <strong>{{ $leaseState['due_date'] ?? 'N/A' }}</strong>) has expired. Access will be restored immediately after all outstanding payments are settled.
+            The 14-day grace period for your monthly software license payment (due <strong>{{ $licenseState['due_date'] ?? 'N/A' }}</strong>) has expired. Access will be restored immediately after all outstanding payments are settled.
         </p>
         <p class="lock-msg-si">
             නියමිත ගෙවීම් දිනයේ සිට දින 14ක් ඇතුළත මාසික ගෙවීම සිදු නොකළ බැවින් පද්ධතිය තාවකාලිකව Lock කර ඇත. සියලුම හිඟ මුදල් ගෙවීමෙන් පසු පද්ධතිය වහාම නැවත සක්‍රිය කරනු ලැබේ.
@@ -233,11 +233,11 @@
         <div class="lock-meta">
             <div class="lock-meta-box">
                 <small>Orytingo Support Phone</small>
-                <strong>{{ $leaseState['support_phone'] }}</strong>
+                <strong>{{ $licenseState['support_phone'] }}</strong>
             </div>
             <div class="lock-meta-box">
                 <small>Billing Email</small>
-                <strong>{{ $leaseState['support_email'] }}</strong>
+                <strong>{{ $licenseState['support_email'] }}</strong>
             </div>
         </div>
 
@@ -285,7 +285,7 @@
         </details>
 
         <div class="lock-footer">
-            <span>&copy; {{ date('Y') }} <strong>Orytingo</strong> &middot; Software Lease Clause 06</span>
+            <span>&copy; {{ date('Y') }} <strong>Orytingo</strong> &middot; Software License Clause 06</span>
             <span>Automated Payment Gateway Coming Soon</span>
         </div>
     </main>

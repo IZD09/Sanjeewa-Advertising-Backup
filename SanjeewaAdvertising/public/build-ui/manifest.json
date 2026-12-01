@@ -65,8 +65,8 @@
       "_BaseModalHandler-BzI2OdAS.js"
     ]
   },
-  "_login-nRZ2H2V4.js": {
-    "file": "assets/login-nRZ2H2V4.js",
+  "_login-DxU_fK1K.js": {
+    "file": "assets/login-DxU_fK1K.js",
     "name": "login",
     "imports": [
       "_RequestHandler-DtKbh3Ne.js",
@@ -136,31 +136,31 @@
     "src": "resources/assets/css/components/forgot-password-modal.css",
     "isEntry": true
   },
-  "resources/assets/css/components/lease-agreement-content.css": {
-    "file": "assets/lease-agreement-content-ktSgEtfL.css",
-    "name": "lease-agreement-content",
+  "resources/assets/css/components/license-agreement-content.css": {
+    "file": "assets/license-agreement-content--HMS_xL7.css",
+    "name": "license-agreement-content",
     "names": [
-      "lease-agreement-content.css"
+      "license-agreement-content.css"
     ],
-    "src": "resources/assets/css/components/lease-agreement-content.css",
+    "src": "resources/assets/css/components/license-agreement-content.css",
     "isEntry": true
   },
-  "resources/assets/css/components/lease-agreement-modal.css": {
-    "file": "assets/lease-agreement-modal-DutgBXjl.css",
-    "name": "lease-agreement-modal",
+  "resources/assets/css/components/license-agreement-modal.css": {
+    "file": "assets/license-agreement-modal-C_CC-nUe.css",
+    "name": "license-agreement-modal",
     "names": [
-      "lease-agreement-modal.css"
+      "license-agreement-modal.css"
     ],
-    "src": "resources/assets/css/components/lease-agreement-modal.css",
+    "src": "resources/assets/css/components/license-agreement-modal.css",
     "isEntry": true
   },
-  "resources/assets/css/components/lease-countdown-banner.css": {
-    "file": "assets/lease-countdown-banner-Bc7b-XSB.css",
-    "name": "lease-countdown-banner",
+  "resources/assets/css/components/license-countdown-banner.css": {
+    "file": "assets/license-countdown-banner-Bc7b-XSB.css",
+    "name": "license-countdown-banner",
     "names": [
-      "lease-countdown-banner.css"
+      "license-countdown-banner.css"
     ],
-    "src": "resources/assets/css/components/lease-countdown-banner.css",
+    "src": "resources/assets/css/components/license-countdown-banner.css",
     "isEntry": true
   },
   "resources/assets/css/components/login-screensaver.css": {
@@ -290,7 +290,7 @@
     "isEntry": true
   },
   "resources/assets/js/admin/admin-login.js": {
-    "file": "assets/admin-login-JM_wzTkM.js",
+    "file": "assets/admin-login-BRrTB4Fa.js",
     "name": "admin-login",
     "src": "resources/assets/js/admin/admin-login.js",
     "isEntry": true,
@@ -321,12 +321,12 @@
     ]
   },
   "resources/assets/js/admin/login.js": {
-    "file": "assets/login-Co4SjxAj.js",
+    "file": "assets/login-BpdLGxj2.js",
     "name": "login",
     "src": "resources/assets/js/admin/login.js",
     "isEntry": true,
     "imports": [
-      "_login-nRZ2H2V4.js"
+      "_login-DxU_fK1K.js"
     ]
   },
   "resources/assets/js/admin/profile/processes/AdminProfileManager.js": {
@@ -382,26 +382,26 @@
     "src": "resources/assets/js/components/forgot-password-modal.js",
     "isEntry": true
   },
-  "resources/assets/js/components/lease-agreement-content.js": {
-    "file": "assets/lease-agreement-content-BCgK8vHa.js",
-    "name": "lease-agreement-content",
-    "src": "resources/assets/js/components/lease-agreement-content.js",
+  "resources/assets/js/components/license-agreement-content.js": {
+    "file": "assets/license-agreement-content-DSmwQJaL.js",
+    "name": "license-agreement-content",
+    "src": "resources/assets/js/components/license-agreement-content.js",
     "isEntry": true
   },
-  "resources/assets/js/components/lease-agreement-modal.js": {
-    "file": "assets/lease-agreement-modal-DXw0CBlW.js",
-    "name": "lease-agreement-modal",
-    "src": "resources/assets/js/components/lease-agreement-modal.js",
+  "resources/assets/js/components/license-agreement-modal.js": {
+    "file": "assets/license-agreement-modal-pymObA_2.js",
+    "name": "license-agreement-modal",
+    "src": "resources/assets/js/components/license-agreement-modal.js",
     "isEntry": true
   },
-  "resources/assets/js/components/lease-countdown-banner.js": {
-    "file": "assets/lease-countdown-banner-CNKel8R_.js",
-    "name": "lease-countdown-banner",
-    "src": "resources/assets/js/components/lease-countdown-banner.js",
+  "resources/assets/js/components/license-countdown-banner.js": {
+    "file": "assets/license-countdown-banner-Bp-Laq45.js",
+    "name": "license-countdown-banner",
+    "src": "resources/assets/js/components/license-countdown-banner.js",
     "isEntry": true
   },
   "resources/assets/js/components/login-screensaver.js": {
-    "file": "assets/login-screensaver-kNEsl-2W.js",
+    "file": "assets/login-screensaver-ClGvcqin.js",
     "name": "login-screensaver",
     "src": "resources/assets/js/components/login-screensaver.js",
     "isEntry": true
@@ -496,12 +496,12 @@
     ]
   },
   "resources/assets/js/login.js": {
-    "file": "assets/login-BxLiYL20.js",
+    "file": "assets/login-CyvDqYWW.js",
     "name": "login",
     "src": "resources/assets/js/login.js",
     "isEntry": true,
     "imports": [
-      "_login-nRZ2H2V4.js"
+      "_login-DxU_fK1K.js"
     ]
   },
   "resources/assets/js/payments.js": {

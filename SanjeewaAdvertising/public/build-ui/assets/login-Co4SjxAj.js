@@ -1,1 +1,0 @@
-import{t as e}from"./login-nRZ2H2V4.js";if(typeof document<`u`){let t=()=>{let t=document.getElementById(`adminLoginForm`);t&&!t.dataset.adminLoginBooted&&(t.dataset.adminLoginBooted=`1`,window.adminLoginManager=new e)};document.readyState===`loading`?document.addEventListener(`DOMContentLoaded`,t):t(),document.addEventListener(`turbo:load`,t)}

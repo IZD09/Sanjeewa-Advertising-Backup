@@ -26,7 +26,7 @@ class AdminAuthController extends BaseApiController
             'username' => ['required', 'string'],
             'password' => ['required', 'string'],
             'remember' => ['nullable', 'boolean'],
-            'agree_lease' => ['nullable', 'boolean'],
+            'agree_license' => ['nullable', 'boolean'],
         ]);
 
         $rawIdentifier = trim((string) $validated['username']);
@@ -59,10 +59,10 @@ class AdminAuthController extends BaseApiController
 
         $admin->update(['is_log' => 1]);
 
-        if ($request->boolean('agree_lease')) {
+        if ($request->boolean('agree_license')) {
             $currentSettings = SettingsController::getAppSettings();
-            if (empty($currentSettings['lease_agreed'])) {
-                SettingsController::recordLeaseAgreement((string) ($admin->username ?? 'admin'));
+            if (empty($currentSettings['license_agreed'])) {
+                SettingsController::recordLicenseAgreement((string) ($admin->username ?? 'admin'));
             }
         }
 

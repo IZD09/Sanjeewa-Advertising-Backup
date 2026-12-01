@@ -1,5 +1,5 @@
 /**
- * Orytingo Software Lease Agreement Content Component
+ * Orytingo Software License Agreement Content Component
  * Sanjeewa Advertising Printing Shop Management System
  *
  * Handles bilingual language filter switching, admin one-time agreement acceptance,
@@ -8,7 +8,7 @@
 
 "use strict";
 
-export class LeaseAgreementContentComponent {
+export class LicenseAgreementContentComponent {
   constructor() {
     this.isBound = false;
     this.handleDocumentClick = this.handleDocumentClick.bind(this);
@@ -24,39 +24,39 @@ export class LeaseAgreementContentComponent {
   }
 
   handleDocumentClick(event) {
-    const langBtn = event.target.closest("[data-ory-lease-lang]");
+    const langBtn = event.target.closest("[data-ory-license-lang]");
     if (langBtn) {
       this.handleLanguageSwitch(langBtn);
       return;
     }
 
-    const acceptBtn = event.target.closest("[data-ory-lease-accept-url]");
+    const acceptBtn = event.target.closest("[data-ory-license-accept-url]");
     if (acceptBtn) {
       this.handleAcceptAgreement(acceptBtn);
       return;
     }
 
-    const printBtn = event.target.closest("[data-ory-lease-print]");
+    const printBtn = event.target.closest("[data-ory-license-print]");
     if (printBtn) {
       this.handlePrintAgreement(printBtn);
     }
   }
 
   handleLanguageSwitch(langBtn) {
-    const root = langBtn.closest("[data-ory-lease-root]");
+    const root = langBtn.closest("[data-ory-license-root]");
     if (!root) {
       return;
     }
 
-    const lang = langBtn.getAttribute("data-ory-lease-lang") || "both";
+    const lang = langBtn.getAttribute("data-ory-license-lang") || "both";
     root.setAttribute("data-lang", lang);
-    root.querySelectorAll("[data-ory-lease-lang]").forEach((btn) => {
+    root.querySelectorAll("[data-ory-license-lang]").forEach((btn) => {
       btn.classList.toggle("is-active", btn === langBtn);
     });
   }
 
   async handleAcceptAgreement(acceptBtn) {
-    const acceptUrl = acceptBtn.getAttribute("data-ory-lease-accept-url");
+    const acceptUrl = acceptBtn.getAttribute("data-ory-license-accept-url");
     if (!acceptUrl) {
       return;
     }
@@ -74,12 +74,12 @@ export class LeaseAgreementContentComponent {
           "X-CSRF-TOKEN": csrfToken,
           "X-Requested-With": "XMLHttpRequest",
         },
-        body: JSON.stringify({ agree_lease: true }),
+        body: JSON.stringify({ agree_license: true }),
       });
 
       const json = await response.json();
       if (json && json.success !== false) {
-        this.renderAcceptedPill(acceptBtn, json.data?.lease_agreed_by || "admin");
+        this.renderAcceptedPill(acceptBtn, json.data?.license_agreed_by || "admin");
       } else {
         acceptBtn.disabled = false;
       }
@@ -89,13 +89,13 @@ export class LeaseAgreementContentComponent {
   }
 
   renderAcceptedPill(acceptBtn, agreedBy) {
-    const slot = acceptBtn.closest("[data-ory-lease-status-slot]");
+    const slot = acceptBtn.closest("[data-ory-license-status-slot]");
     if (!slot) {
       return;
     }
 
     const pill = document.createElement("span");
-    pill.className = "ory-lease-status-pill";
+    pill.className = "ory-license-status-pill";
 
     const icon = document.createElement("i");
     icon.className = "fa-solid fa-circle-check";
@@ -110,7 +110,7 @@ export class LeaseAgreementContentComponent {
   }
 
   handlePrintAgreement(printBtn) {
-    const section = printBtn.closest("[data-ory-lease-root]");
+    const section = printBtn.closest("[data-ory-license-root]");
     if (!section) {
       window.print();
       return;
@@ -125,7 +125,7 @@ export class LeaseAgreementContentComponent {
     const printDoc = printWin.document;
     printDoc.open();
     printDoc.close();
-    printDoc.title = "Orytingo Software Lease Agreement";
+    printDoc.title = "Orytingo Software License Agreement";
 
     const styleEl = printDoc.createElement("style");
     styleEl.textContent = this.getPrintStyles();
@@ -136,7 +136,7 @@ export class LeaseAgreementContentComponent {
     wrapper.setAttribute("data-lang", activeLang);
 
     wrapper.appendChild(this.buildPrintHeader(printDoc));
-    section.querySelectorAll(".ory-lease-clause").forEach((clauseEl) => {
+    section.querySelectorAll(".ory-license-clause").forEach((clauseEl) => {
       const box = printDoc.createElement("div");
       box.className = "clause";
       box.innerHTML = clauseEl.innerHTML;
@@ -157,10 +157,10 @@ export class LeaseAgreementContentComponent {
 
     const hdrLeft = printDoc.createElement("div");
     const h1 = printDoc.createElement("h1");
-    h1.textContent = "Orytingo Software Lease Agreement";
+    h1.textContent = "Orytingo Software License Agreement";
 
     const sub = printDoc.createElement("p");
-    sub.textContent = "මෘදුකාංග බදු ගිවිසුම \u00b7 Code. Innovate. Elevate";
+    sub.textContent = "මෘදුකාංග බලපත්‍ර ගිවිසුම \u00b7 Code. Innovate. Elevate";
 
     hdrLeft.appendChild(h1);
     hdrLeft.appendChild(sub);
@@ -182,7 +182,7 @@ export class LeaseAgreementContentComponent {
     ftrLeft.textContent = `\u00a9 ${new Date().getFullYear()} Orytingo. All rights reserved.`;
 
     const ftrRight = printDoc.createElement("span");
-    ftrRight.textContent = "Authorized Software Lease Terms";
+    ftrRight.textContent = "Authorized Software License Terms";
 
     ftr.appendChild(ftrLeft);
     ftr.appendChild(ftrRight);
@@ -197,12 +197,12 @@ export class LeaseAgreementContentComponent {
       ".hdr p{margin:4px 0 0;font-size:12px;color:#475569;}",
       ".hdr-date{font-size:12px;color:#475569;}",
       ".clause{border:1px solid #cbd5e1;border-radius:8px;padding:12px 16px;margin-bottom:12px;page-break-inside:avoid;}",
-      ".ory-lease-clause-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px;}",
-      ".ory-lease-clause-title-wrap{display:flex;align-items:flex-start;gap:8px;}",
-      ".ory-lease-num{font-weight:800;color:#1d4ed8;font-size:12px;}",
-      ".ory-lease-clause-title{margin:0;font-size:14px;}",
-      ".ory-lease-grace-pill{font-size:11px;font-weight:700;color:#c2410c;white-space:nowrap;}",
-      ".ory-lease-lang-block{margin:4px 0;font-size:12.5px;color:#334155;}",
+      ".ory-license-clause-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px;}",
+      ".ory-license-clause-title-wrap{display:flex;align-items:flex-start;gap:8px;}",
+      ".ory-license-num{font-weight:800;color:#1d4ed8;font-size:12px;}",
+      ".ory-license-clause-title{margin:0;font-size:14px;}",
+      ".ory-license-grace-pill{font-size:11px;font-weight:700;color:#c2410c;white-space:nowrap;}",
+      ".ory-license-lang-block{margin:4px 0;font-size:12.5px;color:#334155;}",
       ".ory-lang-tag{font-size:10px;background:#e2e8f0;padding:1px 5px;border-radius:3px;margin-right:6px;}",
       '[data-lang="en"] .ory-lang-si,[data-lang="en"] .ory-title-si,[data-lang="en"] .ory-title-sep{display:none!important;}',
       '[data-lang="si"] .ory-lang-en,[data-lang="si"] .ory-title-en,[data-lang="si"] .ory-title-sep{display:none!important;}',
@@ -212,18 +212,18 @@ export class LeaseAgreementContentComponent {
 }
 
 if (typeof window !== "undefined") {
-  window.LeaseAgreementContentComponent = LeaseAgreementContentComponent;
+  window.LicenseAgreementContentComponent = LicenseAgreementContentComponent;
 
-  const bootLeaseContent = () => {
-    if (!window.leaseAgreementContentComponent) {
-      window.leaseAgreementContentComponent = new LeaseAgreementContentComponent();
+  const bootLicenseContent = () => {
+    if (!window.licenseAgreementContentComponent) {
+      window.licenseAgreementContentComponent = new LicenseAgreementContentComponent();
     }
   };
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bootLeaseContent);
+    document.addEventListener("DOMContentLoaded", bootLicenseContent);
   } else {
-    bootLeaseContent();
+    bootLicenseContent();
   }
-  document.addEventListener("turbo:load", bootLeaseContent);
+  document.addEventListener("turbo:load", bootLicenseContent);
 }

@@ -4,14 +4,22 @@ namespace Modules\Core\Services;
 
 use Illuminate\Support\Carbon;
 
-class LeaseBillingService
+class LicenseBillingService
 {
     public const DEFAULT_GRACE_DAYS = 14;
 
     /**
-     * Storage file path for server-side lease billing state.
+     * Storage file path for server-side license billing state.
      */
     public function getStoragePath(): string
+    {
+        return storage_path('app/license_billing.json');
+    }
+
+    /**
+     * Legacy storage path fallback for seamless migration.
+     */
+    protected function getLegacyStoragePath(): string
     {
         return storage_path('app/lease_billing.json');
     }
@@ -21,31 +29,32 @@ class LeaseBillingService
      */
     public function getGraceDays(): int
     {
-        $configured = (int) env('ORYTINGO_LEASE_GRACE_DAYS', self::DEFAULT_GRACE_DAYS);
+        $configured = (int) (env('ORYTINGO_LICENSE_GRACE_DAYS') ?: env('ORYTINGO_LEASE_GRACE_DAYS', self::DEFAULT_GRACE_DAYS));
 
         return $configured > 0 ? $configured : self::DEFAULT_GRACE_DAYS;
     }
 
     /**
-     * Load raw persisted lease billing record.
+     * Load raw persisted license billing record.
      *
      * @return array<string, mixed>
      */
     public function loadRaw(): array
     {
-        $path = $this->getStoragePath();
-        if (file_exists($path)) {
-            $content = file_get_contents($path);
-            if ($content !== false) {
-                $decoded = json_decode($content, true);
-                if (is_array($decoded)) {
-                    return $decoded;
+        foreach ([$this->getStoragePath(), $this->getLegacyStoragePath()] as $path) {
+            if (file_exists($path)) {
+                $content = file_get_contents($path);
+                if ($content !== false) {
+                    $decoded = json_decode($content, true);
+                    if (is_array($decoded)) {
+                        return $decoded;
+                    }
                 }
             }
         }
 
         return [
-            'due_date' => env('ORYTINGO_LEASE_DUE_DATE') ?: null,
+            'due_date' => env('ORYTINGO_LICENSE_DUE_DATE') ?: env('ORYTINGO_LEASE_DUE_DATE') ?: null,
             'last_paid_at' => null,
             'last_paid_by' => null,
             'last_payment_reference' => null,
@@ -54,7 +63,7 @@ class LeaseBillingService
     }
 
     /**
-     * Persist raw lease billing record to storage.
+     * Persist raw license billing record to storage.
      *
      * @param  array<string, mixed>  $data
      */
@@ -71,7 +80,7 @@ class LeaseBillingService
     }
 
     /**
-     * Compute complete live lease status and countdown metrics.
+     * Compute complete live license status and countdown metrics.
      *
      * @return array<string, mixed>
      */
@@ -143,7 +152,7 @@ class LeaseBillingService
     }
 
     /**
-     * Check whether the application is currently locked due to unpaid lease.
+     * Check whether the application is currently locked due to unpaid license.
      */
     public function isLocked(?Carbon $now = null): bool
     {
@@ -151,7 +160,7 @@ class LeaseBillingService
     }
 
     /**
-     * Set or update the monthly lease due date (YYYY-MM-DD).
+     * Set or update the monthly license due date (YYYY-MM-DD).
      *
      * @return array<string, mixed>
      */
@@ -166,7 +175,7 @@ class LeaseBillingService
     }
 
     /**
-     * Record a monthly lease payment and extend/reactivate the system.
+     * Record a monthly license payment and extend/reactivate the system.
      * Designed for both CLI/Unlock-Key reactivation and future Payment Gateway webhooks.
      *
      * @return array<string, mixed>
@@ -194,10 +203,10 @@ class LeaseBillingService
     public function generateMonthlyUnlockCode(?string $forDueDate = null): string
     {
         $dueKey = $forDueDate ?: ($this->loadRaw()['due_date'] ?? now()->format('Y-m'));
-        $secret = (string) (env('ORYTINGO_LEASE_UNLOCK_KEY') ?: config('app.key') ?: 'orytingo-lease-secret');
-        $hash = strtoupper(hash_hmac('sha256', 'orytingo-lease-unlock:' . $dueKey, $secret));
+        $secret = (string) (env('ORYTINGO_LICENSE_UNLOCK_KEY') ?: env('ORYTINGO_LEASE_UNLOCK_KEY') ?: config('app.key') ?: 'orytingo-license-secret');
+        $hash = strtoupper(hash_hmac('sha256', 'orytingo-license-unlock:'.$dueKey, $secret));
 
-        return 'ORY-' . substr($hash, 0, 4) . '-' . substr($hash, 4, 4);
+        return 'ORY-'.substr($hash, 0, 4).'-'.substr($hash, 4, 4);
     }
 
     /**
@@ -211,7 +220,7 @@ class LeaseBillingService
         }
 
         $raw = $this->loadRaw();
-        $masterKey = trim((string) env('ORYTINGO_LEASE_UNLOCK_KEY', ''));
+        $masterKey = trim((string) (env('ORYTINGO_LICENSE_UNLOCK_KEY') ?: env('ORYTINGO_LEASE_UNLOCK_KEY', '')));
 
         if ($masterKey !== '' && hash_equals($masterKey, $submitted)) {
             $this->markPaid($nextDueDate, 'master_unlock_key', 'browser_reactivation');

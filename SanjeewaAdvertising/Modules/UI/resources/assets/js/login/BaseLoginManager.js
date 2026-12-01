@@ -40,8 +40,8 @@ export class BaseLoginManager {
     this.rememberCheckbox = null;
     this.usernameField = null;
     this.passwordField = null;
-    this.leaseAgreeCheckbox = null;
-    this.leaseAgreeField = null;
+    this.licenseAgreeCheckbox = null;
+    this.licenseAgreeField = null;
 
     this.init();
   }
@@ -108,8 +108,8 @@ export class BaseLoginManager {
     this.rememberCheckbox = $(this.options.rememberId);
     this.usernameField = $(this.options.usernameFieldId);
     this.passwordField = $(this.options.passwordFieldId);
-    this.leaseAgreeCheckbox = this.form?.querySelector("[data-lease-agree-checkbox]") || null;
-    this.leaseAgreeField = this.form?.querySelector("[data-lease-agree-field]") || null;
+    this.licenseAgreeCheckbox = this.form?.querySelector("[data-license-agree-checkbox]") || null;
+    this.licenseAgreeField = this.form?.querySelector("[data-license-agree-field]") || null;
   }
 
   /**
@@ -160,10 +160,10 @@ export class BaseLoginManager {
       });
     }
 
-    if (this.leaseAgreeCheckbox) {
-      this.leaseAgreeCheckbox.addEventListener("change", () => {
-        if (this.leaseAgreeField?.classList.contains("bad") || this.leaseAgreeCheckbox.checked) {
-          this.validateLeaseAgreement();
+    if (this.licenseAgreeCheckbox) {
+      this.licenseAgreeCheckbox.addEventListener("change", () => {
+        if (this.licenseAgreeField?.classList.contains("bad") || this.licenseAgreeCheckbox.checked) {
+          this.validateLicenseAgreement();
         }
       });
     }
@@ -306,18 +306,18 @@ export class BaseLoginManager {
   }
 
   /**
-   * Validate Lease Agreement consent checkbox if present on the login form.
+   * Validate License Agreement consent checkbox if present on the login form.
    * @returns {boolean}
    */
-  validateLeaseAgreement() {
-    if (!this.leaseAgreeCheckbox) return true;
+  validateLicenseAgreement() {
+    if (!this.licenseAgreeCheckbox) return true;
 
-    const isAgreed = Boolean(this.leaseAgreeCheckbox.checked);
+    const isAgreed = Boolean(this.licenseAgreeCheckbox.checked);
     this.markField(
-      this.leaseAgreeField,
-      this.leaseAgreeCheckbox,
+      this.licenseAgreeField,
+      this.licenseAgreeCheckbox,
       !isAgreed,
-      !isAgreed ? "Please agree to the Software Lease Agreement to continue." : null
+      !isAgreed ? "Please agree to the Software License Agreement to continue." : null
     );
     return isAgreed;
   }
@@ -329,13 +329,13 @@ export class BaseLoginManager {
   validateForm() {
     const isUserValid = this.validateUsername();
     const isPassValid = this.validatePassword();
-    const isLeaseValid = this.validateLeaseAgreement();
+    const isLicenseValid = this.validateLicenseAgreement();
 
-    if (!isUserValid || !isPassValid || !isLeaseValid) {
+    if (!isUserValid || !isPassValid || !isLicenseValid) {
       if (this.options.showValidationSummaryBanner) {
         this.setStatus(
-          !isLeaseValid && isUserValid && isPassValid
-            ? "Please agree to the Software Lease Agreement to continue."
+          !isLicenseValid && isUserValid && isPassValid
+            ? "Please agree to the Software License Agreement to continue."
             : "Please correct the errors before submitting.",
           "error"
         );
@@ -346,7 +346,7 @@ export class BaseLoginManager {
         } else if (!isPassValid) {
           this.passwordInput?.focus();
         } else {
-          this.leaseAgreeCheckbox?.focus();
+          this.licenseAgreeCheckbox?.focus();
         }
       }
       return false;
@@ -508,8 +508,8 @@ export class BaseLoginManager {
       remember: this.rememberCheckbox ? this.rememberCheckbox.checked : false,
     };
 
-    if (this.leaseAgreeCheckbox) {
-      payload.agree_lease = Boolean(this.leaseAgreeCheckbox.checked);
+    if (this.licenseAgreeCheckbox) {
+      payload.agree_license = Boolean(this.licenseAgreeCheckbox.checked);
     }
 
     const actionUrl = this.form?.getAttribute("action") || this.options.defaultActionUrl;

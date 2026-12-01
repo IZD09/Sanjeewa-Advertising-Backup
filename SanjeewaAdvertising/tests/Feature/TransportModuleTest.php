@@ -7,9 +7,11 @@ use Modules\Admin\Database\Seeders\AdminStatusSeeder;
 use Modules\Admin\Database\Seeders\AdminTypeSeeder;
 use Modules\Admin\Database\Seeders\DefaultAdminSeeder;
 use Modules\Admin\Models\Admin;
+use Modules\Transport\Database\Seeders\FelestStateSeeder;
 use Modules\Transport\Database\Seeders\TransportDatabaseSeeder;
 use Modules\Transport\Models\AssignedDriver;
 use Modules\Transport\Models\DesialPrice;
+use Modules\Transport\Models\FelestState;
 use Modules\Transport\Models\StaffType;
 use Modules\Transport\Models\Transport;
 use Modules\Transport\Models\Truck;
@@ -172,9 +174,13 @@ class TransportModuleTest extends TestCase
             ->assertJsonPath('data.status', 'In Transit');
         $tripId = $dispatchResponse->json('data.id');
 
+        $onTripStateId = FelestState::resolveId('On Trip');
+        $availableStateId = FelestState::resolveId('Available');
+
         $this->assertDatabaseHas('truck', [
             'id' => $truckId,
             'status' => 'On Trip',
+            'felest_states_id' => $onTripStateId,
         ]);
 
         // 5b. Attempting to Set Driver while vehicle is On Trip must be rejected (422)
@@ -211,6 +217,16 @@ class TransportModuleTest extends TestCase
             'id' => $truckId,
             'current_km' => 12620,
             'status' => 'Available',
+            'felest_states_id' => $availableStateId,
         ]);
+    }
+
+    public function test_felest_states_seeder_populates_states_and_syncs_trucks(): void
+    {
+        $this->seed(FelestStateSeeder::class);
+
+        $this->assertDatabaseHas('felest_states', ['felest_state' => 'Available']);
+        $this->assertDatabaseHas('felest_states', ['felest_state' => 'On Trip']);
+        $this->assertDatabaseHas('felest_states', ['felest_state' => 'Maintenance']);
     }
 }

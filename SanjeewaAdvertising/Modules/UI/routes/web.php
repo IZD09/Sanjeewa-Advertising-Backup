@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Admin\Models\Admin;
 use Modules\HR\Http\Controllers\HRController;
 use Modules\UI\Http\Controllers\DashboardController;
-use Modules\UI\Http\Controllers\LeaseLockController;
+use Modules\UI\Http\Controllers\LicenseLockController;
 use Modules\UI\Http\Controllers\SettingsController;
 use Modules\UI\Http\Controllers\UIController;
 use Modules\User\Http\Controllers\UserProfileController;
@@ -72,10 +72,10 @@ Route::get('/admin/login', function () {
     return view('ui::layouts.admin.pages.login.login');
 })->name('admin.login');
 
-Route::get('/system-locked', [LeaseLockController::class, 'show'])
+Route::get('/system-locked', [LicenseLockController::class, 'show'])
     ->name('ui.system-locked');
 
-Route::post('/system-locked/unlock', [LeaseLockController::class, 'unlock'])
+Route::post('/system-locked/unlock', [LicenseLockController::class, 'unlock'])
     ->middleware('throttle:5,1')
     ->name('ui.system-locked.unlock');
 
@@ -169,8 +169,8 @@ Route::middleware(['auth:web,admin'])->group(function () {
     Route::view('/about-us', 'ui::layouts.pages.about-us.about-us')
         ->name('ui.about-us');
 
-    Route::post('/about-us/lease-agree', [SettingsController::class, 'agreeLease'])
-        ->name('ui.lease-agreement.agree');
+    Route::post('/about-us/license-agree', [SettingsController::class, 'agreeLicense'])
+        ->name('ui.license-agreement.agree');
 
     Route::resource('uis', UIController::class)->names('ui');
 });

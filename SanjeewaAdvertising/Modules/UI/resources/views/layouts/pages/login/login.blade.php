@@ -101,7 +101,7 @@
             </ul>
         </div>
 
-        <div class="foot">&copy; <span id="yr">{{ date('Y') }}</span> <strong>Orytingo</strong> &middot; All rights reserved &middot; <button type="button" class="lease-foot-link" data-open-lease-modal>Lease Agreement</button></div>
+        <div class="foot">&copy; <span id="yr">{{ date('Y') }}</span> <strong>Orytingo</strong> &middot; All rights reserved &middot; <button type="button" class="license-foot-link" data-open-license-modal>License Agreement</button></div>
     </section>
 
     {{-- Right Form Section --}}
@@ -180,16 +180,16 @@
                     Need help? <a href="mailto:support@sanjeewaadvertising.com">Contact Support</a>
                 </div>
 
-                <div class="lease-mobile-foot">
+                <div class="license-mobile-foot">
                     &copy; {{ date('Y') }} <strong>Orytingo</strong> &middot;
-                    <button type="button" class="lease-foot-link" data-open-lease-modal>Lease Agreement</button>
+                    <button type="button" class="license-foot-link" data-open-license-modal>License Agreement</button>
                 </div>
             </form>
         </div>
     </section>
 </main>
 
-@include('ui::components.lease-agreement-modal', ['allowAgree' => false])
+@include('ui::components.license-agreement-modal', ['allowAgree' => false])
 @include('ui::components.forgot-password-modal')
 @include('ui::components.login-screensaver', ['idleSeconds' => 60])
 

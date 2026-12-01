@@ -4,21 +4,19 @@ namespace Modules\Core\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Modules\Core\Services\LeaseBillingService;
+use Modules\Core\Services\LicenseBillingService;
 use Symfony\Component\HttpFoundation\Response;
 
-class EnforceLeaseStatus
+class EnforceLicenseStatus
 {
-    public function __construct(public LeaseBillingService $leaseBillingService)
-    {
-    }
+    public function __construct(public LicenseBillingService $licenseBillingService) {}
 
     /**
-     * Redirect or reject requests when the 14-day lease grace period has expired.
+     * Redirect or reject requests when the 14-day license grace period has expired.
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $this->leaseBillingService->isLocked()) {
+        if (! $this->licenseBillingService->isLocked()) {
             return $next($request);
         }
 
@@ -36,7 +34,7 @@ class EnforceLeaseStatus
             return response()->json([
                 'success' => false,
                 'code' => 'SYSTEM_LOCKED',
-                'message' => 'System is temporarily locked due to unpaid monthly lease. Please contact Orytingo to reactivate.',
+                'message' => 'System is temporarily locked due to unpaid monthly license. Please contact Orytingo to reactivate.',
             ], 402);
         }
 

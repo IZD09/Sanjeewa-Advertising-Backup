@@ -1,5 +1,5 @@
 /**
- * Orytingo Lease Payment Grace Period Countdown Banner Component
+ * Orytingo License Payment Grace Period Countdown Banner Component
  * Sanjeewa Advertising Printing Shop Management System
  *
  * Updates all live grace-period countdown banners every second and redirects
@@ -8,7 +8,7 @@
 
 "use strict";
 
-export class LeaseCountdownBannerComponent {
+export class LicenseCountdownBannerComponent {
   constructor() {
     this.intervalId = null;
     this.isRedirecting = false;
@@ -36,7 +36,7 @@ export class LeaseCountdownBannerComponent {
   }
 
   tick() {
-    const nodes = document.querySelectorAll("[data-ory-lease-countdown]");
+    const nodes = document.querySelectorAll("[data-ory-license-countdown]");
     if (!nodes.length) {
       return;
     }
@@ -69,20 +69,20 @@ export class LeaseCountdownBannerComponent {
 }
 
 if (typeof window !== "undefined") {
-  window.LeaseCountdownBannerComponent = LeaseCountdownBannerComponent;
+  window.LicenseCountdownBannerComponent = LicenseCountdownBannerComponent;
 
-  const bootLeaseCountdown = () => {
-    if (!window.leaseCountdownBannerComponent) {
-      window.leaseCountdownBannerComponent = new LeaseCountdownBannerComponent();
+  const bootLicenseCountdown = () => {
+    if (!window.licenseCountdownBannerComponent) {
+      window.licenseCountdownBannerComponent = new LicenseCountdownBannerComponent();
     } else {
-      window.leaseCountdownBannerComponent.tick();
+      window.licenseCountdownBannerComponent.tick();
     }
   };
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bootLeaseCountdown);
+    document.addEventListener("DOMContentLoaded", bootLicenseCountdown);
   } else {
-    bootLeaseCountdown();
+    bootLicenseCountdown();
   }
-  document.addEventListener("turbo:load", bootLeaseCountdown);
+  document.addEventListener("turbo:load", bootLicenseCountdown);
 }

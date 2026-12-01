@@ -1,28 +1,28 @@
 @php
-    $leaseBannerState = app(\Modules\Core\Services\LeaseBillingService::class)->getState();
-    $leaseBannerVariant = $variant ?? 'topbar';
-    $leaseBannerIsAdmin = Auth::guard('admin')->check()
+    $licenseBannerState = app(\Modules\Core\Services\LicenseBillingService::class)->getState();
+    $licenseBannerVariant = $variant ?? 'topbar';
+    $licenseBannerIsAdmin = Auth::guard('admin')->check()
         || ((Auth::guard('web')->user()?->username ?? null) === 'admin');
-    $shouldRenderLeaseCountdown = ($leaseBannerState['status'] ?? 'active') === 'grace'
-        && ($leaseBannerVariant === 'admin-login' || $leaseBannerIsAdmin);
+    $shouldRenderLicenseCountdown = ($licenseBannerState['status'] ?? 'active') === 'grace'
+        && ($licenseBannerVariant === 'admin-login' || $licenseBannerIsAdmin);
 @endphp
 
-@if($shouldRenderLeaseCountdown)
+@if($shouldRenderLicenseCountdown)
     @php
-        $isUrgent = ($leaseBannerState['urgency'] ?? 'warning') === 'urgent';
-        $lockAtIso = $leaseBannerState['lock_at'] ?? '';
-        $dueDateText = $leaseBannerState['due_date'] ?? '';
+        $isUrgent = ($licenseBannerState['urgency'] ?? 'warning') === 'urgent';
+        $lockAtIso = $licenseBannerState['lock_at'] ?? '';
+        $dueDateText = $licenseBannerState['due_date'] ?? '';
         $systemLockedUrl = route('ui.system-locked');
     @endphp
 
     @once
-        {{ module_vite('build-ui', 'resources/assets/css/components/lease-countdown-banner.css') }}
+        {{ module_vite('build-ui', 'resources/assets/css/components/license-countdown-banner.css') }}
     @endonce
 
-    @if($leaseBannerVariant === 'admin-login')
+    @if($licenseBannerVariant === 'admin-login')
         <div
             class="ory-grace-login-banner {{ $isUrgent ? 'is-urgent' : '' }}"
-            data-ory-lease-countdown
+            data-ory-license-countdown
             data-lock-at="{{ $lockAtIso }}"
             data-lock-url="{{ $systemLockedUrl }}"
             role="alert"
@@ -35,12 +35,12 @@
         </div>
     @else
         <a
-            href="{{ route('ui.about-us') }}#lease-agreement"
+            href="{{ route('ui.about-us') }}#license-agreement"
             class="ory-grace-pill {{ $isUrgent ? 'is-urgent' : '' }}"
-            data-ory-lease-countdown
+            data-ory-license-countdown
             data-lock-at="{{ $lockAtIso }}"
             data-lock-url="{{ $systemLockedUrl }}"
-            title="Monthly lease payment overdue since {{ $dueDateText }}. Click to view Lease Agreement."
+            title="Monthly license payment overdue since {{ $dueDateText }}. Click to view License Agreement."
             role="status"
         >
             <i class="fa-solid {{ $isUrgent ? 'fa-lock' : 'fa-clock' }}" aria-hidden="true"></i>
@@ -50,6 +50,6 @@
     @endif
 
     @once
-        {{ module_vite('build-ui', 'resources/assets/js/components/lease-countdown-banner.js') }}
+        {{ module_vite('build-ui', 'resources/assets/js/components/license-countdown-banner.js') }}
     @endonce
 @endif

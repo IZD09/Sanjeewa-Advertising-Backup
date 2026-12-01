@@ -10,15 +10,15 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Auth;
 use Modules\Core\Http\Middleware\BroadcastLiveSyncVersion;
 use Modules\Core\Http\Middleware\CheckSessionInactivity;
-use Modules\Core\Http\Middleware\EnforceLeaseStatus;
+use Modules\Core\Http\Middleware\EnforceLicenseStatus;
 use Modules\Core\Http\Middleware\RequestPriorityMiddleware;
 use Modules\User\Http\Middleware\CheckModulePermission;
 use Modules\User\Models\User;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__ . '/../routes/web.php',
-        commands: __DIR__ . '/../routes/console.php',
+        web: __DIR__.'/../routes/web.php',
+        commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
@@ -49,7 +49,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->web(append: [
-            EnforceLeaseStatus::class,
+            EnforceLicenseStatus::class,
             CheckSessionInactivity::class,
             RequestPriorityMiddleware::class,
             BroadcastLiveSyncVersion::class,
@@ -60,7 +60,7 @@ return Application::configure(basePath: dirname(__DIR__))
             AddQueuedCookiesToResponse::class,
             StartSession::class,
         ], append: [
-            EnforceLeaseStatus::class,
+            EnforceLicenseStatus::class,
             CheckSessionInactivity::class,
             RequestPriorityMiddleware::class,
             BroadcastLiveSyncVersion::class,

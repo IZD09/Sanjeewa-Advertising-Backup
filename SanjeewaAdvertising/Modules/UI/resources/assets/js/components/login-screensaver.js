@@ -102,10 +102,10 @@ export class LoginScreensaverComponent {
   }
 
   show() {
-    const leaseModal = document.getElementById("orytingoLeaseModal");
+    const licenseModal = document.getElementById("orytingoLicenseModal");
     const forgotModal = document.getElementById("oryForgotPasswordModal");
     if (
-      (leaseModal && leaseModal.classList.contains("is-open")) ||
+      (licenseModal && licenseModal.classList.contains("is-open")) ||
       (forgotModal && forgotModal.classList.contains("is-open"))
     ) {
       this.scheduleIdleTimer();

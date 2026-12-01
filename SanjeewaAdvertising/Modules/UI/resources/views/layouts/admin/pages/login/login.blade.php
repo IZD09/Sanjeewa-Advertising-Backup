@@ -5,7 +5,7 @@
     $appThemeColor = $appSettings['theme_color'] ?? '#1677ff';
     $appLogoUrl = $appSettings['logo_url'] ?? null;
     $appLogoIcon = $appSettings['logo_icon'] ?? 'fa-solid fa-shield-halved';
-    $leaseAgreed = ! empty($appSettings['lease_agreed']);
+    $licenseAgreed = ! empty($appSettings['license_agreed']);
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -98,7 +98,7 @@
             </ul>
         </div>
 
-        <div class="foot">&copy; <span id="adminCopyrightYear">{{ date('Y') }}</span> <strong>Orytingo</strong> &middot; All rights reserved &middot; <button type="button" class="lease-foot-link" data-open-lease-modal>Lease Agreement</button></div>
+        <div class="foot">&copy; <span id="adminCopyrightYear">{{ date('Y') }}</span> <strong>Orytingo</strong> &middot; All rights reserved &middot; <button type="button" class="license-foot-link" data-open-license-modal>License Agreement</button></div>
     </section>
 
     {{-- Right Form Section --}}
@@ -107,7 +107,7 @@
             <h2>Administrator Sign In</h2>
             <p class="sub">Enter your administrative credentials to continue.</p>
 
-            @include('ui::components.lease-countdown-banner', ['variant' => 'admin-login'])
+            @include('ui::components.license-countdown-banner', ['variant' => 'admin-login'])
 
             <form id="adminLoginForm" method="POST" action="{{ route('admin.login.submit', [], false) }}" data-redirect="{{ route('admin.dashboard') }}" data-turbo="false" novalidate autocomplete="off">
                 @csrf
@@ -166,20 +166,20 @@
                     <a href="mailto:support@sanjeewaadvertising.com?subject=Admin%20Password%20Reset%20Request">Forgot key?</a>
                 </div>
 
-                {{-- Software Lease Agreement Consent (Admin-only, shown until accepted) --}}
-                @if(! $leaseAgreed)
-                    <div class="lease-agree-field" data-lease-agree-field>
-                        <label class="lease-agree-label" for="adminLeaseAgree">
-                            <input type="checkbox" id="adminLeaseAgree" name="agree_lease" value="1" data-lease-agree-checkbox required aria-describedby="adminLeaseAgreeError">
-                            <span>I agree to the <button type="button" class="lease-foot-link" data-open-lease-modal>Orytingo Software Lease Agreement</button>.</span>
+                {{-- Software License Agreement Consent (Admin-only, shown until accepted) --}}
+                @if(! $licenseAgreed)
+                    <div class="license-agree-field" data-license-agree-field>
+                        <label class="license-agree-label" for="adminLicenseAgree">
+                            <input type="checkbox" id="adminLicenseAgree" name="agree_license" value="1" data-license-agree-checkbox required aria-describedby="adminLicenseAgreeError">
+                            <span>I agree to the <button type="button" class="license-foot-link" data-open-license-modal>Orytingo Software License Agreement</button>.</span>
                         </label>
-                        <div class="err" id="adminLeaseAgreeError" role="alert">Please agree to the Software Lease Agreement to continue.</div>
+                        <div class="err" id="adminLicenseAgreeError" role="alert">Please agree to the Software License Agreement to continue.</div>
                     </div>
                 @else
-                    <div class="lease-accepted-banner" data-lease-accepted-banner>
+                    <div class="license-accepted-banner" data-license-accepted-banner>
                         <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
-                        <span>Software Lease Agreement accepted</span>
-                        <button type="button" class="lease-foot-link" data-open-lease-modal>View</button>
+                        <span>Software License Agreement accepted</span>
+                        <button type="button" class="license-foot-link" data-open-license-modal>View</button>
                     </div>
                 @endif
 
@@ -202,16 +202,16 @@
                     </a>
                 </div>
 
-                <div class="lease-mobile-foot">
+                <div class="license-mobile-foot">
                     &copy; {{ date('Y') }} <strong>Orytingo</strong> &middot;
-                    <button type="button" class="lease-foot-link" data-open-lease-modal>Lease Agreement</button>
+                    <button type="button" class="license-foot-link" data-open-license-modal>License Agreement</button>
                 </div>
             </form>
         </div>
     </section>
 </main>
 
-@include('ui::components.lease-agreement-modal', ['allowAgree' => ! $leaseAgreed])
+@include('ui::components.license-agreement-modal', ['allowAgree' => ! $licenseAgreed])
 @include('ui::components.login-screensaver', ['idleSeconds' => 60])
 
 {{-- Admin Login Dedicated JavaScript --}}

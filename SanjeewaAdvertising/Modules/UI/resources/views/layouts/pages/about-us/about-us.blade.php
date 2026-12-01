@@ -236,8 +236,8 @@
                             </div>
                         </div>
 
-                        <div class="about-card" id="lease-agreement">
-                            @include('ui::components.lease-agreement-content', ['context' => 'page'])
+                        <div class="about-card" id="license-agreement">
+                            @include('ui::components.license-agreement-content', ['context' => 'page'])
                         </div>
 
                         <div class="about-footer-bar">

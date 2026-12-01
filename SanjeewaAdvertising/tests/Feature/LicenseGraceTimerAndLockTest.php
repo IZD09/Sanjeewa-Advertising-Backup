@@ -7,12 +7,12 @@ use Illuminate\Support\Facades\Hash;
 use Modules\Admin\Models\Admin;
 use Modules\Admin\Models\AdminStatus;
 use Modules\Admin\Models\AdminType;
-use Modules\Core\Services\LeaseBillingService;
+use Modules\Core\Services\LicenseBillingService;
 use Modules\User\Models\User;
 use Modules\User\Models\UserStatus;
 use Tests\TestCase;
 
-class LeaseGraceTimerAndLockTest extends TestCase
+class LicenseGraceTimerAndLockTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -22,17 +22,22 @@ class LeaseGraceTimerAndLockTest extends TestCase
     {
         parent::setUp();
 
-        $path = storage_path('app/lease_billing.json');
+        $path = storage_path('app/license_billing.json');
         if (file_exists($path)) {
             $content = file_get_contents($path);
             $this->originalBillingContent = $content !== false ? $content : null;
             unlink($path);
         }
+
+        $legacyPath = storage_path('app/lease_billing.json');
+        if (file_exists($legacyPath)) {
+            unlink($legacyPath);
+        }
     }
 
     protected function tearDown(): void
     {
-        $path = storage_path('app/lease_billing.json');
+        $path = storage_path('app/license_billing.json');
         if ($this->originalBillingContent !== null) {
             file_put_contents($path, $this->originalBillingContent);
         } elseif (file_exists($path)) {
@@ -42,14 +47,14 @@ class LeaseGraceTimerAndLockTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_active_lease_does_not_show_countdown_and_redirects_from_locked_page(): void
+    public function test_active_license_does_not_show_countdown_and_redirects_from_locked_page(): void
     {
-        $service = app(LeaseBillingService::class);
+        $service = app(LicenseBillingService::class);
         $service->setDueDate(now()->addDays(10)->toDateString());
 
         $this->get('/admin/login')
             ->assertOk()
-            ->assertDontSee('data-ory-lease-countdown', false);
+            ->assertDontSee('data-ory-license-countdown', false);
 
         $this->get('/system-locked')
             ->assertRedirect('/login');
@@ -57,7 +62,7 @@ class LeaseGraceTimerAndLockTest extends TestCase
 
     public function test_grace_period_shows_countdown_to_admin_only(): void
     {
-        $service = app(LeaseBillingService::class);
+        $service = app(LicenseBillingService::class);
         $service->setDueDate(now()->subDays(10)->toDateString());
 
         $state = $service->getState();
@@ -67,7 +72,7 @@ class LeaseGraceTimerAndLockTest extends TestCase
 
         $this->get('/admin/login')
             ->assertOk()
-            ->assertSee('data-ory-lease-countdown', false);
+            ->assertSee('data-ory-license-countdown', false);
 
         $adminStatus = AdminStatus::create(['admin_statas' => 'Active']);
         $adminType = AdminType::create(['admin_type' => 'Super Admin']);
@@ -87,7 +92,7 @@ class LeaseGraceTimerAndLockTest extends TestCase
         $this->actingAs($admin, 'admin')
             ->get('/about-us')
             ->assertOk()
-            ->assertSee('data-ory-lease-countdown', false);
+            ->assertSee('data-ory-license-countdown', false);
 
         $this->app['auth']->guard('admin')->logout();
 
@@ -106,12 +111,12 @@ class LeaseGraceTimerAndLockTest extends TestCase
         $this->actingAs($staff, 'web')
             ->get('/about-us')
             ->assertOk()
-            ->assertDontSee('data-ory-lease-countdown', false);
+            ->assertDontSee('data-ory-license-countdown', false);
     }
 
     public function test_expired_14_day_grace_locks_system_and_monthly_code_unlocks_once(): void
     {
-        $service = app(LeaseBillingService::class);
+        $service = app(LicenseBillingService::class);
         $service->setDueDate(now()->subDays(15)->toDateString());
 
         $this->assertTrue($service->isLocked());
@@ -140,8 +145,8 @@ class LeaseGraceTimerAndLockTest extends TestCase
             'next_due_date' => $nextDue,
         ])
             ->assertOk()
-            ->assertJsonPath('data.lease_state.is_locked', false)
-            ->assertJsonPath('data.lease_state.due_date', $nextDue);
+            ->assertJsonPath('data.license_state.is_locked', false)
+            ->assertJsonPath('data.license_state.due_date', $nextDue);
 
         $this->assertFalse($service->isLocked());
         $this->assertFalse($service->verifyAndUnlock($validCode, $nextDue));

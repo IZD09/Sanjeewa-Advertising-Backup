@@ -1,9 +1,9 @@
 /**
- * Orytingo Software Lease Agreement Modal Component Styles
+ * Orytingo Software License Agreement Modal Component Styles
  * Sanjeewa Advertising Printing Shop Management System
  */
 
-.lease-foot-link {
+.license-foot-link {
     appearance: none;
     border: none;
     background: transparent;
@@ -18,15 +18,15 @@
     transition: opacity 0.18s ease;
 }
 
-.lease-foot-link:hover {
+.license-foot-link:hover {
     opacity: 0.8;
 }
 
-.lease-agree-field {
+.license-agree-field {
     margin: 0 0 18px;
 }
 
-.lease-agree-label {
+.license-agree-label {
     display: flex !important;
     align-items: flex-start;
     gap: 9px;
@@ -38,7 +38,7 @@
     cursor: pointer;
 }
 
-.lease-agree-label input[type="checkbox"] {
+.license-agree-label input[type="checkbox"] {
     width: 17px;
     height: 17px;
     margin: 2px 0 0;
@@ -47,11 +47,11 @@
     cursor: pointer;
 }
 
-.lease-agree-field.bad .lease-agree-label {
+.license-agree-field.bad .license-agree-label {
     color: var(--err, #c62828);
 }
 
-.lease-agree-field .err {
+.license-agree-field .err {
     display: none;
     margin-top: 6px;
     font-size: 12.5px;
@@ -59,11 +59,11 @@
     color: var(--err, #c62828);
 }
 
-.lease-agree-field.bad .err {
+.license-agree-field.bad .err {
     display: block;
 }
 
-.lease-accepted-banner {
+.license-accepted-banner {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -77,16 +77,16 @@
     color: #047857;
 }
 
-html[data-theme="dark"] .lease-accepted-banner {
+html[data-theme="dark"] .license-accepted-banner {
     color: #6ee7b7;
 }
 
-.lease-accepted-banner .lease-foot-link {
+.license-accepted-banner .license-foot-link {
     margin-left: auto;
     font-size: 12px;
 }
 
-.ory-lease-accepted-pill {
+.ory-license-accepted-pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -98,11 +98,11 @@ html[data-theme="dark"] .lease-accepted-banner {
     font-weight: 700;
 }
 
-html[data-theme="dark"] .ory-lease-accepted-pill {
+html[data-theme="dark"] .ory-license-accepted-pill {
     color: #6ee7b7;
 }
 
-.lease-mobile-foot {
+.license-mobile-foot {
     display: none;
     text-align: center;
     margin-top: 18px;
@@ -113,12 +113,12 @@ html[data-theme="dark"] .ory-lease-accepted-pill {
 }
 
 @media (max-width: 767px) {
-    .lease-mobile-foot {
+    .license-mobile-foot {
         display: block;
     }
 }
 
-.ory-lease-modal-backdrop {
+.ory-license-modal-backdrop {
     position: fixed;
     inset: 0;
     z-index: 99990;
@@ -135,13 +135,13 @@ html[data-theme="dark"] .ory-lease-accepted-pill {
     transition: opacity 0.22s ease, visibility 0.22s ease;
 }
 
-.ory-lease-modal-backdrop.is-open {
+.ory-license-modal-backdrop.is-open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
 }
 
-.ory-lease-modal-dialog {
+.ory-license-modal-dialog {
     width: 100%;
     max-width: 780px;
     max-height: min(88vh, 820px);
@@ -157,11 +157,11 @@ html[data-theme="dark"] .ory-lease-accepted-pill {
     transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.ory-lease-modal-backdrop.is-open .ory-lease-modal-dialog {
+.ory-license-modal-backdrop.is-open .ory-license-modal-dialog {
     transform: translateY(0) scale(1);
 }
 
-.ory-lease-modal-header {
+.ory-license-modal-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -172,14 +172,14 @@ html[data-theme="dark"] .ory-lease-accepted-pill {
     flex-shrink: 0;
 }
 
-.ory-lease-modal-brand {
+.ory-license-modal-brand {
     display: flex;
     align-items: center;
     gap: 13px;
     min-width: 0;
 }
 
-.ory-lease-modal-brand img {
+.ory-license-modal-brand img {
     width: 44px;
     height: 44px;
     border-radius: 11px;
@@ -188,7 +188,7 @@ html[data-theme="dark"] .ory-lease-accepted-pill {
     border: 1px solid var(--line, #e2e8f0);
 }
 
-.ory-lease-modal-brand h2 {
+.ory-license-modal-brand h2 {
     margin: 0 !important;
     font-size: 17.5px !important;
     font-weight: 800 !important;
@@ -197,14 +197,14 @@ html[data-theme="dark"] .ory-lease-accepted-pill {
     letter-spacing: -0.01em !important;
 }
 
-.ory-lease-modal-brand span {
+.ory-license-modal-brand span {
     display: block;
     font-size: 12px;
     color: var(--muted, #64748b);
     margin-top: 2px;
 }
 
-.ory-lease-modal-close {
+.ory-license-modal-close {
     appearance: none;
     width: 36px;
     height: 36px;
@@ -220,13 +220,13 @@ html[data-theme="dark"] .ory-lease-accepted-pill {
     transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
-.ory-lease-modal-close:hover {
+.ory-license-modal-close:hover {
     background: var(--tint, #eff6ff);
     color: var(--text, #0f172a);
     border-color: var(--blue, #1677ff);
 }
 
-.ory-lease-modal-body {
+.ory-license-modal-body {
     padding: 18px 22px 22px;
     overflow-y: auto;
     flex: 1 1 auto;
@@ -234,7 +234,7 @@ html[data-theme="dark"] .ory-lease-accepted-pill {
     overscroll-behavior: contain;
 }
 
-.ory-lease-modal-footer {
+.ory-license-modal-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -246,19 +246,19 @@ html[data-theme="dark"] .ory-lease-accepted-pill {
     flex-shrink: 0;
 }
 
-.ory-lease-modal-footer span {
+.ory-license-modal-footer span {
     font-size: 12px;
     line-height: 1.4;
     color: var(--muted, #64748b);
 }
 
-.ory-lease-modal-actions {
+.ory-license-modal-actions {
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
-.ory-lease-modal-secondary {
+.ory-license-modal-secondary {
     appearance: none;
     border: 1px solid var(--line, #cbd5e1);
     background: transparent;
@@ -272,12 +272,12 @@ html[data-theme="dark"] .ory-lease-accepted-pill {
     transition: border-color 0.18s ease, color 0.18s ease;
 }
 
-.ory-lease-modal-secondary:hover {
+.ory-license-modal-secondary:hover {
     border-color: var(--text, #0f172a);
     color: var(--text, #0f172a);
 }
 
-.ory-lease-modal-done {
+.ory-license-modal-done {
     appearance: none;
     display: inline-flex;
     align-items: center;
@@ -294,10 +294,10 @@ html[data-theme="dark"] .ory-lease-accepted-pill {
     transition: filter 0.18s ease, transform 0.12s ease;
 }
 
-.ory-lease-modal-done:hover {
+.ory-license-modal-done:hover {
     filter: brightness(0.95);
 }
 
-.ory-lease-modal-done:active {
+.ory-license-modal-done:active {
     transform: translateY(1px);
 }

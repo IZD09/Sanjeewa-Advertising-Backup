@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Schema;
 use Modules\HR\Models\Staff;
 
 class Truck extends Model
@@ -31,6 +32,7 @@ class Truck extends Model
     protected $fillable = [
         'register',
         'model_id',
+        'felest_states_id',
         'default_staff_id',
         'current_km',
         'fuel_efficiency',
@@ -44,10 +46,34 @@ class Truck extends Model
     {
         return [
             'model_id' => 'integer',
+            'felest_states_id' => 'integer',
             'default_staff_id' => 'integer',
             'current_km' => 'integer',
             'fuel_efficiency' => 'float',
         ];
+    }
+
+    /**
+     * Keep `felest_states_id` and `status` automatically synchronized whenever a Truck is saved.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Truck $truck): void {
+            if (! Schema::hasTable('felest_states') || ! Schema::hasColumn('truck', 'felest_states_id')) {
+                return;
+            }
+
+            if ($truck->isDirty('status') || empty($truck->felest_states_id)) {
+                $statusName = trim((string) ($truck->status ?: 'Available'));
+                $truck->status = $statusName;
+                $truck->felest_states_id = FelestState::resolveId($statusName);
+            } elseif ($truck->isDirty('felest_states_id') && Schema::hasColumn('truck', 'status')) {
+                $state = FelestState::query()->find((int) $truck->felest_states_id);
+                if ($state) {
+                    $truck->status = $state->felest_state;
+                }
+            }
+        });
     }
 
     /**
@@ -56,6 +82,14 @@ class Truck extends Model
     public function vehicleModel(): BelongsTo
     {
         return $this->belongsTo(VehicleModel::class, 'model_id', 'id');
+    }
+
+    /**
+     * Get the fleet state (`felest_states`) for this truck.
+     */
+    public function felestState(): BelongsTo
+    {
+        return $this->belongsTo(FelestState::class, 'felest_states_id', 'id');
     }
 
     /**

@@ -1,15 +1,15 @@
 /**
- * Orytingo Software Lease Agreement Content Component Styles
+ * Orytingo Software License Agreement Content Component Styles
  * Sanjeewa Advertising Printing Shop Management System
  */
 
-.ory-lease-section {
+.ory-license-section {
     display: flex;
     flex-direction: column;
     gap: 16px;
 }
 
-.ory-lease-toolbar {
+.ory-license-toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -19,14 +19,14 @@
     border-bottom: 1px solid var(--border, var(--line, #e2e8f0));
 }
 
-.ory-lease-heading-wrap {
+.ory-license-heading-wrap {
     display: flex;
     align-items: center;
     gap: 12px;
     min-width: 0;
 }
 
-.ory-lease-badge-icon {
+.ory-license-badge-icon {
     width: 40px;
     height: 40px;
     border-radius: 11px;
@@ -39,7 +39,7 @@
     box-shadow: 0 4px 12px rgba(22, 119, 255, 0.22);
 }
 
-.ory-lease-heading-text h3 {
+.ory-license-heading-text h3 {
     margin: 0 !important;
     font-size: 16px !important;
     font-weight: 800 !important;
@@ -47,21 +47,21 @@
     line-height: 1.3 !important;
 }
 
-.ory-lease-heading-text p {
+.ory-license-heading-text p {
     margin: 2px 0 0 !important;
     font-size: 12.5px !important;
     color: var(--text-muted, var(--muted, #64748b)) !important;
     line-height: 1.4 !important;
 }
 
-.ory-lease-controls {
+.ory-license-controls {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
 }
 
-.ory-lease-lang-group {
+.ory-license-lang-group {
     display: inline-flex;
     align-items: center;
     background: var(--surface-2, var(--tint, #f1f5f9));
@@ -71,7 +71,7 @@
     gap: 2px;
 }
 
-.ory-lease-lang-btn {
+.ory-license-lang-btn {
     appearance: none;
     border: none;
     background: transparent;
@@ -85,17 +85,17 @@
     transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.ory-lease-lang-btn:hover {
+.ory-license-lang-btn:hover {
     color: var(--text, #0f172a);
 }
 
-.ory-lease-lang-btn.is-active {
+.ory-license-lang-btn.is-active {
     background: var(--blue, #1677ff);
     color: #ffffff;
     box-shadow: 0 2px 6px rgba(22, 119, 255, 0.28);
 }
 
-.ory-lease-print-btn {
+.ory-license-print-btn {
     appearance: none;
     display: inline-flex;
     align-items: center;
@@ -112,23 +112,23 @@
     transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
 }
 
-.ory-lease-print-btn:hover {
+.ory-license-print-btn:hover {
     border-color: var(--blue, #1677ff);
     color: var(--blue, #1677ff);
 }
 
-.ory-lease-grid {
+.ory-license-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
 }
 
-.ory-lease-section[data-context="modal"] .ory-lease-grid {
+.ory-license-section[data-context="modal"] .ory-license-grid {
     grid-template-columns: 1fr;
     gap: 12px;
 }
 
-.ory-lease-clause {
+.ory-license-clause {
     padding: 16px 18px;
     border-radius: 12px;
     background: var(--surface-2, #f8fafc);
@@ -139,16 +139,16 @@
     transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
-html[data-theme="dark"] .ory-lease-clause {
+html[data-theme="dark"] .ory-license-clause {
     background: rgba(15, 23, 42, 0.65);
 }
 
-.ory-lease-clause.is-highlight {
+.ory-license-clause.is-highlight {
     background: linear-gradient(135deg, rgba(249, 115, 22, 0.08), rgba(239, 68, 68, 0.05));
     border-color: rgba(249, 115, 22, 0.38);
 }
 
-.ory-lease-clause-head {
+.ory-license-clause-head {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -156,7 +156,7 @@ html[data-theme="dark"] .ory-lease-clause {
     gap: 8px 12px;
 }
 
-.ory-lease-clause-title-wrap {
+.ory-license-clause-title-wrap {
     display: flex;
     align-items: flex-start;
     gap: 10px;
@@ -164,7 +164,7 @@ html[data-theme="dark"] .ory-lease-clause {
     min-width: 0;
 }
 
-.ory-lease-num {
+.ory-license-num {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -181,12 +181,12 @@ html[data-theme="dark"] .ory-lease-clause {
     margin-top: 1px;
 }
 
-.ory-lease-clause.is-highlight .ory-lease-num {
+.ory-license-clause.is-highlight .ory-license-num {
     background: rgba(234, 88, 12, 0.16);
     color: #ea580c;
 }
 
-.ory-lease-clause-title {
+.ory-license-clause-title {
     margin: 0;
     font-size: 13.5px;
     font-weight: 700;
@@ -196,13 +196,13 @@ html[data-theme="dark"] .ory-lease-clause {
     word-break: break-word;
 }
 
-.ory-lease-clause-title .ory-title-sep {
+.ory-license-clause-title .ory-title-sep {
     color: var(--text-muted, var(--muted, #94a3b8));
     margin: 0 4px;
     font-weight: 500;
 }
 
-.ory-lease-grace-pill {
+.ory-license-grace-pill {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -216,18 +216,18 @@ html[data-theme="dark"] .ory-lease-clause {
     flex-shrink: 0;
 }
 
-html[data-theme="dark"] .ory-lease-grace-pill {
+html[data-theme="dark"] .ory-license-grace-pill {
     color: #fb923c;
 }
 
-.ory-lease-clause .ory-lease-lang-block {
+.ory-license-clause .ory-license-lang-block {
     margin: 0;
     font-size: 12.75px;
     line-height: 1.65;
     color: var(--text-muted, var(--muted, #475569));
 }
 
-.ory-lease-lang-block strong.ory-lang-tag {
+.ory-license-lang-block strong.ory-lang-tag {
     display: inline-block;
     font-size: 10.5px;
     font-weight: 700;
@@ -241,19 +241,19 @@ html[data-theme="dark"] .ory-lease-grace-pill {
     vertical-align: baseline;
 }
 
-.ory-lease-section[data-lang="en"] .ory-lang-si,
-.ory-lease-section[data-lang="en"] .ory-title-si,
-.ory-lease-section[data-lang="en"] .ory-title-sep {
+.ory-license-section[data-lang="en"] .ory-lang-si,
+.ory-license-section[data-lang="en"] .ory-title-si,
+.ory-license-section[data-lang="en"] .ory-title-sep {
     display: none !important;
 }
 
-.ory-lease-section[data-lang="si"] .ory-lang-en,
-.ory-lease-section[data-lang="si"] .ory-title-en,
-.ory-lease-section[data-lang="si"] .ory-title-sep {
+.ory-license-section[data-lang="si"] .ory-lang-en,
+.ory-license-section[data-lang="si"] .ory-title-en,
+.ory-license-section[data-lang="si"] .ory-title-sep {
     display: none !important;
 }
 
-.ory-lease-foot-note {
+.ory-license-foot-note {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -268,17 +268,17 @@ html[data-theme="dark"] .ory-lease-grace-pill {
     color: var(--text-muted, var(--muted, #64748b));
 }
 
-.ory-lease-foot-note span {
+.ory-license-foot-note span {
     display: inline-flex;
     align-items: center;
     gap: 6px;
 }
 
-.ory-lease-section[data-context="modal"] .ory-lease-foot-note {
+.ory-license-section[data-context="modal"] .ory-license-foot-note {
     display: none;
 }
 
-.ory-lease-status-pill {
+.ory-license-status-pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -291,11 +291,11 @@ html[data-theme="dark"] .ory-lease-grace-pill {
     font-weight: 700;
 }
 
-html[data-theme="dark"] .ory-lease-status-pill {
+html[data-theme="dark"] .ory-license-status-pill {
     color: #6ee7b7;
 }
 
-.ory-lease-accept-btn {
+.ory-license-accept-btn {
     appearance: none;
     display: inline-flex;
     align-items: center;
@@ -313,17 +313,17 @@ html[data-theme="dark"] .ory-lease-status-pill {
     transition: filter 0.18s ease, transform 0.12s ease;
 }
 
-.ory-lease-accept-btn:hover:not(:disabled) {
+.ory-license-accept-btn:hover:not(:disabled) {
     filter: brightness(0.95);
 }
 
-.ory-lease-accept-btn:disabled {
+.ory-license-accept-btn:disabled {
     opacity: 0.65;
     cursor: wait;
 }
 
 @media (max-width: 900px) {
-    .ory-lease-grid {
+    .ory-license-grid {
         grid-template-columns: 1fr;
     }
 }

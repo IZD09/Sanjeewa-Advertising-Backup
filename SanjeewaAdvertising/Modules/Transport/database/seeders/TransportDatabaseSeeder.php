@@ -14,6 +14,7 @@ class TransportDatabaseSeeder extends Seeder
         $this->call([
             StaffTypeSeeder::class,
             VehicleModelSeeder::class,
+            FelestStateSeeder::class,
             TruckSeeder::class,
             DesialPriceSeeder::class,
             AssignedDriverSeeder::class,

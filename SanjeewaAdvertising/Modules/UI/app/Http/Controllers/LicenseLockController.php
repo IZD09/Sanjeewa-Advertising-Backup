@@ -7,27 +7,25 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Modules\Core\Http\Controllers\BaseApiController;
-use Modules\Core\Services\LeaseBillingService;
+use Modules\Core\Services\LicenseBillingService;
 
-class LeaseLockController extends BaseApiController
+class LicenseLockController extends BaseApiController
 {
-    public function __construct(public LeaseBillingService $leaseBillingService)
-    {
-    }
+    public function __construct(public LicenseBillingService $licenseBillingService) {}
 
     /**
      * Render the Orytingo System Locked screen when the 14-day grace period has elapsed.
      */
     public function show(): View|RedirectResponse
     {
-        $state = $this->leaseBillingService->getState();
+        $state = $this->licenseBillingService->getState();
 
         if (! $state['is_locked']) {
             return redirect()->route('login');
         }
 
         return view('ui::layouts.pages.system-locked.system-locked', [
-            'leaseState' => $state,
+            'licenseState' => $state,
             'defaultNextDueDate' => now()->addMonth()->toDateString(),
         ]);
     }
@@ -42,7 +40,7 @@ class LeaseLockController extends BaseApiController
             'next_due_date' => ['nullable', 'date', 'after:today'],
         ]);
 
-        $unlocked = $this->leaseBillingService->verifyAndUnlock(
+        $unlocked = $this->licenseBillingService->verifyAndUnlock(
             (string) $validated['unlock_key'],
             $validated['next_due_date'] ?? null
         );
@@ -59,7 +57,7 @@ class LeaseLockController extends BaseApiController
 
         if ($request->wantsJson() || $request->ajax()) {
             return $this->success([
-                'lease_state' => $this->leaseBillingService->getState(),
+                'license_state' => $this->licenseBillingService->getState(),
                 'redirect_url' => route('admin.login'),
             ], 'System reactivated successfully.');
         }

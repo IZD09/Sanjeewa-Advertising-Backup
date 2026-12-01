@@ -1,15 +1,15 @@
 /**
- * Orytingo Software Lease Agreement Modal Component
+ * Orytingo Software License Agreement Modal Component
  * Sanjeewa Advertising Printing Shop Management System
  *
- * Manages opening/closing the Lease Agreement modal, backdrop/Escape dismissal,
+ * Manages opening/closing the License Agreement modal, backdrop/Escape dismissal,
  * and syncing the login page consent checkbox on "I Agree".
  */
 
 "use strict";
 
-export class LeaseAgreementModalComponent {
-  constructor(modalId = "orytingoLeaseModal") {
+export class LicenseAgreementModalComponent {
+  constructor(modalId = "orytingoLicenseModal") {
     this.modalId = modalId;
     this.isBound = false;
     this.handleDocumentClick = this.handleDocumentClick.bind(this);
@@ -51,7 +51,7 @@ export class LeaseAgreementModalComponent {
   }
 
   agreeAndClose() {
-    document.querySelectorAll("[data-lease-agree-checkbox]").forEach((checkbox) => {
+    document.querySelectorAll("[data-license-agree-checkbox]").forEach((checkbox) => {
       checkbox.checked = true;
       checkbox.dispatchEvent(new Event("change", { bubbles: true }));
     });
@@ -59,7 +59,7 @@ export class LeaseAgreementModalComponent {
   }
 
   handleDocumentClick(event) {
-    const openTrigger = event.target.closest("[data-open-lease-modal]");
+    const openTrigger = event.target.closest("[data-open-license-modal]");
     if (openTrigger) {
       event.preventDefault();
       this.open();
@@ -71,12 +71,12 @@ export class LeaseAgreementModalComponent {
       return;
     }
 
-    if (event.target.closest("[data-close-lease-modal]")) {
+    if (event.target.closest("[data-close-license-modal]")) {
       this.close();
       return;
     }
 
-    if (event.target.closest("[data-agree-lease-modal]")) {
+    if (event.target.closest("[data-agree-license-modal]")) {
       this.agreeAndClose();
       return;
     }
@@ -95,18 +95,18 @@ export class LeaseAgreementModalComponent {
 }
 
 if (typeof window !== "undefined") {
-  window.LeaseAgreementModalComponent = LeaseAgreementModalComponent;
+  window.LicenseAgreementModalComponent = LicenseAgreementModalComponent;
 
-  const bootLeaseModal = () => {
-    if (!window.leaseAgreementModalComponent) {
-      window.leaseAgreementModalComponent = new LeaseAgreementModalComponent();
+  const bootLicenseModal = () => {
+    if (!window.licenseAgreementModalComponent) {
+      window.licenseAgreementModalComponent = new LicenseAgreementModalComponent();
     }
   };
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bootLeaseModal);
+    document.addEventListener("DOMContentLoaded", bootLicenseModal);
   } else {
-    bootLeaseModal();
+    bootLicenseModal();
   }
-  document.addEventListener("turbo:load", bootLeaseModal);
+  document.addEventListener("turbo:load", bootLicenseModal);
 }

@@ -3,6 +3,7 @@
 namespace Modules\Transport\Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Modules\Transport\Models\FelestState;
 use Modules\Transport\Models\Truck;
 use Modules\Transport\Models\VehicleModel;
 
@@ -23,11 +24,13 @@ class TruckSeeder extends Seeder
 
         foreach ($fleet as $item) {
             $vehicleModel = VehicleModel::firstOrCreate(['mane' => $item['model']]);
+            $stateId = FelestState::resolveId($item['status']);
 
             Truck::updateOrCreate(
                 ['register' => $item['register']],
                 [
                     'model_id' => $vehicleModel->id,
+                    'felest_states_id' => $stateId,
                     'current_km' => $item['current_km'],
                     'fuel_efficiency' => $item['fuel_efficiency'],
                     'status' => $item['status'],
