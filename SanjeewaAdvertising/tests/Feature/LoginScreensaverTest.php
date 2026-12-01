@@ -18,6 +18,9 @@ class LoginScreensaverTest extends TestCase
             $response->assertSee('id="orytingoScreensaver"', false);
             $response->assertSee('data-idle-seconds="60"', false);
             $response->assertSee('data-start-active="0"', false);
+            $response->assertSee('data-orytingo-logo=', false);
+            $response->assertSee('id="orySsClock"', false);
+            $response->assertSee('id="orySsBubblesCanvas"', false);
             $response->assertSee('id="orySsTimeoutBadge" role="status" style="display: none;"', false);
         }
     }

@@ -18,6 +18,7 @@
     id="orytingoScreensaver"
     data-idle-seconds="{{ $ssIdleSeconds }}"
     data-start-active="{{ $ssStartActive ? '1' : '0' }}"
+    data-orytingo-logo="{{ asset('uploads/branding/orytingo_logo.jpg') }}"
     role="dialog"
     aria-modal="true"
     aria-label="Orytingo Ambient Screensaver"
@@ -61,6 +62,8 @@
         <i class="fa-solid fa-computer-mouse" aria-hidden="true"></i>
         <span>Click anywhere or press any key to sign in</span>
     </div>
+
+    <canvas class="ory-ss-bubbles-canvas" id="orySsBubblesCanvas" aria-hidden="true"></canvas>
 </div>
 
 @once

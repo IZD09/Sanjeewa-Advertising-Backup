@@ -63,8 +63,8 @@ class SessionInactivityTimeoutTest extends TestCase
             ])
             ->get('/admin/dashboard');
 
-        // Should be redirected to admin.login
-        $response->assertRedirect(route('admin.login'));
+        // Should be redirected to admin.login with screensaver timeout flag
+        $response->assertRedirect(route('admin.login', ['timeout' => 1]));
         $this->assertFalse(Auth::guard('admin')->check());
 
         // Admin database state must be deactivated
@@ -101,8 +101,8 @@ class SessionInactivityTimeoutTest extends TestCase
             ])
             ->get('/dashboard');
 
-        // Should be redirected to user login
-        $response->assertRedirect(route('login'));
+        // Should be redirected to user login with screensaver timeout flag
+        $response->assertRedirect(route('login', ['timeout' => 1]));
         $this->assertFalse(Auth::guard('web')->check());
 
         // User database state must be deactivated

@@ -205,6 +205,16 @@
     animation: orySsBreath 2.8s ease-in-out infinite;
 }
 
+.ory-ss-bubbles-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+    pointer-events: none;
+    display: block;
+}
+
 @keyframes orySsFloatA {
     0% {
         transform: translate(0, 0) scale(1);
