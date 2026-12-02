@@ -14,9 +14,11 @@ export class SlideController {
     this.options = options;
     this.slideDuration = options.slideDuration || 7000;
     this.uiHideDelay = options.uiHideDelay || 3500;
+    this.animationManager = options.animationManager || null;
 
     this.slides = [];
     this.currentSlideIndex = 0;
+    this.hasShownFirstSlide = false;
     this.isPaused = false;
     this.slideInterval = null;
     this.uiHideTimeout = null;
@@ -180,16 +182,23 @@ export class SlideController {
   /**
    * Activate and display a specific slide by index.
    * @param {number} index
+   * @param {{ direction?: 'next'|'prev' }} [options={}]
    */
-  showSlide(index) {
+  showSlide(index, options = {}) {
     if (!this.slides.length) return;
 
-    const previousSlideInstance = this.slides[this.currentSlideIndex];
-    if (previousSlideInstance && previousSlideInstance !== this.slides[index]) {
+    const targetIndex = (index + this.slides.length) % this.slides.length;
+    const isInitial = !this.hasShownFirstSlide;
+    const previousIndex = this.currentSlideIndex;
+    const direction = options.direction || (targetIndex < previousIndex ? "prev" : "next");
+
+    const previousSlideInstance = this.slides[previousIndex];
+    if (previousSlideInstance && previousSlideInstance !== this.slides[targetIndex]) {
       previousSlideInstance.onSlideLeave();
     }
 
-    this.currentSlideIndex = (index + this.slides.length) % this.slides.length;
+    this.currentSlideIndex = targetIndex;
+    this.hasShownFirstSlide = true;
     const currentSlideInstance = this.slides[this.currentSlideIndex];
 
     // Toggle active class on slide elements
@@ -232,20 +241,28 @@ export class SlideController {
 
     // Trigger enter lifecycle on active slide
     currentSlideInstance.onSlideEnter();
+
+    // Trigger slide transition (Water Ripple / Slide / Zoom / 3D) & KPI count-up
+    if (this.animationManager && activeEl) {
+      this.animationManager.onSlideActivated(activeEl, { direction, isInitial });
+      if (!isInitial) {
+        this.animationManager.restartProgressBar(this.slideDuration, this.isPaused);
+      }
+    }
   }
 
   /**
    * Advance to the next slide.
    */
   nextSlide() {
-    this.showSlide(this.currentSlideIndex + 1);
+    this.showSlide(this.currentSlideIndex + 1, { direction: "next" });
   }
 
   /**
    * Return to the previous slide.
    */
   previousSlide() {
-    this.showSlide(this.currentSlideIndex - 1);
+    this.showSlide(this.currentSlideIndex - 1, { direction: "prev" });
   }
 
   /**
@@ -257,12 +274,28 @@ export class SlideController {
   }
 
   /**
+   * Update auto-play slide duration dynamically and restart timer & progress bar.
+   * @param {number} durationMs
+   */
+  setSlideDuration(durationMs) {
+    const parsed = Number(durationMs);
+    if (!Number.isFinite(parsed) || parsed < 2000) return;
+    this.slideDuration = parsed;
+    this.restartSlideshow();
+  }
+
+  /**
    * Start automatic slideshow interval.
    */
   startSlideshow() {
     this.stopSlideshow();
 
-    if (this.isPaused || document.hidden) return;
+    if (this.isPaused || document.hidden) {
+      this.animationManager?.setProgressPaused(true);
+      return;
+    }
+
+    this.animationManager?.restartProgressBar(this.slideDuration, false);
 
     this.slideInterval = setInterval(() => {
       this.nextSlide();
@@ -277,6 +310,7 @@ export class SlideController {
       clearInterval(this.slideInterval);
       this.slideInterval = null;
     }
+    this.animationManager?.setProgressPaused(true);
   }
 
   /**

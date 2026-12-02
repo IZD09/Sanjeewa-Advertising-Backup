@@ -5,6 +5,7 @@
  */
 
 import { DashboardDataService } from './dashboard/DashboardDataService.js';
+import { DashboardAnimationManager } from './dashboard/DashboardAnimationManager.js';
 import { SlideController } from './dashboard/SlideController.js';
 import { DashboardOverviewSlide } from './dashboard/slides/DashboardOverviewSlide.js';
 import { RevenueComparisonSlide } from './dashboard/slides/RevenueComparisonSlide.js';
@@ -26,6 +27,7 @@ export class AdminDashboard {
     this.rootElement = document.getElementById("module-dashboard") || document.querySelector(".dashboard-content");
 
     this.dataService = null;
+    this.animationManager = null;
     this.controller = null;
     this.slides = [];
 
@@ -102,8 +104,26 @@ export class AdminDashboard {
       staffPayrollSlide,
     ];
 
-    // 3. Connect Data Flow: DataService -> Slide Instances
+    // 2.5 Initialize Dashboard Animation Manager (Water Ripple, Cursor Effects, KPI Count-Up, Ticker, TV Mode)
+    const defaultDuration = Number(this.rootElement.dataset.slideDuration) || 7000;
+    this.animationManager = new DashboardAnimationManager(this.rootElement, {
+      defaultDuration,
+      onDurationChange: (newDuration) => {
+        if (this.controller) {
+          this.controller.setSlideDuration(newDuration);
+        }
+      },
+    });
+
+    this.slides.forEach((slide) => {
+      slide.onLiveContentUpdated = (slideEl) => {
+        this.animationManager?.highlightLiveKpiChanges(slideEl);
+      };
+    });
+
+    // 3. Connect Data Flow: DataService -> Slide Instances & Live Ticker
     this.dataService.onData(data => {
+      this.animationManager?.updateTicker(data);
       this.slides.forEach(slide => {
         try {
           if (typeof slide.setData === "function") {
@@ -133,8 +153,9 @@ export class AdminDashboard {
 
     // 6. Initialize Slide Controller and activate initial slide cleanly in a single render pass
     this.controller = new SlideController({
-      slideDuration: Number(this.rootElement.dataset.slideDuration) || 7000,
-      uiHideDelay: Number(this.rootElement.dataset.uiHideDelay) || 3500
+      slideDuration: this.animationManager.prefs.duration || defaultDuration,
+      uiHideDelay: Number(this.rootElement.dataset.uiHideDelay) || 3500,
+      animationManager: this.animationManager
     });
 
     this.controller.registerSlides(this.slides);
@@ -237,6 +258,10 @@ export class AdminDashboard {
     if (this.controller) {
       this.controller.destroy();
       this.controller = null;
+    }
+    if (this.animationManager) {
+      this.animationManager.destroy();
+      this.animationManager = null;
     }
     if (this.dataService) {
       this.dataService.destroy();

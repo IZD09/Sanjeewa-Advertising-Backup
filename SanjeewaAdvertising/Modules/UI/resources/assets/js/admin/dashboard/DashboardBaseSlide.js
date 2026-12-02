@@ -96,7 +96,17 @@ export class DashboardBaseSlide {
       return;
     }
 
-    // Defer re-rendering so active slide is not abruptly re-rendered while user is viewing
+    // Update KPI/text content smoothly on active slide while deferring chart redraw until slide transition
+    if (this.isActive && hasData) {
+      this.renderContent(this.data);
+      this.hasPendingUpdate = true;
+      if (typeof this.onLiveContentUpdated === "function" && this.element) {
+        this.onLiveContentUpdated(this.element);
+      }
+      return;
+    }
+
+    // Defer re-rendering so inactive slides update cleanly on next enter
     this.hasPendingUpdate = true;
   }
 
