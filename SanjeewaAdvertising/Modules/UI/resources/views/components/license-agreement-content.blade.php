@@ -50,8 +50,8 @@
             'icon' => 'fa-solid fa-receipt',
             'title_en' => 'Refund Policy',
             'title_si' => 'මුදල් ආපසු ලබා දීම',
-            'en' => 'Payments for license periods or services already provided are non-refundable. Any refund for unused periods will be reviewed according to the circumstances and agreed terms.',
-            'si' => 'දැනටමත් ලබා දී ඇති සේවා කාලයන් සඳහා ගෙවූ මුදල් ආපසු ලබා නොදේ. භාවිතා නොකළ සේවාවන් සඳහා මුදල් ආපසු ලබා දීම අදාළ තත්ත්වයන් සහ එකඟ වූ කොන්දේසි අනුව සලකා බලනු ලැබේ.',
+            'en' => 'All fees, charges, and payments remitted to the Company are strictly non-refundable under any circumstances, irrespective of whether the subscribed facilities, licenses, or services have been utilized or remain unutilized by the Client. Furthermore, any initial deposit or advance payment collected for the development and customization of the application shall be deemed fully non-refundable, and the Client shall have no claim to a refund in the event that the Client subsequently elects to discontinue, cancel, or deem the application or services unnecessary.',
+            'si' => 'සමාගම වෙත ගෙවනු ලබන සියලුම ගාස්තු සහ ගෙවීම්, සේවාදායකයා විසින් ලබා දී ඇති පහසුකම්, බලපත්‍ර හෝ සේවාවන් භාවිතා කර තිබුණද නොතිබුණද, කිසිදු තත්ත්වයක් යටතේ ආපසු ගෙවනු නොලැබේ (non-refundable). තවද, යෙදුම (application) සංවර්ධනය කිරීම සහ සකස් කිරීම සඳහා අය කරනු ලබන මූලික තැන්පතු හෝ අත්තිකාරම් මුදල් සම්පූර්ණයෙන්ම ආපසු ලබා නොදෙන ගෙවීම් ලෙස සලකනු ලබන අතර, පසුකාලීනව සේවාදායකයා විසින් එම යෙදුම හෝ සේවාවන් අත්හිටුවීමට, අවලංගු කිරීමට හෝ අනවශ්‍ය බවට තීරණය කළහොත් ඒ සඳහා කිසිදු මුදලක් ආපසු ඉල්ලා සිටීමට සේවාදායකයාට හිමිකමක් නොමැත.',
             'highlight' => false,
         ],
         [
@@ -62,6 +62,15 @@
             'en' => 'If the monthly payment remains unpaid for 14 days after the due date, the system may be temporarily locked. Access will be restored after all outstanding payments are settled.',
             'si' => 'නියමිත ගෙවීම් දිනයේ සිට දින 14ක් ඇතුළත මාසික ගෙවීම සිදු නොකළහොත් පද්ධතිය තාවකාලිකව Lock කළ හැකිය. සියලුම හිඟ මුදල් ගෙවීමෙන් පසු පද්ධතිය නැවත සක්‍රිය කරනු ලැබේ.',
             'highlight' => true,
+        ],
+        [
+            'num' => '07',
+            'icon' => 'fa-solid fa-money-bill-trend-up',
+            'title_en' => 'Subscription & Fee Revision Policy',
+            'title_si' => 'මාසික ගාස්තු සංශෝධනය කිරීමේ ප්‍රතිපත්තිය',
+            'en' => 'The Company reserves the sole and absolute right to revise, modify, or increase monthly membership fees and subscription charges at any time, without prior notice to the Client. Such revisions may be implemented at the Company’s discretion in response to prevailing global market conditions, foreign exchange rate fluctuations (including USD exchange rates), inflation, increased operational or server infrastructure costs, or changes in applicable taxes and statutory levies. Continued use of the application following any such fee adjustment shall constitute the Client’s binding acceptance of the revised charges.',
+            'si' => 'ගෝලීය වෙළෙඳපොළ තත්ත්වයන්, විදේශ විනිමය අනුපාත වෙනස්වීම් (ඩොලර් අගය ඉහළ යාම් ඇතුළුව), උද්ධමනය, මෙහෙයුම් හෝ සර්වර් (server) නඩත්තු වියදම් ඉහළ යාම් සහ රජයේ බදු සංශෝධන වැනි කරුණු මත පදනම්ව, සේවාදායකයා වෙත කිසිදු පෙර දැනුම් දීමකින් තොරව ඕනෑම අවස්ථාවක මාසික සාමාජික ගාස්තු (monthly membership charges) සහ සේවා ගාස්තු වෙනස් කිරීමේ, සංශෝධනය කිරීමේ හෝ ඉහළ දැමීමේ සම්පූර්ණ සහ අනන්‍ය අයිතිය සමාගම සතු වේ. එලෙස ගාස්තු සංශෝධනය කිරීමෙන් පසුවද අදාළ යෙදුම (application) තවදුරටත් භාවිතා කිරීම මගින්, සේවාදායකයා එම නව ගාස්තුවලට එකඟ වන බවට නීත්‍යානුකූලව පිළිගනු ලැබේ.',
+            'highlight' => false,
         ],
     ];
 @endphp
