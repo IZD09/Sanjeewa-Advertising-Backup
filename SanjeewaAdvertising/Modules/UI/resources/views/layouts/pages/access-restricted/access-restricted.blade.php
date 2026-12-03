@@ -527,7 +527,7 @@
     <!-- Footer -->
     <footer class="page-footer">
         <p>Need urgent help? Contact System Administrator at <a href="mailto:{{ $appSupportEmail }}">{{ $appSupportEmail }}</a> @if(!empty($appPhone)) or call {{ $appPhone }} @endif</p>
-        <p style="margin-top: 6px; opacity: 0.7;">&copy; {{ date('Y') }} {{ $appShopName }}. All rights reserved.</p>
+        <p style="margin-top: 6px; opacity: 0.7;">&copy; {{ date('Y') }} <strong>Orytingo</strong> &middot; All rights reserved</p>
     </footer>
 
     <script>

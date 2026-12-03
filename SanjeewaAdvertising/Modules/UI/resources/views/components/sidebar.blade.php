@@ -121,8 +121,8 @@
             'type' => 'group',
             'items' => [
                 ['component' => 'dashboard'],
-                ['component' => 'print-jobs'],
                 ['component' => 'design-management'],
+                ['component' => 'print-jobs'],
             ],
         ],
         [

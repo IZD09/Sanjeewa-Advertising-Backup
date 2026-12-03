@@ -13,6 +13,9 @@ class CoreDatabaseSeeder extends Seeder
     {
         $this->call([
             ActivityTypeSeeder::class,
+            PlatformControllerSeeder::class,
+            SystemLicenseControlSeeder::class,
+            SeasonalAnimationSeeder::class,
         ]);
     }
 }

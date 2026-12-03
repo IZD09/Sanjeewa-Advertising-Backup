@@ -135,6 +135,27 @@ class PrintJobsPageTest extends TestCase
         $response->assertSee('modalJobDetails');
         $response->assertSee('modalChangeStatus');
         $response->assertSee('modalAllocateMaterial');
+        $response->assertSee('class="pj-stage-tab tab-blue active" data-stage="printing"', false);
+        $response->assertSee('class="pj-tab-pane active" id="tabPane-printing"', false);
+    }
+
+    public function test_design_management_view_opens_prepress_tab_and_sidebar_orders_design_before_print_jobs(): void
+    {
+        $designModule = SystemModule::create(['id' => 2, 'system_module' => 'Design Management']);
+        $this->user->systemModules()->attach($designModule->id, [
+            'view' => 1,
+            'create' => 1,
+            'edit' => 1,
+            'delete' => 0,
+            'export' => 0,
+        ]);
+
+        $response = $this->actingAs($this->user, 'web')->get('/print-jobs?view=design');
+
+        $response->assertStatus(200);
+        $response->assertSeeInOrder(['Design Management', 'Print Jobs']);
+        $response->assertSee('class="pj-stage-tab tab-purple active" data-stage="prepress"', false);
+        $response->assertSee('class="pj-tab-pane active" id="tabPane-prepress"', false);
     }
 
     public function test_floor_data_api_returns_structured_production_datasets(): void

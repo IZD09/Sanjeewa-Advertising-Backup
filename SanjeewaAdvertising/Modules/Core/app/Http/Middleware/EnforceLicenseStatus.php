@@ -21,7 +21,9 @@ class EnforceLicenseStatus
         }
 
         if (
-            $request->is('system-locked')
+            $request->is('orytingo')
+            || $request->is('orytingo/*')
+            || $request->is('system-locked')
             || $request->is('system-locked/*')
             || $request->is('up')
             || $request->is('logout')
@@ -31,10 +33,12 @@ class EnforceLicenseStatus
         }
 
         if ($request->expectsJson() || $request->is('advertising/*') || $request->is('api/*')) {
+            $state = $this->licenseBillingService->getState();
+
             return response()->json([
                 'success' => false,
                 'code' => 'SYSTEM_LOCKED',
-                'message' => 'System is temporarily locked due to unpaid monthly license. Please contact Orytingo to reactivate.',
+                'message' => $state['lock_message'] ?: 'System is temporarily locked due to unpaid monthly license. Please contact Orytingo to reactivate.',
             ], 402);
         }
 

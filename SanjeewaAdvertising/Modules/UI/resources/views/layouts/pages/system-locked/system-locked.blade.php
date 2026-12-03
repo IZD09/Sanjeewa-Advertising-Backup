@@ -217,9 +217,13 @@
             </span>
         </div>
 
-        <h1>System Temporarily Locked</h1>
+        <h1>{{ $licenseState['lock_title'] ?: 'System Temporarily Locked' }}</h1>
         <p class="lock-msg">
-            The 14-day grace period for your monthly software license payment (due <strong>{{ $licenseState['due_date'] ?? 'N/A' }}</strong>) has expired. Access will be restored immediately after all outstanding payments are settled.
+            @if(!empty($licenseState['lock_message']))
+                {{ $licenseState['lock_message'] }}
+            @else
+                The {{ $licenseState['grace_days'] ?? 14 }}-day grace period for your monthly software license payment (due <strong>{{ $licenseState['due_date'] ?? 'N/A' }}</strong>) has expired. Access will be restored immediately after all outstanding payments are settled.
+            @endif
         </p>
         <p class="lock-msg-si">
             නියමිත ගෙවීම් දිනයේ සිට දින 14ක් ඇතුළත මාසික ගෙවීම සිදු නොකළ බැවින් පද්ධතිය තාවකාලිකව Lock කර ඇත. සියලුම හිඟ මුදල් ගෙවීමෙන් පසු පද්ධතිය වහාම නැවත සක්‍රිය කරනු ලැබේ.

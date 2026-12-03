@@ -73,6 +73,7 @@
 <body>
     @yield('content')
 
+    @include('ui::components.seasonal-animation-overlay', ['context' => 'app'])
     @stack('scripts')
 </body>
 

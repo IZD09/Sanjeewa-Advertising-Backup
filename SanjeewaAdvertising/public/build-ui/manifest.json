@@ -235,6 +235,15 @@
     "src": "resources/assets/css/modules.css",
     "isEntry": true
   },
+  "resources/assets/css/orytingo-control.css": {
+    "file": "assets/orytingo-control-CJYUVTuZ.css",
+    "name": "orytingo-control",
+    "names": [
+      "orytingo-control.css"
+    ],
+    "src": "resources/assets/css/orytingo-control.css",
+    "isEntry": true
+  },
   "resources/assets/css/payments.css": {
     "file": "assets/payments-BDDDQOl6.css",
     "name": "payments",
@@ -406,8 +415,14 @@
     "src": "resources/assets/js/components/login-screensaver.js",
     "isEntry": true
   },
+  "resources/assets/js/components/seasonal-animations.js": {
+    "file": "assets/seasonal-animations-BwK9NMm0.js",
+    "name": "seasonal-animations",
+    "src": "resources/assets/js/components/seasonal-animations.js",
+    "isEntry": true
+  },
   "resources/assets/js/components/sidebar.js": {
-    "file": "assets/sidebar-It4ycPC6.js",
+    "file": "assets/sidebar-Bzy0ZAHE.js",
     "name": "sidebar",
     "src": "resources/assets/js/components/sidebar.js",
     "isEntry": true
@@ -504,6 +519,12 @@
       "_login-DxU_fK1K.js"
     ]
   },
+  "resources/assets/js/orytingo-control.js": {
+    "file": "assets/orytingo-control-DNxc8ykO.js",
+    "name": "orytingo-control",
+    "src": "resources/assets/js/orytingo-control.js",
+    "isEntry": true
+  },
   "resources/assets/js/payments.js": {
     "file": "assets/payments-CYgqwlgZ.js",
     "name": "payments",
@@ -539,7 +560,7 @@
     ]
   },
   "resources/assets/js/print-jobs.js": {
-    "file": "assets/print-jobs-Dxy72FIA.js",
+    "file": "assets/print-jobs-fpnLwbzl.js",
     "name": "print-jobs",
     "src": "resources/assets/js/print-jobs.js",
     "isEntry": true,

@@ -1,6 +1,7 @@
 <?php
 
 use Modules\Admin\Models\Admin;
+use Modules\Core\Models\PlatformController;
 use Modules\User\Models\User;
 
 return [
@@ -47,6 +48,10 @@ return [
             'driver' => 'session',
             'provider' => 'admins',
         ],
+        'controller' => [
+            'driver' => 'session',
+            'provider' => 'platform_controllers',
+        ],
     ],
 
     /*
@@ -74,6 +79,10 @@ return [
         'admins' => [
             'driver' => 'eloquent',
             'model' => Admin::class,
+        ],
+        'platform_controllers' => [
+            'driver' => 'eloquent',
+            'model' => PlatformController::class,
         ],
 
         // 'users' => [

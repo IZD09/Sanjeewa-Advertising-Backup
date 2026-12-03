@@ -1,0 +1,585 @@
+* {
+    box-sizing: border-box;
+}
+
+.ory-body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top right, #1e293b 0%, #0b1120 55%, #04070e 100%);
+    color: #f8fafc;
+}
+
+.ory-login-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+}
+
+.ory-login-card {
+    width: 100%;
+    max-width: 460px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 22px;
+    padding: 32px 28px;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+}
+
+.ory-login-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.ory-login-brand img {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.ory-login-brand h1 {
+    margin: 4px 0 2px;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.ory-login-brand p {
+    margin: 0;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.ory-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.18);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    color: #93c5fd;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.ory-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 28px;
+    background: rgba(9, 13, 22, 0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.ory-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ory-topbar-left img {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+.ory-topbar-left strong {
+    display: block;
+    font-size: 14.5px;
+    letter-spacing: 0.04em;
+}
+
+.ory-topbar-left span {
+    font-size: 11.5px;
+    color: #94a3b8;
+}
+
+.ory-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.ory-container {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 24px 20px 56px;
+}
+
+.ory-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ory-status-pill.active {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #6ee7b7;
+}
+
+.ory-status-pill.grace {
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    color: #fcd34d;
+}
+
+.ory-status-pill.locked {
+    background: rgba(239, 68, 68, 0.18);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+}
+
+.ory-status-pill.muted {
+    background: rgba(148, 163, 184, 0.14);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #cbd5e1;
+}
+
+.ory-user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(30, 41, 59, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    font-size: 12px;
+    color: #e2e8f0;
+}
+
+.ory-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.ory-tab {
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(15, 23, 42, 0.72);
+    color: #cbd5e1;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.18s ease;
+}
+
+.ory-tab:hover {
+    border-color: rgba(96, 165, 250, 0.5);
+    color: #ffffff;
+}
+
+.ory-tab.active {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    border-color: transparent;
+    color: #ffffff;
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
+}
+
+.ory-pane {
+    display: none;
+}
+
+.ory-pane.active {
+    display: block;
+}
+
+.ory-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.ory-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.ory-mt-20 {
+    margin-top: 20px;
+}
+
+.ory-card {
+    background: rgba(15, 23, 42, 0.86);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+}
+
+.ory-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.ory-card-head h2 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ory-card-head p {
+    margin: 0;
+    font-size: 12.5px;
+    color: #94a3b8;
+    line-height: 1.5;
+}
+
+.ory-metrics-row,
+.ory-anim-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.ory-anim-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ory-metric {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.ory-metric small {
+    display: block;
+    font-size: 11px;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+}
+
+.ory-metric strong {
+    font-size: 14px;
+    color: #f8fafc;
+}
+
+.ory-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ory-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+}
+
+.ory-field input,
+.ory-field select,
+.ory-field textarea {
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(15, 23, 42, 0.92);
+    color: #f8fafc;
+    font: inherit;
+    font-size: 13px;
+}
+
+.ory-field input:focus,
+.ory-field select:focus,
+.ory-field textarea:focus {
+    outline: none;
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+.ory-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.ory-input-wrap > i {
+    position: absolute;
+    left: 13px;
+    color: #64748b;
+    font-size: 13.5px;
+}
+
+.ory-input-wrap input {
+    padding-left: 38px;
+    padding-right: 40px;
+}
+
+.ory-eye-btn {
+    position: absolute;
+    right: 8px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+    padding: 6px;
+}
+
+.ory-btn {
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.16s ease;
+}
+
+.ory-btn-full {
+    width: 100%;
+}
+
+.ory-btn-primary {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+}
+
+.ory-btn-primary:hover {
+    filter: brightness(1.08);
+}
+
+.ory-btn-danger {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #ffffff;
+}
+
+.ory-btn-danger-sm {
+    height: 32px;
+    padding: 0 12px;
+    font-size: 12px;
+    background: #ef4444;
+    color: #ffffff;
+}
+
+.ory-btn-success {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #ffffff;
+}
+
+.ory-btn-ghost {
+    background: rgba(30, 41, 59, 0.8);
+    border-color: rgba(148, 163, 184, 0.28);
+    color: #e2e8f0;
+}
+
+.ory-btn-ghost:hover {
+    border-color: rgba(96, 165, 250, 0.5);
+    color: #ffffff;
+}
+
+.ory-code-box {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(30, 41, 59, 0.72);
+    border: 1px dashed rgba(96, 165, 250, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.ory-code-box small {
+    display: block;
+    font-size: 11px;
+    color: #94a3b8;
+    margin-bottom: 3px;
+}
+
+.ory-code-box code {
+    font-size: 15px;
+    font-weight: 800;
+    color: #93c5fd;
+    letter-spacing: 0.06em;
+}
+
+.ory-last-paid {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    color: #a7f3d0;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ory-toggle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.ory-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #e2e8f0;
+    cursor: pointer;
+}
+
+.ory-switch input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #3b82f6;
+}
+
+.ory-card-actions,
+.ory-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.ory-alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 15px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+.ory-alert-success {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #a7f3d0;
+}
+
+.ory-alert-error {
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fecaca;
+}
+
+.ory-preview-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    background: rgba(59, 130, 246, 0.18);
+    border: 1px solid rgba(96, 165, 250, 0.45);
+    color: #dbeafe;
+    font-size: 13px;
+}
+
+.ory-table-wrap {
+    overflow-x: auto;
+}
+
+.ory-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+}
+
+.ory-table th,
+.ory-table td {
+    text-align: left;
+    padding: 11px 12px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.ory-table th {
+    color: #94a3b8;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.ory-action-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.16);
+    color: #93c5fd;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.ory-empty {
+    text-align: center;
+    color: #94a3b8;
+    padding: 28px !important;
+}
+
+.ory-login-footer {
+    margin-top: 22px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #64748b;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+@media (max-width: 900px) {
+    .ory-grid-2,
+    .ory-grid-3,
+    .ory-metrics-row,
+    .ory-anim-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .ory-topbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

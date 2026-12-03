@@ -192,6 +192,7 @@
 @include('ui::components.license-agreement-modal', ['allowAgree' => false])
 @include('ui::components.forgot-password-modal')
 @include('ui::components.login-screensaver', ['idleSeconds' => 60])
+@include('ui::components.seasonal-animation-overlay', ['context' => 'login'])
 
 {{-- Separated Login JavaScript --}}
 {{ module_vite('build-ui', 'resources/assets/js/login.js') }}

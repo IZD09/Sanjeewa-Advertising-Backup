@@ -78,6 +78,34 @@ export class SidebarNavigationProcess {
         return false;
       }
 
+      // 2b. Handle in-page Print Jobs / Design Management switches
+      if (
+        navBtn.getAttribute("data-route") === "print-jobs" &&
+        (window.location.pathname.replace(/\/+$/, "") === "/print-jobs")
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+
+        const targetView = navBtn.getAttribute("data-view");
+        const isDesignView = targetView === "design";
+        const targetStage = isDesignView ? "prepress" : "printing";
+        const targetHref = isDesignView ? "/print-jobs?view=design" : "/print-jobs";
+
+        if ((window.location.pathname + window.location.search) !== targetHref) {
+          window.history.pushState({}, "", targetHref);
+        }
+
+        if (window.printJobsManager && typeof window.printJobsManager.openStageView === "function") {
+          window.printJobsManager.openStageView(targetStage);
+        }
+
+        if (window.sidebarComponent) {
+          window.sidebarComponent.setActiveRoute("print-jobs", isDesignView ? "design" : null);
+        }
+        return false;
+      }
+
       // 3. Prevent re-fetching/blinking if already on that exact URL
       if (navBtn.tagName === "A" && navBtn.hasAttribute("href")) {
         try {

@@ -9,11 +9,32 @@ export class PrintJobTabHandler {
         this.onChangeStatus = options.onChangeStatus || (() => {});
         this.onAllocateStock = options.onAllocateStock || (() => {});
 
-        this.currentStage = 'prepress';
-
         this.stages = ['prepress', 'printing', 'finishing', 'ready', 'completed'];
+        this.currentStage = this.resolveStageFromUrl();
 
         this.initTabs();
+    }
+
+    resolveStageFromUrl() {
+        if (typeof window === 'undefined') {
+            return 'printing';
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const stageParam = (params.get('stage') || '').toLowerCase().trim();
+        if (this.stages.includes(stageParam)) {
+            return stageParam;
+        }
+
+        const viewParam = (params.get('view') || '').toLowerCase().trim();
+        if (viewParam === 'design' || viewParam === 'prepress') {
+            return 'prepress';
+        }
+        if (this.stages.includes(viewParam)) {
+            return viewParam;
+        }
+
+        return 'printing';
     }
 
     initTabs() {
@@ -26,6 +47,8 @@ export class PrintJobTabHandler {
                 if (stage) this.switchTab(stage);
             };
         });
+
+        this.switchTab(this.currentStage);
     }
 
     switchTab(stage) {

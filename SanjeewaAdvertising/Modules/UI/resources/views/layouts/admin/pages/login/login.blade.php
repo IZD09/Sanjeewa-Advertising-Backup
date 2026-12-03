@@ -213,6 +213,7 @@
 
 @include('ui::components.license-agreement-modal', ['allowAgree' => ! $licenseAgreed])
 @include('ui::components.login-screensaver', ['idleSeconds' => 60])
+@include('ui::components.seasonal-animation-overlay', ['context' => 'login'])
 
 {{-- Admin Login Dedicated JavaScript --}}
 {{ module_vite('build-ui', 'resources/assets/js/admin/login.js') }}
