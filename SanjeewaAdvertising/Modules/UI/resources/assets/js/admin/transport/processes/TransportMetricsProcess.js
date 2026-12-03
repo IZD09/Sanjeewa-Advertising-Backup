@@ -51,22 +51,37 @@ export class TransportMetricsProcess {
     setBadge("badgeTrpVehicles", (state.vehicles || []).length);
     setBadge("badgeTrpDrivers", (state.drivers || []).length);
     setBadge("badgeTrpDiesel", (state.diesel_prices || []).length);
+    setBadge("badgeTrpMaintenance", (state.service_history || []).length);
   }
 
   populateVehicleFilterDropdown(vehicles = []) {
-    const sel = document.getElementById("trpFilterTripVehicle");
-    if (!sel) return;
-
     const esc = (val) => DispatchRowBuilder.escapeHtml(val);
-    const current = sel.value || "ALL";
-    sel.innerHTML =
-      '<option value="ALL">All Vehicles</option>' +
-      vehicles
-        .map(
-          (v) =>
-            `<option value="${v.id}" ${String(v.id) === String(current) ? "selected" : ""}>${esc(v.register)} (${esc(v.model_name)})</option>`
-        )
-        .join("");
+
+    const tripSel = document.getElementById("trpFilterTripVehicle");
+    if (tripSel) {
+      const current = tripSel.value || "ALL";
+      tripSel.innerHTML =
+        '<option value="ALL">All Vehicles</option>' +
+        vehicles
+          .map(
+            (v) =>
+              `<option value="${v.id}" ${String(v.id) === String(current) ? "selected" : ""}>${esc(v.register)} (${esc(v.model_name)})</option>`
+          )
+          .join("");
+    }
+
+    const histSel = document.getElementById("trpFilterHistoryVehicle");
+    if (histSel) {
+      const currentHist = histSel.value || "ALL";
+      histSel.innerHTML =
+        '<option value="ALL">All Vehicles (Fleet-Wide)</option>' +
+        vehicles
+          .map(
+            (v) =>
+              `<option value="${v.id}" ${String(v.id) === String(currentHist) ? "selected" : ""}>${esc(v.register)} — ${esc(v.model_name)} (${esc(v.status)})</option>`
+          )
+          .join("");
+    }
   }
 }
 

@@ -11,9 +11,15 @@ Route::middleware(['auth:web,admin', 'module.permission:Transport'])
         // Fleet Vehicles & Vehicle Models
         Route::post('/vehicles', [TransportController::class, 'storeVehicle'])->name('transport.vehicles.store');
         Route::put('/vehicles/{truck}', [TransportController::class, 'updateVehicle'])->name('transport.vehicles.update');
+        Route::patch('/vehicles/{truck}/status', [TransportController::class, 'updateVehicleStatus'])->name('transport.vehicles.status');
         Route::patch('/vehicles/{truck}/driver', [TransportController::class, 'assignVehicleDriver'])->name('transport.vehicles.assign-driver');
+        Route::get('/vehicles/{truck}/history', [TransportController::class, 'vehicleHistory'])->name('transport.vehicles.history');
         Route::delete('/vehicles/{truck}', [TransportController::class, 'destroyVehicle'])->name('transport.vehicles.destroy');
         Route::post('/models', [TransportController::class, 'storeModel'])->name('transport.models.store');
+
+        // Vehicle Service & Maintenance History (`service_history` table)
+        Route::post('/services', [TransportController::class, 'storeServiceHistory'])->name('transport.services.store');
+        Route::delete('/services/{serviceHistory}', [TransportController::class, 'destroyServiceHistory'])->name('transport.services.destroy');
 
         // Transport Trips / Dispatches
         Route::post('/trips', [TransportController::class, 'storeTrip'])->name('transport.trips.store');

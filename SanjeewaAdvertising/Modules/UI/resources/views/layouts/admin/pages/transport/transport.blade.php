@@ -46,6 +46,9 @@
                                 <button type="button" class="ant-btn ant-btn-default" id="btnOpenAddDriverModal">
                                     <i class="fa-solid fa-id-card-clip" style="color: #0284c7;"></i> Add Driver
                                 </button>
+                                <button type="button" class="ant-btn ant-btn-default" id="btnOpenAddServiceModal">
+                                    <i class="fa-solid fa-screwdriver-wrench" style="color: #d97706;"></i> Log Service
+                                </button>
                                 <button type="button" class="ant-btn ant-btn-secondary" id="btnOpenAddVehicleModal">
                                     <i class="fa-solid fa-truck-medical"></i> Add Vehicle
                                 </button>
@@ -136,20 +139,24 @@
                         <div class="trp-main-card">
                             <div class="trp-tabs-nav">
                                 <button type="button" class="trp-tab-btn active" data-trp-tab="paneTrpDispatches">
-                                    <i class="fa-solid fa-route"></i> Transport Dispatches &amp; Diesel Log
+                                    <i class="fa-solid fa-route"></i> Transport Dispatches
                                     <span class="trp-tab-badge" id="badgeTrpDispatches">{{ count($initialTransportData['dispatches'] ?? []) }}</span>
                                 </button>
                                 <button type="button" class="trp-tab-btn" data-trp-tab="paneTrpVehicles">
-                                    <i class="fa-solid fa-truck"></i> Vehicles &amp; Driver Assignment
+                                    <i class="fa-solid fa-truck"></i> Vehicles
                                     <span class="trp-tab-badge" id="badgeTrpVehicles">{{ count($initialTransportData['vehicles'] ?? []) }}</span>
+                                </button>
+                                <button type="button" class="trp-tab-btn" data-trp-tab="paneTrpDiesel">
+                                    <i class="fa-solid fa-gas-pump"></i> Diesel Rates
+                                    <span class="trp-tab-badge" id="badgeTrpDiesel">{{ count($initialTransportData['diesel_prices'] ?? []) }}</span>
+                                </button>
+                                <button type="button" class="trp-tab-btn" data-trp-tab="paneTrpMaintenance">
+                                    <i class="fa-solid fa-screwdriver-wrench"></i> Service &amp; Status History
+                                    <span class="trp-tab-badge" id="badgeTrpMaintenance">{{ count($initialTransportData['service_history'] ?? []) }}</span>
                                 </button>
                                 <button type="button" class="trp-tab-btn" data-trp-tab="paneTrpDrivers">
                                     <i class="fa-solid fa-id-card"></i> Drivers Roster
                                     <span class="trp-tab-badge" id="badgeTrpDrivers">{{ count($initialTransportData['drivers'] ?? []) }}</span>
-                                </button>
-                                <button type="button" class="trp-tab-btn" data-trp-tab="paneTrpDiesel">
-                                    <i class="fa-solid fa-gas-pump"></i> Diesel Price History
-                                    <span class="trp-tab-badge" id="badgeTrpDiesel">{{ count($initialTransportData['diesel_prices'] ?? []) }}</span>
                                 </button>
                             </div>
 
@@ -363,6 +370,123 @@
                                             <!-- Rendered dynamically by TransportTableRenderer -->
                                         </tbody>
                                     </table>
+                                </div>
+                            </div>
+
+                            <!-- TAB 5: VEHICLE SERVICE & STATUS HISTORY (INDIVIDUAL & ALL VEHICLES) -->
+                            <div class="trp-tab-pane" id="paneTrpMaintenance" style="display: none;">
+                                <div class="trp-toolbar">
+                                    <div class="trp-toolbar-left">
+                                        <div class="trp-search-box">
+                                            <i class="fa-solid fa-magnifying-glass"></i>
+                                            <input type="text" id="trpSearchHistory" placeholder="Search plate number, model, status, or service #...">
+                                        </div>
+                                        <select class="trp-select" id="trpFilterHistoryVehicle" aria-label="Filter history by vehicle">
+                                            <option value="ALL">All Vehicles (Fleet-Wide)</option>
+                                        </select>
+                                    </div>
+                                    <div class="trp-toolbar-right">
+                                        <div class="trp-view-switcher" role="group" aria-label="History Display Mode">
+                                            <button type="button" class="trp-view-switch-btn active" data-history-view="service">
+                                                <i class="fa-solid fa-screwdriver-wrench"></i> Service History
+                                            </button>
+                                            <button type="button" class="trp-view-switch-btn" data-history-view="status">
+                                                <i class="fa-solid fa-clock-rotate-left"></i> Status History
+                                            </button>
+                                        </div>
+                                        <button type="button" class="ant-btn ant-btn-primary" id="btnToolbarAddService">
+                                            <i class="fa-solid fa-plus"></i> Log Vehicle Service
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Selected Individual Vehicle Quick Banner (shown when filtered to 1 vehicle) -->
+                                <div class="trp-selected-veh-banner" id="trpSelectedHistoryVehicleBanner" style="display: none;"></div>
+
+                                <div class="trp-history-grid" id="trpHistorySplitGrid" data-mode="service">
+                                    <!-- Panel A: Service History (`service_history` table) -->
+                                    <div class="trp-history-panel" id="trpServiceHistorySection">
+                                        <div class="trp-history-panel-head">
+                                            <div>
+                                                <h4><i class="fa-solid fa-screwdriver-wrench" style="color: #d97706;"></i> Service &amp; Maintenance Log</h4>
+                                                <p>Scheduled service records, service types, and upcoming service thresholds.</p>
+                                            </div>
+                                            <span class="trp-tab-badge" id="trpServiceHistoryCount">0</span>
+                                        </div>
+                                        <div class="trp-table-wrap">
+                                            <table class="trp-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Service #</th>
+                                                        <th>Vehicle</th>
+                                                        <th>Service Date</th>
+                                                        <th>Serviced At</th>
+                                                        <th>Next Service Due</th>
+                                                        <th>Service Type</th>
+                                                        <th class="text-right">Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="trpServiceHistoryTbody">
+                                                    <!-- Rendered dynamically by ServiceAndStatusHistoryHandler -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- Panel B: Fleet Status History (Master-Detail Split View) -->
+                                    <div id="trpStatusHistorySection" style="display: none; flex-direction: column;">
+                                        <div class="trp-status-split-grid">
+                                            <!-- Left: Current Fleet Status per Vehicle -->
+                                            <div class="trp-history-panel" id="trpCurrentFleetStatusPanel">
+                                                <div class="trp-history-panel-head">
+                                                    <div>
+                                                        <h4><i class="fa-solid fa-truck" style="color: #7c3aed;"></i> Current Fleet Status</h4>
+                                                        <p>Click any vehicle to inspect its status transition history.</p>
+                                                    </div>
+                                                    <span class="trp-tab-badge" id="trpCurrentFleetCount">0</span>
+                                                </div>
+                                                <div class="trp-table-wrap">
+                                                    <table class="trp-table">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Vehicle</th>
+                                                                <th>Plate No.</th>
+                                                                <th>Fleet State</th>
+                                                                <th class="text-right">Actions</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="trpCurrentFleetStatusTbody">
+                                                            <!-- Rendered dynamically by ServiceAndStatusHistoryHandler -->
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+
+                                            <!-- Right: Selected Vehicle (or All) Status History -->
+                                            <div class="trp-history-panel" id="trpSelectedStatusHistoryPanel">
+                                                <div class="trp-history-panel-head">
+                                                    <div>
+                                                        <h4 id="trpStatusHistoryTitle"><i class="fa-solid fa-clock-rotate-left" style="color: #1677ff;"></i> Fleet Status History</h4>
+                                                        <p id="trpStatusHistorySubtitle">Select a vehicle on the left to view its individual transitions, or view all fleet transitions.</p>
+                                                    </div>
+                                                    <span class="trp-tab-badge" id="trpStatusHistoryCount">0</span>
+                                                </div>
+                                                <div class="trp-table-wrap">
+                                                    <table class="trp-table">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Fleet State</th>
+                                                                <th>Changed At</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="trpStatusHistoryTbody">
+                                                            <!-- Rendered dynamically by ServiceAndStatusHistoryHandler -->
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>

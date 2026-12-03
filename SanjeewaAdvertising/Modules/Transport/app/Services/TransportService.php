@@ -13,9 +13,12 @@ use Modules\HR\Models\StaffStatus;
 use Modules\PrintJob\Models\PrintJob;
 use Modules\Transport\Models\DesialPrice;
 use Modules\Transport\Models\FelestState;
+use Modules\Transport\Models\ServiceHistory;
+use Modules\Transport\Models\ServicesType;
 use Modules\Transport\Models\StaffType;
 use Modules\Transport\Models\Transport;
 use Modules\Transport\Models\Truck;
+use Modules\Transport\Models\TruckHasFelestState;
 use Modules\Transport\Models\VehicleModel;
 
 class TransportService
@@ -59,14 +62,22 @@ class TransportService
             }
         }
 
+        $withRelations = [
+            'vehicleModel',
+            'felestState',
+            'defaultDriver.staffType',
+            'defaultDriver.status',
+            'transports',
+        ];
+        if (Schema::hasTable('service_history')) {
+            $withRelations[] = 'serviceHistories';
+        }
+        if (Schema::hasTable('truck_has_felest_states')) {
+            $withRelations[] = 'felestStateRecords.felestState';
+        }
+
         $trucks = Truck::query()
-            ->with([
-                'vehicleModel',
-                'felestState',
-                'defaultDriver.staffType',
-                'defaultDriver.status',
-                'transports',
-            ])
+            ->with($withRelations)
             ->orderBy('id')
             ->get();
 
@@ -162,6 +173,82 @@ class TransportService
             ->values()
             ->all();
 
+        $vehicleLookup = collect($formattedVehicles)->keyBy('id');
+
+        $serviceTypes = Schema::hasTable('services_types')
+            ? ServicesType::query()
+                ->orderBy('id')
+                ->get()
+                ->map(fn (ServicesType $st): array => [
+                    'id' => (int) $st->id,
+                    'services_type' => $st->services_type,
+                    'name' => $st->services_type,
+                ])
+                ->values()
+                ->all()
+            : [];
+
+        $formattedServiceHistory = [];
+        if (Schema::hasTable('service_history')) {
+            $allServices = ServiceHistory::query()
+                ->with(['truck.vehicleModel', 'servicesType'])
+                ->orderByDesc('date')
+                ->orderByDesc('service_at')
+                ->orderByDesc('id')
+                ->get();
+
+            $seenLatestForTruck = [];
+            foreach ($allServices as $svc) {
+                $tId = (int) $svc->truck_id;
+                $isLatest = ! isset($seenLatestForTruck[$tId]);
+                $seenLatestForTruck[$tId] = true;
+
+                $vehInfo = $vehicleLookup->get($tId);
+                $formattedServiceHistory[] = $this->formatServiceHistory($svc, $vehInfo, $isLatest);
+            }
+        }
+
+        $formattedStatusHistory = [];
+        if (Schema::hasTable('truck_has_felest_states')) {
+            $statesQuery = TruckHasFelestState::query()
+                ->with(['truck.vehicleModel', 'felestState'])
+                ->orderByDesc('change_at');
+
+            if (Schema::hasColumn('truck_has_felest_states', 'id')) {
+                $statesQuery->orderByDesc('id');
+            }
+
+            $allStates = $statesQuery->get();
+            $seenLatestStateForTruck = [];
+
+            foreach ($allStates as $stRow) {
+                $tId = (int) $stRow->truck_id;
+                $vehInfo = $vehicleLookup->get($tId);
+                $stateName = $stRow->felestState?->felest_state ?? 'Available';
+                $currentVehStatus = $vehInfo['status'] ?? ($stRow->truck?->status ?? 'Available');
+                $isLatestForTruck = ! isset($seenLatestStateForTruck[$tId]);
+                $seenLatestStateForTruck[$tId] = true;
+
+                $formattedStatusHistory[] = [
+                    'id' => $stRow->id ? (int) $stRow->id : null,
+                    'truck_id' => $tId,
+                    'vehicle_code' => $vehInfo['vehicle_code'] ?? ('VEH-'.str_pad((string) $tId, 3, '0', STR_PAD_LEFT)),
+                    'truck_register' => $vehInfo['register'] ?? ($stRow->truck?->register ?? 'Unknown'),
+                    'truck_model' => $vehInfo['model_name'] ?? ($stRow->truck?->vehicleModel?->mane ?? 'Unknown Model'),
+                    'felest_states_id' => (int) $stRow->felest_states_id,
+                    'status' => $stateName,
+                    'change_at' => $stRow->change_at ? Carbon::parse($stRow->change_at)->format('Y-m-d H:i:s') : '',
+                    'change_at_formatted' => $stRow->change_at ? Carbon::parse($stRow->change_at)->format('M d, Y • h:i A') : '—',
+                    'change_date' => $stRow->change_at ? Carbon::parse($stRow->change_at)->toDateString() : '',
+                    'is_current_state' => $isLatestForTruck && $currentVehStatus === $stateName,
+                ];
+            }
+        }
+
+        $serviceDueVehiclesCount = collect($formattedVehicles)
+            ->filter(fn (array $v): bool => in_array($v['service_due_state'] ?? 'none', ['overdue', 'due_soon'], true))
+            ->count();
+
         $formattedDispatches = $transports->map(fn (Transport $trip): array => $this->formatTransport($trip, $currentDieselRate))->values()->all();
 
         $formattedDieselPrices = $dieselPrices->map(fn (DesialPrice $dp): array => [
@@ -236,14 +323,20 @@ class TransportService
                 'current_diesel_rate' => round($currentDieselRate, 2),
                 'current_diesel_id' => $latestDiesel?->id ? (int) $latestDiesel->id : null,
                 'drivers_count' => count($drivers),
+                'service_records_count' => count($formattedServiceHistory),
+                'status_history_count' => count($formattedStatusHistory),
+                'service_due_vehicles' => $serviceDueVehiclesCount,
             ],
             'dispatches' => $formattedDispatches,
             'vehicles' => $formattedVehicles,
             'models' => $models,
             'felest_states' => $fleetStates,
+            'services_types' => $serviceTypes,
             'drivers' => $drivers,
             'all_staff' => $formattedStaff->all(),
             'diesel_prices' => $formattedDieselPrices,
+            'service_history' => $formattedServiceHistory,
+            'status_history' => $formattedStatusHistory,
             'deliverable_jobs' => $deliverableJobs,
         ];
     }
@@ -283,6 +376,24 @@ class TransportService
         $activeDriver = $activeTrip?->staff;
         $activeDriverName = $activeDriver ? trim($activeDriver->first_name.' '.$activeDriver->last_name) : null;
 
+        $services = $truck->relationLoaded('serviceHistories')
+            ? $truck->serviceHistories->sortByDesc(fn (ServiceHistory $s): int => ((int) $s->service_at * 100000) + (int) $s->id)
+            : collect();
+        /** @var ServiceHistory|null $latestService */
+        $latestService = $services->first();
+        $nextServiceKm = $latestService ? (int) $latestService->next_service : null;
+        $remainingServiceKm = $nextServiceKm !== null ? ($nextServiceKm - $currentKm) : null;
+        $serviceDueState = 'none';
+        if ($remainingServiceKm !== null) {
+            if ($remainingServiceKm <= 0) {
+                $serviceDueState = 'overdue';
+            } elseif ($remainingServiceKm <= 500) {
+                $serviceDueState = 'due_soon';
+            } else {
+                $serviceDueState = 'ok';
+            }
+        }
+
         return [
             'id' => (int) $truck->id,
             'vehicle_code' => 'VEH-'.str_pad((string) $truck->id, 3, '0', STR_PAD_LEFT),
@@ -307,6 +418,13 @@ class TransportService
             'total_km' => $totalKm,
             'total_diesel_liters' => $totalDieselLiters,
             'total_diesel_cost' => $totalDieselCost,
+            'services_count' => $services->count(),
+            'last_service_date' => $latestService?->date ? Carbon::parse($latestService->date)->toDateString() : null,
+            'last_service_formatted' => $latestService?->date ? Carbon::parse($latestService->date)->format('M d, Y') : null,
+            'last_service_at' => $latestService ? (int) $latestService->service_at : null,
+            'next_service_km' => $nextServiceKm,
+            'remaining_service_km' => $remainingServiceKm,
+            'service_due_state' => $serviceDueState,
         ];
     }
 
@@ -536,6 +654,14 @@ class TransportService
 
         if (Schema::hasTable('assigned_driver')) {
             DB::table('assigned_driver')->where('truck_id', $truck->id)->delete();
+        }
+
+        if (Schema::hasTable('truck_has_felest_states')) {
+            DB::table('truck_has_felest_states')->where('truck_id', $truck->id)->delete();
+        }
+
+        if (Schema::hasTable('service_history')) {
+            DB::table('service_history')->where('truck_id', $truck->id)->delete();
         }
 
         $truck->delete();
@@ -859,6 +985,221 @@ class TransportService
 
             return $staff->load(['staffType', 'status']);
         });
+    }
+
+    /**
+     * Format a single `ServiceHistory` record into an enriched UI array.
+     *
+     * @param  array<string, mixed>|null  $vehInfo
+     * @return array<string, mixed>
+     */
+    public function formatServiceHistory(ServiceHistory $svc, ?array $vehInfo = null, bool $isLatest = true): array
+    {
+        $truck = $svc->truck;
+        $currentKm = $vehInfo !== null
+            ? (int) ($vehInfo['current_km'] ?? 0)
+            : (int) ($truck?->current_km ?? 0);
+        $serviceAt = (int) $svc->service_at;
+        $nextService = (int) $svc->next_service;
+        $remainingKm = $nextService - $currentKm;
+
+        $healthStatus = 'Completed Cycle';
+        if ($isLatest) {
+            if ($remainingKm <= 0) {
+                $healthStatus = 'Overdue';
+            } elseif ($remainingKm <= 500) {
+                $healthStatus = 'Due Soon';
+            } else {
+                $healthStatus = 'Healthy';
+            }
+        }
+
+        $svc->loadMissing('servicesType');
+        $serviceTypeName = $svc->servicesType?->services_type ?? 'Full Service';
+
+        return [
+            'id' => (int) $svc->id,
+            'service_code' => 'SVC-'.str_pad((string) $svc->id, 4, '0', STR_PAD_LEFT),
+            'truck_id' => (int) $svc->truck_id,
+            'vehicle_code' => $vehInfo['vehicle_code'] ?? ('VEH-'.str_pad((string) $svc->truck_id, 3, '0', STR_PAD_LEFT)),
+            'truck_register' => $vehInfo['register'] ?? ($truck?->register ?? 'Unknown'),
+            'truck_model' => $vehInfo['model_name'] ?? ($truck?->vehicleModel?->mane ?? 'Unknown Model'),
+            'truck_status' => $vehInfo['status'] ?? ($truck?->status ?? 'Available'),
+            'truck_current_km' => $currentKm,
+            'services_types_id' => $svc->services_types_id ? (int) $svc->services_types_id : null,
+            'service_type' => $serviceTypeName,
+            'date' => $svc->date ? Carbon::parse($svc->date)->toDateString() : '',
+            'date_formatted' => $svc->date ? Carbon::parse($svc->date)->format('M d, Y') : '—',
+            'service_at' => $serviceAt,
+            'next_service' => $nextService,
+            'interval_km' => max(0, $nextService - $serviceAt),
+            'remaining_km' => $remainingKm,
+            'is_latest_for_truck' => $isLatest,
+            'health_status' => $healthStatus,
+        ];
+    }
+
+    /**
+     * Switch a fleet vehicle's operational status (`Available` <-> `Maintenance`)
+     * and automatically record the transition in `truck_has_felest_states`.
+     */
+    public function changeVehicleStatus(Truck $truck, string $targetStatus): Truck
+    {
+        return DB::transaction(function () use ($truck, $targetStatus): Truck {
+            $locked = Truck::query()->lockForUpdate()->findOrFail($truck->id);
+            $cleanStatus = in_array($targetStatus, ['Available', 'Maintenance'], true)
+                ? $targetStatus
+                : 'Available';
+
+            $hasActiveTrip = Transport::query()
+                ->where('truck_id', $locked->id)
+                ->whereNull('end')
+                ->exists();
+
+            if ($hasActiveTrip) {
+                throw ValidationException::withMessages([
+                    'status' => ["Cannot change status of vehicle {$locked->register} while it has an active In-Transit trip. Complete the trip first."],
+                ]);
+            }
+
+            $stateId = FelestState::resolveId($cleanStatus);
+            $locked->update([
+                'status' => $cleanStatus,
+                'felest_states_id' => $stateId,
+            ]);
+
+            $this->bumpLiveSync();
+
+            return $locked->fresh(['vehicleModel', 'felestState', 'defaultDriver.staffType', 'transports', 'serviceHistories']) ?? $locked;
+        });
+    }
+
+    /**
+     * Add a new vehicle service record (`service_history` table) and optionally transition vehicle status.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function addServiceHistory(array $data): ServiceHistory
+    {
+        return DB::transaction(function () use ($data): ServiceHistory {
+            $truck = Truck::query()->lockForUpdate()->findOrFail((int) $data['truck_id']);
+
+            $serviceAt = max(0, (int) $data['service_at']);
+            $nextService = max(0, (int) $data['next_service']);
+
+            if ($nextService <= $serviceAt) {
+                throw ValidationException::withMessages([
+                    'next_service' => ['Next service odometer (km) must be greater than the serviced-at odometer reading.'],
+                ]);
+            }
+
+            $date = ! empty($data['date'])
+                ? Carbon::parse((string) $data['date'])->toDateString()
+                : today()->toDateString();
+
+            $payload = [
+                'truck_id' => $truck->id,
+                'date' => $date,
+                'service_at' => $serviceAt,
+                'next_service' => $nextService,
+            ];
+
+            if (Schema::hasColumn('service_history', 'services_types_id')) {
+                $serviceTypeId = ! empty($data['services_types_id'])
+                    ? (int) $data['services_types_id']
+                    : ServicesType::resolveId((string) ($data['services_type'] ?? 'Full Service'));
+                $payload['services_types_id'] = $serviceTypeId;
+            }
+
+            $record = ServiceHistory::create($payload);
+
+            $truckUpdates = [];
+            if ($serviceAt > (int) ($truck->current_km ?? 0)) {
+                $truckUpdates['current_km'] = $serviceAt;
+            }
+
+            $requestedStatus = isset($data['vehicle_status']) ? trim((string) $data['vehicle_status']) : '';
+            if (in_array($requestedStatus, ['Maintenance', 'Available'], true)) {
+                $hasActiveTrip = Transport::query()
+                    ->where('truck_id', $truck->id)
+                    ->whereNull('end')
+                    ->exists();
+
+                if ($hasActiveTrip && $requestedStatus === 'Maintenance') {
+                    throw ValidationException::withMessages([
+                        'vehicle_status' => ["Cannot set vehicle {$truck->register} to Maintenance while it has an active In-Transit trip."],
+                    ]);
+                }
+
+                if (! $hasActiveTrip) {
+                    $stateId = FelestState::resolveId($requestedStatus);
+                    $truckUpdates['status'] = $requestedStatus;
+                    $truckUpdates['felest_states_id'] = $stateId;
+                }
+            }
+
+            if (! empty($truckUpdates)) {
+                $truck->update($truckUpdates);
+            }
+
+            $this->bumpLiveSync();
+
+            return $record->load(['truck.vehicleModel', 'servicesType']);
+        });
+    }
+
+    /**
+     * Delete a `ServiceHistory` record.
+     */
+    public function deleteServiceHistory(ServiceHistory $serviceHistory): void
+    {
+        $serviceHistory->delete();
+        $this->bumpLiveSync();
+    }
+
+    /**
+     * Retrieve individual status history (`truck_has_felest_states`) and service history (`service_history`) for one vehicle.
+     *
+     * @return array<string, mixed>
+     */
+    public function getVehicleHistory(Truck $truck): array
+    {
+        $truck->load(['vehicleModel', 'felestState', 'defaultDriver.staffType', 'transports', 'serviceHistories.servicesType', 'felestStateRecords.felestState']);
+        $vehInfo = $this->formatTruck($truck);
+
+        $services = $truck->serviceHistories
+            ->sortByDesc(fn (ServiceHistory $s): int => ((int) $s->service_at * 100000) + (int) $s->id)
+            ->values();
+
+        $formattedServices = $services->map(
+            fn (ServiceHistory $svc, int $idx): array => $this->formatServiceHistory($svc, $vehInfo, $idx === 0)
+        )->all();
+
+        $formattedStates = $truck->felestStateRecords
+            ->sortByDesc(fn (TruckHasFelestState $r): int => (($r->change_at ? Carbon::parse($r->change_at)->timestamp : 0) * 100000) + (int) ($r->id ?? 0))
+            ->values()
+            ->map(function (TruckHasFelestState $stRow, int $idx) use ($vehInfo): array {
+                $stateName = $stRow->felestState?->felest_state ?? 'Available';
+
+                return [
+                    'id' => $stRow->id ? (int) $stRow->id : null,
+                    'truck_id' => (int) $stRow->truck_id,
+                    'truck_register' => $vehInfo['register'],
+                    'truck_model' => $vehInfo['model_name'],
+                    'felest_states_id' => (int) $stRow->felest_states_id,
+                    'status' => $stateName,
+                    'change_at' => $stRow->change_at ? Carbon::parse($stRow->change_at)->format('Y-m-d H:i:s') : '',
+                    'change_at_formatted' => $stRow->change_at ? Carbon::parse($stRow->change_at)->format('M d, Y • h:i A') : '—',
+                    'is_current_state' => $idx === 0 && $vehInfo['status'] === $stateName,
+                ];
+            })
+            ->all();
+
+        return [
+            'vehicle' => $vehInfo,
+            'service_history' => $formattedServices,
+            'status_history' => $formattedStates,
+        ];
     }
 
     /**

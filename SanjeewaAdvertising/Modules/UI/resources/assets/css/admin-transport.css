@@ -1140,3 +1140,194 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* ==========================================================================
+   Service & Status History Tab + Maintenance Status Controls
+   ========================================================================== */
+.trp-history-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 16px;
+    padding: 0 18px 18px;
+}
+
+.trp-history-grid[data-mode="service"],
+.trp-history-grid[data-mode="status"] {
+    grid-template-columns: 1fr;
+}
+
+.trp-status-split-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+.trp-status-veh-row {
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.trp-status-veh-row:hover {
+    background: rgba(22, 119, 255, 0.04);
+}
+
+.trp-status-veh-row.is-selected {
+    background: rgba(22, 119, 255, 0.09);
+}
+
+.trp-status-veh-row.is-selected td:first-child {
+    box-shadow: inset 3px 0 0 #1677ff;
+}
+
+@media (max-width: 1024px) {
+    .trp-status-split-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.trp-history-panel {
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 12px;
+    background: var(--surface, #ffffff);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.trp-history-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 16px;
+    background: var(--surface-2, #f8fafc);
+    border-bottom: 1px solid var(--border, #e2e8f0);
+}
+
+.trp-history-panel-head h4 {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text, #0f172a);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.trp-history-panel-head p {
+    margin: 3px 0 0;
+    font-size: 11.5px;
+    color: var(--text-muted, #64748b);
+}
+
+.trp-selected-veh-banner {
+    margin: 0 18px 14px;
+    padding: 12px 16px;
+    border-radius: 11px;
+    background: rgba(22, 119, 255, 0.06);
+    border: 1px solid rgba(22, 119, 255, 0.24);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.trp-svc-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.trp-svc-pill.ok {
+    background: rgba(16, 185, 129, 0.12);
+    color: #059669;
+}
+
+.trp-svc-pill.due_soon {
+    background: rgba(245, 158, 11, 0.15);
+    color: #d97706;
+}
+
+.trp-svc-pill.overdue {
+    background: rgba(239, 68, 68, 0.14);
+    color: #dc2626;
+}
+
+.trp-svc-pill.past {
+    background: rgba(148, 163, 184, 0.16);
+    color: var(--text-muted, #64748b);
+}
+
+.trp-btn-icon.maint {
+    color: #d97706;
+    border-color: rgba(217, 119, 6, 0.35);
+}
+
+.trp-btn-icon.maint:hover {
+    background: rgba(245, 158, 11, 0.08);
+    border-color: #d97706;
+    color: #b45309;
+}
+
+.trp-btn-icon.ready {
+    color: #059669;
+    border-color: rgba(5, 150, 105, 0.35);
+}
+
+.trp-btn-icon.ready:hover {
+    background: rgba(16, 185, 129, 0.08);
+    border-color: #059669;
+    color: #047857;
+}
+
+.trp-svc-presets {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--text-muted, #64748b);
+}
+
+.trp-modal-subtabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+    padding-bottom: 8px;
+}
+
+.trp-modal-subtab-btn {
+    appearance: none;
+    border: 1px solid var(--border, #e2e8f0);
+    background: var(--surface, #ffffff);
+    color: var(--text-muted, #64748b);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+}
+
+.trp-modal-subtab-btn.active {
+    background: #1677ff;
+    border-color: #1677ff;
+    color: #ffffff;
+}
+
+@media (max-width: 1180px) {
+    .trp-history-grid {
+        grid-template-columns: 1fr;
+    }
+}

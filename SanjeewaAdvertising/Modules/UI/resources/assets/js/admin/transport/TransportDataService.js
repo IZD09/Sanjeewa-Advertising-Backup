@@ -26,6 +26,17 @@ export class TransportDataService {
     return this.http.put(`/advertising/transport/vehicles/${truckId}`, payload);
   }
 
+  async updateVehicleStatus(truckId, status) {
+    return this.http.patch(`/advertising/transport/vehicles/${truckId}/status`, {
+      status,
+    });
+  }
+
+  async fetchVehicleHistory(truckId) {
+    const res = await this.http.get(`/advertising/transport/vehicles/${truckId}/history`);
+    return res?.data || null;
+  }
+
   async assignVehicleDriver(truckId, payload) {
     return this.http.patch(`/advertising/transport/vehicles/${truckId}/driver`, payload);
   }
@@ -58,6 +69,14 @@ export class TransportDataService {
 
   async registerDriver(payload) {
     return this.http.post("/advertising/transport/drivers", payload);
+  }
+
+  async addServiceHistory(payload) {
+    return this.http.post("/advertising/transport/services", payload);
+  }
+
+  async deleteServiceHistory(serviceId) {
+    return this.http.delete(`/advertising/transport/services/${serviceId}`);
   }
 }
 

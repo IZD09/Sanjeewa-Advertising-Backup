@@ -8,13 +8,19 @@ use Modules\Admin\Database\Seeders\AdminTypeSeeder;
 use Modules\Admin\Database\Seeders\DefaultAdminSeeder;
 use Modules\Admin\Models\Admin;
 use Modules\Transport\Database\Seeders\FelestStateSeeder;
+use Modules\Transport\Database\Seeders\ServiceHistorySeeder;
+use Modules\Transport\Database\Seeders\ServicesTypeSeeder;
 use Modules\Transport\Database\Seeders\TransportDatabaseSeeder;
+use Modules\Transport\Database\Seeders\TruckHasFelestStateSeeder;
 use Modules\Transport\Models\AssignedDriver;
 use Modules\Transport\Models\DesialPrice;
 use Modules\Transport\Models\FelestState;
+use Modules\Transport\Models\ServiceHistory;
+use Modules\Transport\Models\ServicesType;
 use Modules\Transport\Models\StaffType;
 use Modules\Transport\Models\Transport;
 use Modules\Transport\Models\Truck;
+use Modules\Transport\Models\TruckHasFelestState;
 use Modules\Transport\Models\VehicleModel;
 use Modules\User\Database\Seeders\SystemModuleSeeder;
 use Modules\User\Database\Seeders\UserStatusSeeder;
@@ -97,6 +103,8 @@ class TransportModuleTest extends TestCase
         $this->assertGreaterThanOrEqual(5, VehicleModel::query()->count());
         $this->assertGreaterThanOrEqual(5, Truck::query()->count());
         $this->assertGreaterThanOrEqual(5, AssignedDriver::query()->count());
+        $this->assertGreaterThanOrEqual(5, TruckHasFelestState::query()->count());
+        $this->assertGreaterThanOrEqual(5, ServiceHistory::query()->count());
         $this->assertGreaterThanOrEqual(3, DesialPrice::query()->count());
         $this->assertGreaterThanOrEqual(4, Transport::query()->count());
 
@@ -182,6 +190,10 @@ class TransportModuleTest extends TestCase
             'status' => 'On Trip',
             'felest_states_id' => $onTripStateId,
         ]);
+        $this->assertDatabaseHas('truck_has_felest_states', [
+            'truck_id' => $truckId,
+            'felest_states_id' => $onTripStateId,
+        ]);
 
         // 5b. Attempting to Set Driver while vehicle is On Trip must be rejected (422)
         $this->actingAs($this->admin, 'admin')
@@ -224,9 +236,121 @@ class TransportModuleTest extends TestCase
     public function test_felest_states_seeder_populates_states_and_syncs_trucks(): void
     {
         $this->seed(FelestStateSeeder::class);
+        $this->seed(TruckHasFelestStateSeeder::class);
 
         $this->assertDatabaseHas('felest_states', ['felest_state' => 'Available']);
         $this->assertDatabaseHas('felest_states', ['felest_state' => 'On Trip']);
         $this->assertDatabaseHas('felest_states', ['felest_state' => 'Maintenance']);
+        $this->assertGreaterThanOrEqual(5, TruckHasFelestState::query()->count());
+
+        $firstTruck = Truck::query()->with(['felestStates', 'felestStateRecords.felestState'])->first();
+        $this->assertNotNull($firstTruck);
+        $this->assertNotEmpty($firstTruck->felestStates);
+        $this->assertNotNull($firstTruck->felestStateRecords->first()?->change_at);
+    }
+
+    public function test_service_history_and_maintenance_status_transitions_work_individually_and_fleet_wide(): void
+    {
+        $this->seed(ServicesTypeSeeder::class);
+        $this->seed(ServiceHistorySeeder::class);
+        $this->seed(TruckHasFelestStateSeeder::class);
+
+        $this->assertDatabaseHas('services_types', ['services_type' => 'Full Service']);
+        $serviceType = ServicesType::query()->where('services_type', 'Oil & Filter Change')->firstOrFail();
+
+        $truck = Truck::query()->where('status', 'Available')->firstOrFail();
+        $maintenanceStateId = FelestState::resolveId('Maintenance');
+        $availableStateId = FelestState::resolveId('Available');
+
+        // 1. Add service history record and put vehicle into Maintenance simultaneously
+        $serviceAtKm = (int) $truck->current_km + 250;
+        $nextServiceKm = $serviceAtKm + 5000;
+
+        $serviceResponse = $this->actingAs($this->admin, 'admin')
+            ->postJson('/advertising/transport/services', [
+                'truck_id' => $truck->id,
+                'services_types_id' => $serviceType->id,
+                'date' => today()->toDateString(),
+                'service_at' => $serviceAtKm,
+                'next_service' => $nextServiceKm,
+                'vehicle_status' => 'Maintenance',
+            ]);
+
+        $serviceResponse->assertStatus(201)
+            ->assertJsonPath('data.truck_id', $truck->id)
+            ->assertJsonPath('data.services_types_id', $serviceType->id)
+            ->assertJsonPath('data.service_type', 'Oil & Filter Change')
+            ->assertJsonPath('data.service_at', $serviceAtKm)
+            ->assertJsonPath('data.next_service', $nextServiceKm);
+
+        $this->assertDatabaseHas('service_history', [
+            'truck_id' => $truck->id,
+            'services_types_id' => $serviceType->id,
+            'service_at' => $serviceAtKm,
+            'next_service' => $nextServiceKm,
+        ]);
+
+        $this->assertDatabaseHas('truck', [
+            'id' => $truck->id,
+            'current_km' => $serviceAtKm,
+            'status' => 'Maintenance',
+            'felest_states_id' => $maintenanceStateId,
+        ]);
+
+        $this->assertDatabaseHas('truck_has_felest_states', [
+            'truck_id' => $truck->id,
+            'felest_states_id' => $maintenanceStateId,
+        ]);
+
+        // 2. Toggle vehicle status back from Maintenance -> Available
+        $statusResponse = $this->actingAs($this->admin, 'admin')
+            ->patchJson("/advertising/transport/vehicles/{$truck->id}/status", [
+                'status' => 'Available',
+            ]);
+
+        $statusResponse->assertStatus(200)
+            ->assertJsonPath('data.status', 'Available');
+
+        $this->assertDatabaseHas('truck', [
+            'id' => $truck->id,
+            'status' => 'Available',
+            'felest_states_id' => $availableStateId,
+        ]);
+
+        // Verify multiple transitions for the same state (Available -> Maintenance -> Available)
+        // are preserved as separate chronological history rows via auto-increment `id`
+        $this->assertGreaterThanOrEqual(
+            2,
+            TruckHasFelestState::query()
+                ->where('truck_id', $truck->id)
+                ->where('felest_states_id', $availableStateId)
+                ->count()
+        );
+
+        // 3. Individual vehicle history endpoint returns both service_history and status_history
+        $indivResponse = $this->actingAs($this->admin, 'admin')
+            ->getJson("/advertising/transport/vehicles/{$truck->id}/history");
+
+        $indivResponse->assertStatus(200)
+            ->assertJsonPath('data.vehicle.id', $truck->id)
+            ->assertJsonStructure([
+                'data' => [
+                    'vehicle',
+                    'service_history',
+                    'status_history',
+                ],
+            ]);
+
+        // 4. All-vehicles Transport data endpoint includes fleet-wide service_history & status_history
+        $allDataResponse = $this->actingAs($this->admin, 'admin')
+            ->getJson('/advertising/transport/data');
+
+        $allDataResponse->assertStatus(200)
+            ->assertJsonStructure([
+                'data' => [
+                    'service_history',
+                    'status_history',
+                ],
+            ]);
     }
 }

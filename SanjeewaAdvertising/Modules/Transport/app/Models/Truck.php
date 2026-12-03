@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Modules\HR\Models\Staff;
 
@@ -74,6 +75,42 @@ class Truck extends Model
                 }
             }
         });
+
+        static::saved(function (Truck $truck): void {
+            if (! Schema::hasTable('truck_has_felest_states') || ! Schema::hasTable('felest_states')) {
+                return;
+            }
+
+            if (
+                ! $truck->wasRecentlyCreated
+                && ! $truck->wasChanged('status')
+                && ! $truck->wasChanged('felest_states_id')
+            ) {
+                return;
+            }
+
+            $stateId = ! empty($truck->felest_states_id)
+                ? (int) $truck->felest_states_id
+                : FelestState::resolveId((string) ($truck->status ?: 'Available'));
+
+            if (Schema::hasColumn('truck_has_felest_states', 'id')) {
+                DB::table('truck_has_felest_states')->insert([
+                    'truck_id' => (int) $truck->id,
+                    'felest_states_id' => $stateId,
+                    'change_at' => now(),
+                ]);
+            } else {
+                DB::table('truck_has_felest_states')->updateOrInsert(
+                    [
+                        'truck_id' => (int) $truck->id,
+                        'felest_states_id' => $stateId,
+                    ],
+                    [
+                        'change_at' => now(),
+                    ]
+                );
+            }
+        });
     }
 
     /**
@@ -90,6 +127,31 @@ class Truck extends Model
     public function felestState(): BelongsTo
     {
         return $this->belongsTo(FelestState::class, 'felest_states_id', 'id');
+    }
+
+    /**
+     * Get the fleet state history records (`truck_has_felest_states` table) for this truck.
+     */
+    public function felestStateRecords(): HasMany
+    {
+        return $this->hasMany(TruckHasFelestState::class, 'truck_id', 'id');
+    }
+
+    /**
+     * Get all fleet states linked to this truck via `truck_has_felest_states`.
+     */
+    public function felestStates(): BelongsToMany
+    {
+        return $this->belongsToMany(FelestState::class, 'truck_has_felest_states', 'truck_id', 'felest_states_id')
+            ->withPivot('change_at');
+    }
+
+    /**
+     * Get the service & maintenance records (`service_history` table) for this truck.
+     */
+    public function serviceHistories(): HasMany
+    {
+        return $this->hasMany(ServiceHistory::class, 'truck_id', 'id');
     }
 
     /**

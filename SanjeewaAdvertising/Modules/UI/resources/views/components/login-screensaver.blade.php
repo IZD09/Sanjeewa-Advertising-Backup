@@ -19,6 +19,8 @@
     data-idle-seconds="{{ $ssIdleSeconds }}"
     data-start-active="{{ $ssStartActive ? '1' : '0' }}"
     data-orytingo-logo="{{ asset('uploads/branding/orytingo_logo.jpg') }}"
+    data-shop-logo="{{ $ssLogoUrl ?? '' }}"
+    data-shop-name="{{ $ssShopName }}"
     role="dialog"
     aria-modal="true"
     aria-label="Orytingo Ambient Screensaver"

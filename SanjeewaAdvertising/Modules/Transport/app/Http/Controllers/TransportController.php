@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Modules\Core\Rules\SriLankanVehicleNumber;
+use Modules\Transport\Models\ServiceHistory;
 use Modules\Transport\Models\Transport;
 use Modules\Transport\Models\Truck;
 use Modules\Transport\Services\TransportService;
@@ -16,8 +17,7 @@ class TransportController extends Controller
 {
     public function __construct(
         protected TransportService $transportService
-    ) {
-    }
+    ) {}
 
     /**
      * Display the Admin Transport & Fleet Management page.
@@ -49,7 +49,7 @@ class TransportController extends Controller
     public function storeVehicle(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'register' => ['required', 'string', 'max:20', new SriLankanVehicleNumber()],
+            'register' => ['required', 'string', 'max:20', new SriLankanVehicleNumber],
             'model_id' => ['nullable', 'integer', 'exists:model,id'],
             'new_model_name' => ['nullable', 'string', 'max:45'],
             'default_staff_id' => ['nullable', 'integer', 'exists:staff,id'],
@@ -73,7 +73,7 @@ class TransportController extends Controller
     public function updateVehicle(Request $request, Truck $truck): JsonResponse
     {
         $validated = $request->validate([
-            'register' => ['sometimes', 'required', 'string', 'max:20', new SriLankanVehicleNumber()],
+            'register' => ['sometimes', 'required', 'string', 'max:20', new SriLankanVehicleNumber],
             'model_id' => ['nullable', 'integer', 'exists:model,id'],
             'new_model_name' => ['nullable', 'string', 'max:45'],
             'default_staff_id' => ['nullable', 'integer', 'exists:staff,id'],
@@ -247,7 +247,7 @@ class TransportController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Diesel rate updated to Rs. ' . number_format((float) $dieselPrice->price, 2) . ' per Liter.',
+            'message' => 'Diesel rate updated to Rs. '.number_format((float) $dieselPrice->price, 2).' per Liter.',
             'data' => [
                 'id' => (int) $dieselPrice->id,
                 'price' => round((float) $dieselPrice->price, 2),
@@ -278,10 +278,81 @@ class TransportController extends Controller
             'message' => "Driver {$driver->first_name} {$driver->last_name} registered successfully.",
             'data' => [
                 'id' => (int) $driver->id,
-                'full_name' => trim($driver->first_name . ' ' . $driver->last_name),
+                'full_name' => trim($driver->first_name.' '.$driver->last_name),
                 'mobile' => $driver->mobile,
                 'nic' => $driver->nic,
             ],
         ], 201);
+    }
+
+    /**
+     * Toggle or update a vehicle's operational status (`Available` <-> `Maintenance`)
+     * and record the state transition in `truck_has_felest_states`.
+     */
+    public function updateVehicleStatus(Request $request, Truck $truck): JsonResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'string', 'in:Available,Maintenance'],
+        ]);
+
+        $updated = $this->transportService->changeVehicleStatus($truck, $validated['status']);
+
+        $message = $updated->status === 'Maintenance'
+            ? "Vehicle {$updated->register} moved to Maintenance."
+            : "Vehicle {$updated->register} marked as Available.";
+
+        return response()->json([
+            'success' => true,
+            'message' => $message,
+            'data' => $this->transportService->formatTruck($updated),
+        ]);
+    }
+
+    /**
+     * Retrieve individual status history and service history for a specific vehicle.
+     */
+    public function vehicleHistory(Truck $truck): JsonResponse
+    {
+        return response()->json([
+            'success' => true,
+            'data' => $this->transportService->getVehicleHistory($truck),
+        ]);
+    }
+
+    /**
+     * Store a new vehicle service record (`service_history` table) and optionally update vehicle status.
+     */
+    public function storeServiceHistory(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'truck_id' => ['required', 'integer', 'exists:truck,id'],
+            'services_types_id' => ['nullable', 'integer', 'exists:services_types,id'],
+            'services_type' => ['nullable', 'string', 'max:45'],
+            'date' => ['required', 'date'],
+            'service_at' => ['required', 'integer', 'min:0'],
+            'next_service' => ['required', 'integer', 'gt:service_at'],
+            'vehicle_status' => ['nullable', 'string', 'in:Available,Maintenance'],
+        ]);
+
+        $record = $this->transportService->addServiceHistory($validated);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Service record logged for {$record->truck?->register} successfully.",
+            'data' => $this->transportService->formatServiceHistory($record),
+        ], 201);
+    }
+
+    /**
+     * Delete a vehicle service history record.
+     */
+    public function destroyServiceHistory(ServiceHistory $serviceHistory): JsonResponse
+    {
+        $this->transportService->deleteServiceHistory($serviceHistory);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Service history record deleted successfully.',
+        ]);
     }
 }

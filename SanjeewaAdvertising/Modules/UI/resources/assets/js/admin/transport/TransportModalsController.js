@@ -236,6 +236,41 @@ export class TransportModalsController {
       e.preventDefault();
       this.submitAddDriverForm();
     });
+
+    // Modal 8: Log Vehicle Service & Maintenance bindings
+    document.getElementById("trpServiceVehicleSelect")?.addEventListener("change", (e) => {
+      this.syncServiceModalVehicleSelection(Number(e.target.value));
+    });
+
+    document.getElementById("trpServiceAtKm")?.addEventListener("input", () => {
+      const atKm = parseInt(document.getElementById("trpServiceAtKm")?.value || "0", 10);
+      const nextInput = document.getElementById("trpNextServiceKm");
+      if (nextInput && !this.nextServiceManuallyEdited && !isNaN(atKm)) {
+        nextInput.value = String(atKm + (this.serviceIntervalStep || 5000));
+      }
+    });
+
+    document.getElementById("trpNextServiceKm")?.addEventListener("input", () => {
+      this.nextServiceManuallyEdited = true;
+    });
+
+    document.querySelectorAll("[data-svc-interval]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const step = parseInt(btn.getAttribute("data-svc-interval") || "5000", 10) || 5000;
+        this.serviceIntervalStep = step;
+        this.nextServiceManuallyEdited = false;
+        const atKm = parseInt(document.getElementById("trpServiceAtKm")?.value || "0", 10) || 0;
+        const nextInput = document.getElementById("trpNextServiceKm");
+        if (nextInput) {
+          nextInput.value = String(atKm + step);
+        }
+      });
+    });
+
+    document.getElementById("formTrpAddService")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      this.submitAddServiceForm();
+    });
   }
 
   // 1. Add / Edit Vehicle Modal
@@ -740,6 +775,167 @@ export class TransportModalsController {
       await this.onMutated();
     } catch (err) {
       this.showError("trpAddDriverError", err);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  // 7. Log Vehicle Service & Maintenance Modal (`service_history` table)
+  openAddServiceModal(preselectedVehicleId = null) {
+    this.clearError("trpAddServiceError");
+    this.nextServiceManuallyEdited = false;
+    this.serviceIntervalStep = 5000;
+
+    const state = this.getState();
+    const vehicles = state.vehicles || [];
+    const serviceTypes = state.services_types || [];
+    const vehSelect = document.getElementById("trpServiceVehicleSelect");
+    const typeSelect = document.getElementById("trpServiceTypeSelect");
+    const dateInput = document.getElementById("trpServiceDate");
+    const statusSelect = document.getElementById("trpServiceVehicleStatus");
+
+    if (vehSelect) {
+      vehSelect.innerHTML =
+        '<option value="">-- Choose Vehicle --</option>' +
+        vehicles
+          .map(
+            (v) =>
+              `<option value="${v.id}" ${preselectedVehicleId && Number(preselectedVehicleId) === Number(v.id) ? "selected" : ""}>${this.escapeHtml(v.register)} — ${this.escapeHtml(v.model_name)} (${Number(v.current_km || 0).toLocaleString()} km • ${this.escapeHtml(v.status)})</option>`
+          )
+          .join("");
+    }
+
+    if (typeSelect) {
+      typeSelect.innerHTML =
+        '<option value="">-- Choose Service Type --</option>' +
+        serviceTypes
+          .map(
+            (st, idx) =>
+              `<option value="${st.id}" ${idx === 0 ? "selected" : ""}>${this.escapeHtml(st.services_type)}</option>`
+          )
+          .join("");
+    }
+
+    if (dateInput) {
+      dateInput.value = this.todayDateString();
+    }
+
+    if (statusSelect) {
+      statusSelect.value = "Maintenance";
+    }
+
+    const chosenId = preselectedVehicleId || (vehicles[0]?.id ?? null);
+    if (chosenId && vehSelect) {
+      vehSelect.value = String(chosenId);
+      this.syncServiceModalVehicleSelection(Number(chosenId));
+    } else {
+      this.syncServiceModalVehicleSelection(0);
+    }
+
+    this.openModal("modalTrpAddService");
+  }
+
+  syncServiceModalVehicleSelection(vehicleId) {
+    const state = this.getState();
+    const vehicle = (state.vehicles || []).find((v) => Number(v.id) === Number(vehicleId));
+    const bannerEl = document.getElementById("trpServiceVehicleInfoBanner");
+    const atKmInput = document.getElementById("trpServiceAtKm");
+    const nextKmInput = document.getElementById("trpNextServiceKm");
+    const statusSelect = document.getElementById("trpServiceVehicleStatus");
+
+    if (!vehicle) {
+      if (bannerEl) bannerEl.style.display = "none";
+      if (atKmInput) atKmInput.value = "";
+      if (nextKmInput) nextKmInput.value = "";
+      return;
+    }
+
+    const currentKm = Number(vehicle.current_km || 0);
+    const defaultInterval = vehicle.model_name?.toLowerCase().includes("bajaj") ? 3000 : 5000;
+    this.serviceIntervalStep = defaultInterval;
+
+    if (atKmInput) {
+      atKmInput.value = String(currentKm);
+    }
+    if (nextKmInput) {
+      nextKmInput.value = String(currentKm + defaultInterval);
+    }
+
+    if (statusSelect) {
+      const isOnTrip = vehicle.status === "On Trip" || Boolean(vehicle.active_trip_id);
+      statusSelect.disabled = isOnTrip;
+      if (isOnTrip) {
+        statusSelect.value = "";
+        statusSelect.title = "Vehicle is currently On Trip — status will remain On Trip until trip completes";
+      } else {
+        statusSelect.value = vehicle.status === "Maintenance" ? "Available" : "Maintenance";
+        statusSelect.title = "";
+      }
+    }
+
+    if (bannerEl) {
+      const lastSvcNote = vehicle.last_service_at
+        ? `Last Serviced: <strong>${Number(vehicle.last_service_at).toLocaleString()} km</strong> (${this.escapeHtml(vehicle.last_service_formatted || "")})`
+        : "No previous service record";
+      bannerEl.style.display = "block";
+      bannerEl.innerHTML = `
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+          <span><strong>${this.escapeHtml(vehicle.register)}</strong> (${this.escapeHtml(vehicle.model_name)}) • Current Status: <strong>${this.escapeHtml(vehicle.status)}</strong></span>
+          <span style="font-size: 11.5px; color: var(--text-muted);">${lastSvcNote}</span>
+        </div>
+      `;
+    }
+  }
+
+  async submitAddServiceForm() {
+    this.clearError("trpAddServiceError");
+    const btn = document.getElementById("btnSubmitAddService");
+
+    const truckId = Number(document.getElementById("trpServiceVehicleSelect")?.value || 0);
+    const serviceTypeId = Number(document.getElementById("trpServiceTypeSelect")?.value || 0);
+    const dateVal = document.getElementById("trpServiceDate")?.value || "";
+    const serviceAt = parseInt(document.getElementById("trpServiceAtKm")?.value || "-1", 10);
+    const nextService = parseInt(document.getElementById("trpNextServiceKm")?.value || "-1", 10);
+    const vehicleStatus = document.getElementById("trpServiceVehicleStatus")?.value || null;
+
+    if (!truckId) {
+      this.showError("trpAddServiceError", { message: "Please select a fleet vehicle." });
+      return;
+    }
+    if (!serviceTypeId) {
+      this.showError("trpAddServiceError", { message: "Please select a service type." });
+      return;
+    }
+    if (!dateVal) {
+      this.showError("trpAddServiceError", { message: "Please select the service date." });
+      return;
+    }
+    if (isNaN(serviceAt) || serviceAt < 0) {
+      this.showError("trpAddServiceError", { message: "Please enter a valid serviced-at odometer reading." });
+      return;
+    }
+    if (isNaN(nextService) || nextService <= serviceAt) {
+      this.showError("trpAddServiceError", { message: "Next service odometer must be greater than serviced-at km." });
+      return;
+    }
+
+    const payload = {
+      truck_id: truckId,
+      services_types_id: serviceTypeId,
+      date: dateVal,
+      service_at: serviceAt,
+      next_service: nextService,
+      vehicle_status: vehicleStatus || null,
+    };
+
+    if (btn) btn.disabled = true;
+    try {
+      const res = await this.dataService.addServiceHistory(payload);
+      this.closeModal("modalTrpAddService");
+      this.showToast(res?.message || "Service record saved successfully.");
+      await this.onMutated();
+    } catch (err) {
+      this.showError("trpAddServiceError", err);
     } finally {
       if (btn) btn.disabled = false;
     }

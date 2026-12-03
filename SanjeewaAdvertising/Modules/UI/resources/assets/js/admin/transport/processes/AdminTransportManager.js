@@ -19,6 +19,7 @@ import {
   VehicleTableHandler,
   DriverTableHandler,
   DieselPriceTableHandler,
+  ServiceAndStatusHistoryHandler,
 } from "../handlers/index.js";
 import { ViewVehicleModal, TransportModalsController } from "../modals/index.js";
 import { TransportMetricsProcess } from "./TransportMetricsProcess.js";
@@ -37,6 +38,8 @@ export class AdminTransportManager {
       drivers: [],
       all_staff: [],
       diesel_prices: [],
+      service_history: [],
+      status_history: [],
       deliverable_jobs: [],
     };
 
@@ -52,6 +55,11 @@ export class AdminTransportManager {
       status: "ALL",
     };
 
+    this.historyFilters = {
+      search: "",
+      vehicleId: "ALL",
+    };
+
     this.driverSearch = "";
 
     this.dataService = new TransportDataLoader();
@@ -60,6 +68,7 @@ export class AdminTransportManager {
     this.vehicleHandler = new VehicleTableHandler();
     this.driverHandler = new DriverTableHandler();
     this.dieselHandler = new DieselPriceTableHandler();
+    this.historyHandler = new ServiceAndStatusHistoryHandler();
     this.viewVehicleModal = new ViewVehicleModal();
 
     this.modals = new TransportModalsController({
@@ -123,6 +132,7 @@ export class AdminTransportManager {
     this.vehicleHandler.render(this.state.vehicles || [], this.vehicleFilters);
     this.driverHandler.render(this.state.drivers || [], this.driverSearch);
     this.dieselHandler.render(this.state.diesel_prices || []);
+    this.historyHandler.render(this.state, this.historyFilters);
   }
 
   bindHeaderAndToolbarActions() {
@@ -130,6 +140,10 @@ export class AdminTransportManager {
     const openStartDispatch = () => this.modals.openStartDispatchModal(null);
     const openDiesel = () => this.modals.openDieselPriceModal();
     const openAddDriver = () => this.modals.openAddDriverModal();
+    const openAddService = () => {
+      const preselect = this.historyFilters.vehicleId !== "ALL" ? Number(this.historyFilters.vehicleId) : null;
+      this.modals.openAddServiceModal(preselect);
+    };
 
     document.getElementById("btnOpenAddVehicleModal")?.addEventListener("click", openAddVehicle);
     document.getElementById("btnToolbarAddVehicle")?.addEventListener("click", openAddVehicle);
@@ -142,6 +156,9 @@ export class AdminTransportManager {
 
     document.getElementById("btnOpenAddDriverModal")?.addEventListener("click", openAddDriver);
     document.getElementById("btnToolbarAddDriver")?.addEventListener("click", openAddDriver);
+
+    document.getElementById("btnOpenAddServiceModal")?.addEventListener("click", openAddService);
+    document.getElementById("btnToolbarAddService")?.addEventListener("click", openAddService);
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
@@ -198,6 +215,38 @@ export class AdminTransportManager {
       this.driverSearch = e.target.value;
       this.driverHandler.render(this.state.drivers || [], this.driverSearch);
     });
+
+    document.getElementById("trpSearchHistory")?.addEventListener("input", (e) => {
+      this.historyFilters.search = e.target.value;
+      this.historyHandler.render(this.state, this.historyFilters);
+    });
+
+    document.getElementById("trpFilterHistoryVehicle")?.addEventListener("change", (e) => {
+      this.historyFilters.vehicleId = e.target.value;
+      this.historyHandler.render(this.state, this.historyFilters);
+    });
+
+    document.getElementById("btnResetHistoryFilters")?.addEventListener("click", () => {
+      this.historyFilters = { search: "", vehicleId: "ALL" };
+      const hs = document.getElementById("trpSearchHistory");
+      const hv = document.getElementById("trpFilterHistoryVehicle");
+      if (hs) hs.value = "";
+      if (hv) hv.value = "ALL";
+      this.historyHandler.render(this.state, this.historyFilters);
+    });
+
+    document.getElementById("trpCurrentFleetStatusTbody")?.addEventListener("click", (e) => {
+      if (e.target.closest("button, [data-action]")) return;
+      const row = e.target.closest("tr[data-status-vehicle-id]");
+      if (!row) return;
+      const clickedId = String(row.getAttribute("data-status-vehicle-id") || "");
+      if (!clickedId) return;
+
+      this.historyFilters.vehicleId = this.historyFilters.vehicleId === clickedId ? "ALL" : clickedId;
+      const hv = document.getElementById("trpFilterHistoryVehicle");
+      if (hv) hv.value = this.historyFilters.vehicleId;
+      this.historyHandler.render(this.state, this.historyFilters);
+    });
   }
 
   bindTableActions() {
@@ -209,17 +258,78 @@ export class AdminTransportManager {
       const action = btn.getAttribute("data-action");
       const tripId = Number(btn.getAttribute("data-trip-id") || 0);
       const vehicleId = Number(btn.getAttribute("data-vehicle-id") || 0);
+      const serviceId = Number(btn.getAttribute("data-service-id") || 0);
 
       if (action === "view-vehicle" && vehicleId) {
         const vehicle = (this.state.vehicles || []).find((v) => Number(v.id) === vehicleId);
         if (vehicle) {
-          this.viewVehicleModal.open(vehicle, this.state.dispatches || []);
+          this.viewVehicleModal.open(
+            vehicle,
+            this.state.dispatches || [],
+            this.state.service_history || [],
+            this.state.status_history || []
+          );
         }
         return;
       }
 
       if (btn.closest("#modalTrpViewVehicle")) {
         this.modals.closeModal("modalTrpViewVehicle");
+      }
+
+      if (action === "open-service-modal") {
+        this.modals.openAddServiceModal(vehicleId || null);
+        return;
+      }
+
+      if (action === "filter-vehicle-history" && vehicleId) {
+        this.historyFilters.vehicleId = String(vehicleId);
+        const hv = document.getElementById("trpFilterHistoryVehicle");
+        if (hv) hv.value = String(vehicleId);
+        this.tabNavigationProcess.activateTab("paneTrpMaintenance");
+        this.historyHandler.render(this.state, this.historyFilters);
+        return;
+      }
+
+      if (action === "toggle-maintenance" && vehicleId) {
+        const targetStatus = btn.getAttribute("data-target-status") || "Maintenance";
+        const vehicle = (this.state.vehicles || []).find((v) => Number(v.id) === vehicleId);
+        const isGoingToMaint = targetStatus === "Maintenance";
+        const confirmed = await ConfirmModalHelper.confirm({
+          title: isGoingToMaint ? "Move Vehicle to Maintenance" : "Mark Vehicle Available",
+          message: isGoingToMaint
+            ? `Put vehicle ${vehicle?.register || ""} under Maintenance? It will be paused from new dispatches and recorded in status history.`
+            : `Mark vehicle ${vehicle?.register || ""} as Available for transport dispatches?`,
+          confirmText: isGoingToMaint ? "Move to Maintenance" : "Mark Available",
+          type: isGoingToMaint ? "warning" : "primary",
+        });
+        if (!confirmed) return;
+        try {
+          const res = await this.dataService.updateVehicleStatus(vehicleId, targetStatus);
+          this.showToast(res?.message || `Vehicle status updated to ${targetStatus}.`);
+          await this.refreshData();
+        } catch (err) {
+          this.showToast(err?.message || "Failed to update vehicle status.", "error");
+        }
+        return;
+      }
+
+      if (action === "delete-service" && serviceId) {
+        const confirmed = await ConfirmModalHelper.confirm({
+          title: "Delete Service Record",
+          message: "Are you sure you want to delete this service history entry?",
+          confirmText: "Yes, Delete",
+          type: "danger",
+        });
+        if (!confirmed) return;
+        try {
+          const res = await this.dataService.deleteServiceHistory(serviceId);
+          this.showToast(res?.message || "Service record deleted.");
+          await this.refreshData();
+        } catch (err) {
+          this.showToast(err?.message || "Failed to delete service record.", "error");
+        }
+        return;
       }
 
       if (action === "complete-trip" && tripId) {

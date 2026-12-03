@@ -73,6 +73,30 @@ export class TransportTabNavigationProcess {
       vehiclesTabBtn?.click();
       vehiclesTabBtn?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
+
+    // History display mode switcher (Service History | Status History)
+    const historyViewBtns = this.root.querySelectorAll("[data-history-view]");
+    const historyGridEl = document.getElementById("trpHistorySplitGrid");
+    const svcSec = document.getElementById("trpServiceHistorySection");
+    const stsSec = document.getElementById("trpStatusHistorySection");
+
+    historyViewBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.getAttribute("data-history-view") || "service";
+        historyViewBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        if (historyGridEl) historyGridEl.setAttribute("data-mode", mode);
+        if (svcSec) svcSec.style.display = mode === "status" ? "none" : "flex";
+        if (stsSec) stsSec.style.display = mode === "service" ? "none" : "flex";
+      });
+    });
+  }
+
+  activateTab(tabId) {
+    const btn = this.root?.querySelector(`[data-trp-tab="${tabId}"]`);
+    if (btn) {
+      btn.click();
+      btn.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
   }
 }
 

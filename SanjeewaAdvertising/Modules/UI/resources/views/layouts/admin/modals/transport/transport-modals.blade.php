@@ -389,7 +389,7 @@
      MODAL 7: VIEW VEHICLE PROFILE & TRANSPORT HISTORY
      ========================================================================== -->
 <div class="trp-modal-overlay" id="modalTrpViewVehicle">
-    <div class="trp-modal-card" style="max-width: 720px;">
+    <div class="trp-modal-card" style="max-width: 780px;">
         <div class="trp-modal-header">
             <h3 id="modalViewVehicleTitle">
                 <i class="fa-solid fa-truck-front" style="color: #1677ff;"></i>
@@ -405,5 +405,85 @@
         <div class="trp-modal-footer" id="modalViewVehicleFooter">
             <button type="button" class="ant-btn ant-btn-default" data-close-trp-modal="modalTrpViewVehicle">Close</button>
         </div>
+    </div>
+</div>
+
+<!-- ==========================================================================
+     MODAL 8: LOG VEHICLE SERVICE & MAINTENANCE (`service_history` table)
+     ========================================================================== -->
+<div class="trp-modal-overlay" id="modalTrpAddService">
+    <div class="trp-modal-card" style="max-width: 560px;">
+        <div class="trp-modal-header">
+            <h3>
+                <i class="fa-solid fa-screwdriver-wrench" style="color: #d97706;"></i>
+                <span>Log Vehicle Service &amp; Maintenance</span>
+            </h3>
+            <button type="button" class="trp-modal-close" data-close-trp-modal="modalTrpAddService" aria-label="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form id="formTrpAddService">
+            <div class="trp-modal-body">
+                <div class="trp-form-error" id="trpAddServiceError" style="display: none;"></div>
+
+                <div class="trp-form-row-2">
+                    <div class="trp-form-group">
+                        <label for="trpServiceVehicleSelect">Select Fleet Vehicle <span class="req">*</span></label>
+                        <select id="trpServiceVehicleSelect" class="trp-select-full" required>
+                            <option value="">-- Choose Vehicle --</option>
+                        </select>
+                    </div>
+                    <div class="trp-form-group">
+                        <label for="trpServiceTypeSelect">Service Type <span class="req">*</span></label>
+                        <select id="trpServiceTypeSelect" class="trp-select-full" required>
+                            <option value="">-- Choose Service Type --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="trp-summary-banner" id="trpServiceVehicleInfoBanner" style="display: none;"></div>
+
+                <div class="trp-form-row-2">
+                    <div class="trp-form-group">
+                        <label for="trpServiceDate">Service Date <span class="req">*</span></label>
+                        <input type="date" id="trpServiceDate" class="trp-input" required>
+                    </div>
+                    <div class="trp-form-group">
+                        <label for="trpServiceVehicleStatus">Update Vehicle Status</label>
+                        <select id="trpServiceVehicleStatus" class="trp-select-full">
+                            <option value="Maintenance">Under Maintenance (In Service)</option>
+                            <option value="Available">Available (Service Completed)</option>
+                            <option value="">Keep Current Status</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="trp-form-row-2">
+                    <div class="trp-form-group">
+                        <label for="trpServiceAtKm">Serviced At Odometer (km) <span class="req">*</span></label>
+                        <input type="number" id="trpServiceAtKm" class="trp-input" min="0" step="1" required placeholder="e.g. 45382">
+                    </div>
+                    <div class="trp-form-group">
+                        <div class="trp-label-between">
+                            <label for="trpNextServiceKm">Next Service Due (km) <span class="req">*</span></label>
+                            <span class="trp-svc-presets">
+                                <button type="button" class="trp-link-btn" data-svc-interval="3000">+3k</button>
+                                <span>&middot;</span>
+                                <button type="button" class="trp-link-btn" data-svc-interval="5000">+5k</button>
+                                <span>&middot;</span>
+                                <button type="button" class="trp-link-btn" data-svc-interval="10000">+10k</button>
+                            </span>
+                        </div>
+                        <input type="number" id="trpNextServiceKm" class="trp-input" min="1" step="1" required placeholder="e.g. 50382">
+                    </div>
+                </div>
+            </div>
+            <div class="trp-modal-footer">
+                <button type="button" class="ant-btn ant-btn-default" data-close-trp-modal="modalTrpAddService">Cancel</button>
+                <button type="submit" class="ant-btn ant-btn-primary" id="btnSubmitAddService">
+                    <i class="fa-solid fa-check"></i> Save Service Record
+                </button>
+            </div>
+        </form>
     </div>
 </div>

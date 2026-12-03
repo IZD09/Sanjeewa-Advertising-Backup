@@ -4,10 +4,13 @@
  */
 
 .ory-screensaver {
+    --ory-ss-bg-tint: rgba(37, 99, 235, 0.16);
     position: fixed;
     inset: 0;
     z-index: 99980;
-    background: radial-gradient(circle at 20% 20%, #101d38 0%, #070b14 55%, #03050a 100%);
+    background:
+        radial-gradient(circle at 20% 20%, var(--ory-ss-bg-tint) 0%, transparent 52%),
+        radial-gradient(circle at 20% 20%, #101d38 0%, #070b14 55%, #03050a 100%);
     color: #f8fafc;
     display: flex;
     flex-direction: column;
@@ -18,7 +21,7 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0.45s ease;
+    transition: opacity 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0.45s ease, background 2.4s ease;
     user-select: none;
 }
 
@@ -34,7 +37,8 @@
     filter: blur(75px);
     opacity: 0.28;
     pointer-events: none;
-    will-change: transform;
+    will-change: transform, background-color;
+    transition: background-color 3.2s ease-in-out, background 3.2s ease-in-out;
 }
 
 .ory-ss-orb.orb-blue {

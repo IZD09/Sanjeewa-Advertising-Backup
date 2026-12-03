@@ -38,6 +38,20 @@ export class VehicleRowBuilder {
     return "available";
   }
 
+  static buildNextServiceSummary(v) {
+    if (!v.next_service_km) {
+      return `<span style="font-size: 11px; color: var(--text-muted);">No service logged</span>`;
+    }
+    const rem = Number(v.remaining_service_km ?? 0);
+    if (rem <= 0) {
+      return `<span class="trp-svc-pill overdue" title="Next service was due at ${Number(v.next_service_km).toLocaleString()} km"><i class="fa-solid fa-triangle-exclamation"></i> Overdue (${Math.abs(rem).toLocaleString()} km)</span>`;
+    }
+    if (rem <= 500) {
+      return `<span class="trp-svc-pill due_soon" title="Next service due at ${Number(v.next_service_km).toLocaleString()} km"><i class="fa-solid fa-bell"></i> Due in ${rem.toLocaleString()} km</span>`;
+    }
+    return `<span class="trp-svc-pill ok" title="Last serviced: ${DispatchRowBuilder.escapeHtml(v.last_service_formatted || "—")}"><i class="fa-solid fa-screwdriver-wrench"></i> Next: ${Number(v.next_service_km).toLocaleString()} km</span>`;
+  }
+
   static buildCard(v) {
     const esc = (val) => DispatchRowBuilder.escapeHtml(val);
     const fmtQty = (num) => DispatchRowBuilder.formatQty(num);
@@ -126,12 +140,31 @@ export class VehicleRowBuilder {
           ${setDriverBtn}
         </div>
 
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0;">
+          <span style="font-size: 11.5px; font-weight: 600; color: var(--text-muted);">Service Schedule</span>
+          ${this.buildNextServiceSummary(v)}
+        </div>
+
         <div class="trp-vehicle-card-footer">
-          <button type="button" class="trp-btn-icon" data-action="view-vehicle" data-vehicle-id="${v.id}" title="View full vehicle profile and trip history">
-            <i class="fa-solid fa-eye"></i> View Details
+          <button type="button" class="trp-btn-icon" data-action="view-vehicle" data-vehicle-id="${v.id}" title="View vehicle profile, service & status history">
+            <i class="fa-solid fa-eye"></i> History
           </button>
           <div class="trp-actions">
             ${primaryBtn}
+            ${
+              !isOnTrip
+                ? stateKey === "maintenance"
+                  ? `<button type="button" class="trp-btn-icon ready" data-action="toggle-maintenance" data-vehicle-id="${v.id}" data-target-status="Available" title="Mark vehicle Available (Complete Maintenance)">
+                       <i class="fa-solid fa-circle-check"></i> Ready
+                     </button>`
+                  : `<button type="button" class="trp-btn-icon maint" data-action="toggle-maintenance" data-vehicle-id="${v.id}" data-target-status="Maintenance" title="Move vehicle to Maintenance">
+                       <i class="fa-solid fa-screwdriver-wrench"></i>
+                     </button>`
+                : ""
+            }
+            <button type="button" class="trp-btn-icon" data-action="open-service-modal" data-vehicle-id="${v.id}" title="Log service record for this vehicle">
+              <i class="fa-solid fa-clipboard-list"></i>
+            </button>
             <button type="button" class="trp-btn-icon" data-action="edit-vehicle" data-vehicle-id="${v.id}" title="Edit vehicle details">
               <i class="fa-solid fa-pen"></i>
             </button>
@@ -194,7 +227,8 @@ export class VehicleRowBuilder {
           </div>
         </td>
         <td style="font-family: monospace; font-weight: 700;">
-          ${Number(v.current_km || 0).toLocaleString()} km
+          <div>${Number(v.current_km || 0).toLocaleString()} km</div>
+          <div style="margin-top: 3px;">${this.buildNextServiceSummary(v)}</div>
         </td>
         <td>${effHtml}</td>
         <td>
@@ -206,7 +240,7 @@ export class VehicleRowBuilder {
         </td>
         <td class="text-right">
           <div class="trp-actions">
-            <button type="button" class="trp-btn-icon" data-action="view-vehicle" data-vehicle-id="${v.id}" title="View vehicle profile and history">
+            <button type="button" class="trp-btn-icon" data-action="view-vehicle" data-vehicle-id="${v.id}" title="View vehicle profile, service & status history">
               <i class="fa-solid fa-eye"></i>
             </button>
             ${
@@ -220,6 +254,20 @@ export class VehicleRowBuilder {
                      </button>`
                   : ""
             }
+            ${
+              !isOnTrip
+                ? stateKey === "maintenance"
+                  ? `<button type="button" class="trp-btn-icon ready" data-action="toggle-maintenance" data-vehicle-id="${v.id}" data-target-status="Available" title="Return from Maintenance to Available">
+                       <i class="fa-solid fa-circle-check"></i> Ready
+                     </button>`
+                  : `<button type="button" class="trp-btn-icon maint" data-action="toggle-maintenance" data-vehicle-id="${v.id}" data-target-status="Maintenance" title="Move vehicle to Maintenance">
+                       <i class="fa-solid fa-screwdriver-wrench"></i>
+                     </button>`
+                : ""
+            }
+            <button type="button" class="trp-btn-icon" data-action="open-service-modal" data-vehicle-id="${v.id}" title="Log service record">
+              <i class="fa-solid fa-clipboard-list"></i>
+            </button>
             <button type="button" class="trp-btn-icon" data-action="edit-vehicle" data-vehicle-id="${v.id}" title="Edit vehicle details">
               <i class="fa-solid fa-pen"></i>
             </button>
