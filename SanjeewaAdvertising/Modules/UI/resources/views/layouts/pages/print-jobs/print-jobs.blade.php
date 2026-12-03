@@ -169,53 +169,65 @@
                         </div>
 
                         <!-- 4. VIEW 1: 5 LIGHT COLOR TABS & CARDS CONTAINER -->
+                        @php
+                            $requestedStage = request('stage') ?: match (request('view')) {
+                                'design', 'prepress' => 'prepress',
+                                'finishing' => 'finishing',
+                                'ready' => 'ready',
+                                'completed' => 'completed',
+                                default => 'printing',
+                            };
+                            $initialStage = in_array($requestedStage, ['prepress', 'printing', 'finishing', 'ready', 'completed'], true)
+                                ? $requestedStage
+                                : 'printing';
+                        @endphp
                         <div id="stageTabsContainer">
                             <!-- 5 Light-Colored Stage Navigation Tabs -->
                             <div class="pj-stage-tabs" id="pjStageTabs">
-                                <button type="button" class="pj-stage-tab tab-purple active" data-stage="prepress">
+                                <button type="button" class="pj-stage-tab tab-purple {{ $initialStage === 'prepress' ? 'active' : '' }}" data-stage="prepress">
                                     <i class="fa-solid fa-pen-ruler"></i> Design & Prepress
                                     <span class="pj-tab-count" id="tabBadge-prepress">{{ count($kanban['prepress'] ?? []) }}</span>
                                 </button>
-                                <button type="button" class="pj-stage-tab tab-blue" data-stage="printing">
+                                <button type="button" class="pj-stage-tab tab-blue {{ $initialStage === 'printing' ? 'active' : '' }}" data-stage="printing">
                                     <i class="fa-solid fa-print"></i> Printing on Machine
                                     <span class="pj-tab-count" id="tabBadge-printing">{{ count($kanban['printing'] ?? []) }}</span>
                                 </button>
-                                <button type="button" class="pj-stage-tab tab-amber" data-stage="finishing">
+                                <button type="button" class="pj-stage-tab tab-amber {{ $initialStage === 'finishing' ? 'active' : '' }}" data-stage="finishing">
                                     <i class="fa-solid fa-scissors"></i> Finishing & Eyelets
                                     <span class="pj-tab-count" id="tabBadge-finishing">{{ count($kanban['finishing'] ?? []) }}</span>
                                 </button>
-                                <button type="button" class="pj-stage-tab tab-mint" data-stage="ready">
+                                <button type="button" class="pj-stage-tab tab-mint {{ $initialStage === 'ready' ? 'active' : '' }}" data-stage="ready">
                                     <i class="fa-solid fa-box-archive"></i> Ready for Pickup
                                     <span class="pj-tab-count" id="tabBadge-ready">{{ count($kanban['ready'] ?? []) }}</span>
                                 </button>
-                                <button type="button" class="pj-stage-tab tab-slate" data-stage="completed">
+                                <button type="button" class="pj-stage-tab tab-slate {{ $initialStage === 'completed' ? 'active' : '' }}" data-stage="completed">
                                     <i class="fa-solid fa-circle-check"></i> Completed / Dispatched
                                     <span class="pj-tab-count" id="tabBadge-completed">{{ count($kanban['completed'] ?? []) }}</span>
                                 </button>
                             </div>
 
                             <!-- Stage 1 Tab Pane: Prepress & RIP (Light Purple) -->
-                            <div class="pj-tab-pane active" id="tabPane-prepress" style="margin-top: 16px;">
+                            <div class="pj-tab-pane {{ $initialStage === 'prepress' ? 'active' : '' }}" id="tabPane-prepress" style="margin-top: 16px;{!! $initialStage === 'prepress' ? '' : ' display: none;' !!}">
                                 <div class="pj-cards-grid" id="tabCards-prepress"></div>
                             </div>
 
                             <!-- Stage 2 Tab Pane: Printing on Machine (Light Blue) -->
-                            <div class="pj-tab-pane" id="tabPane-printing" style="margin-top: 16px; display: none;">
+                            <div class="pj-tab-pane {{ $initialStage === 'printing' ? 'active' : '' }}" id="tabPane-printing" style="margin-top: 16px;{!! $initialStage === 'printing' ? '' : ' display: none;' !!}">
                                 <div class="pj-cards-grid" id="tabCards-printing"></div>
                             </div>
 
                             <!-- Stage 3 Tab Pane: Finishing & QC (Light Amber) -->
-                            <div class="pj-tab-pane" id="tabPane-finishing" style="margin-top: 16px; display: none;">
+                            <div class="pj-tab-pane {{ $initialStage === 'finishing' ? 'active' : '' }}" id="tabPane-finishing" style="margin-top: 16px;{!! $initialStage === 'finishing' ? '' : ' display: none;' !!}">
                                 <div class="pj-cards-grid" id="tabCards-finishing"></div>
                             </div>
 
                             <!-- Stage 4 Tab Pane: Ready for Collection (Light Mint) -->
-                            <div class="pj-tab-pane" id="tabPane-ready" style="margin-top: 16px; display: none;">
+                            <div class="pj-tab-pane {{ $initialStage === 'ready' ? 'active' : '' }}" id="tabPane-ready" style="margin-top: 16px;{!! $initialStage === 'ready' ? '' : ' display: none;' !!}">
                                 <div class="pj-cards-grid" id="tabCards-ready"></div>
                             </div>
 
                             <!-- Stage 5 Tab Pane: Completed / Dispatched (Light Slate) -->
-                            <div class="pj-tab-pane" id="tabPane-completed" style="margin-top: 16px; display: none;">
+                            <div class="pj-tab-pane {{ $initialStage === 'completed' ? 'active' : '' }}" id="tabPane-completed" style="margin-top: 16px;{!! $initialStage === 'completed' ? '' : ' display: none;' !!}">
                                 <div class="pj-cards-grid" id="tabCards-completed"></div>
                             </div>
                         </div>

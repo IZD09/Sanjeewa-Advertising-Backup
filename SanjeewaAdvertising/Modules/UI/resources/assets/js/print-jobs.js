@@ -149,6 +149,43 @@ export class PrintJobsManager {
         if (btnExport) {
             btnExport.onclick = () => this.exportCsv();
         }
+
+        if (!this._popStateBound) {
+            this._popStateBound = true;
+            window.addEventListener('popstate', () => {
+                if (window.location.pathname.replace(/\/+$/, '') === '/print-jobs') {
+                    this.syncStageFromUrl();
+                    if (window.sidebarComponent && window.sidebarComponent.activeRouteProcess) {
+                        window.sidebarComponent.activeRouteProcess.initFromUrl();
+                    }
+                }
+            });
+        }
+    }
+
+    openStageView(stage) {
+        const btnCards = document.getElementById('btnViewCards');
+        const btnTable = document.getElementById('btnViewTable');
+        const tabsWrap = document.getElementById('stageTabsContainer');
+        const tableWrap = document.getElementById('tableViewContainer');
+
+        if (btnCards && btnTable) {
+            btnCards.classList.add('active');
+            btnTable.classList.remove('active');
+        }
+        if (tabsWrap) {
+            tabsWrap.style.display = 'block';
+        }
+        if (tableWrap) {
+            tableWrap.style.display = 'none';
+        }
+
+        this.tabHandler.switchTab(stage);
+    }
+
+    syncStageFromUrl() {
+        const targetStage = this.tabHandler.resolveStageFromUrl();
+        this.openStageView(targetStage);
     }
 
     loadInitialData() {
@@ -390,10 +427,17 @@ export class PrintJobsManager {
 // Global initialization (prevents duplicate initialization)
 const bootPrintJobs = () => {
     const container = document.getElementById('module-print-jobs');
-    if (container && container.dataset.printJobsBooted !== '1') {
-        container.dataset.printJobsBooted = '1';
-        window.printJobsManager = new PrintJobsManager();
+    if (!container) {
+        return;
     }
+
+    if (window.printJobsManager && window.printJobsManager._initializedEl === container) {
+        window.printJobsManager.syncStageFromUrl();
+        return;
+    }
+
+    container.dataset.printJobsBooted = '1';
+    window.printJobsManager = new PrintJobsManager();
 };
 
 if (typeof window !== 'undefined') {

@@ -506,7 +506,7 @@
 
     <!-- Footer -->
     <footer class="error-footer">
-        &copy; {{ date('Y') }} {{ $appShopName }}. Digital Printing Management System. All rights reserved.
+        &copy; {{ date('Y') }} <strong>Orytingo</strong> &middot; All rights reserved
     </footer>
 
     <script>
